@@ -1949,3 +1949,19 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Functional Design, Steps 6 to 8 (artifacts generated; approval pending)
 
 ---
+
+## U4 Functional Design - Approved
+**Timestamp**: 2026-12-14T23:57:43Z
+**User Input**: "Continue to NFR"
+**AI Response**: "Recorded approval of U4 Functional Design (session account emma00701, taken as Emma Dai; confirmation of identity still requested). Marked Functional Design complete in aidlc-state.md. Carried the approved changes back: requirements.md D3 and FR-5.2 (a travel day may have two cities), stories.md US-5.3 (new acceptance criterion for travel days) and US-6.1 (definition of distinct outfits), component-methods.md (optimize_packing replaced by select_capsule and pack). These shared-document edits are on branch u4-trip-packing-refine for review by May Wu and Katherine Yang in the pull request."
+**Context**: CONSTRUCTION - U4 Functional Design approved; carry-back done
+
+---
+
+## U4 NFR Requirements - Started; Plan and Questions Created
+**Timestamp**: 2026-12-14T23:59:30Z
+**User Input**: "Continue to NFR"
+**AI Response**: "Created construction/plans/u4-trip-packing-refine-nfr-requirements-plan.md: Part A lists what is already fixed by the requirements and U1 to U3 (90 s trip target, timeouts, job retries, Nominatim rate, security, testing) and 5 assumptions; Part B checklist B1 to B5; Part C 11 questions (trip speed measurement, place lookup limits, AI context, capsule search limit, failed jobs, prompt injection tests, NFR-Q.4 and Q.5 measurement, AI-judged criteria, timezone implementation, long pages, AI cost limits). Waiting for answers."
+**Context**: CONSTRUCTION - U4 NFR Requirements, Steps 1 to 4
+
+---

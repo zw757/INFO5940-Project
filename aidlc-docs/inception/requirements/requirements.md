@@ -28,7 +28,7 @@ Source key: **V** = `docs/vision.md`, **T** = `docs/technical-environment.md`, *
 | --- | --- | --- |
 | D1 | Itinerary input accepts both pasted text and PDF upload from the start | Q1 = A |
 | D2 | Batch photo upload: up to **20 photos per batch**, tagged in a background queue with limited concurrency and retry/backoff on rate limits | Q2 = X, CQ1 = C |
-| D3 | Trips may span multiple cities; each day has its own city | Q3 = A |
+| D3 | Trips may span multiple cities; each day has its own city. A travel day may have two cities (from and to); its outfit must suit both (updated 2026-12-14, U4 Functional Design FQ1 = A) | Q3 = A, U4 FQ1 |
 | D4 | Daily outfit uses the home city from the profile, with an optional per-request city override | Q4 = A |
 | D5 | Forecast within 16 days; beyond that, the average of the same calendar dates over the past 5 years, labeled "based on typical weather". The label also states why typical weather was used (date more than 16 days away, or forecast unavailable) (updated 2026-12-11, U1 Functional Design) | Q5 = A, U1 FD CQ6 |
 | D6 | Dress-code guidance: curated local guide first; the LLM fills gaps from its own knowledge, labeled "low confidence" and leaning more formal | Q6 = A |
@@ -114,7 +114,7 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 ### FR-5: Trip Planner from an Itinerary (Feature 5)
 
 - **FR-5.1** The user pastes itinerary text (≤ 20,000 characters) **or** uploads a PDF (≤ 5 MB, ≤ 20 pages, text extracted with pypdf) (D1), and selects a luggage size (personal item, carry-on, checked).
-- **FR-5.2** The LLM extracts a structured plan: days, with **a city per day** (D3), places and activities. The user can review and correct the parsed days before planning.
+- **FR-5.2** The LLM extracts a structured plan: days, with **a city per day** (D3; a travel day may have two cities, and the user can keep both or remove one on review; updated 2026-12-14, U4 Functional Design), places and activities. The user can review and correct the parsed days before planning.
 - **FR-5.3** Weather is fetched per day and city: forecast if the date is within 16 days, otherwise the 5-year average of the same calendar dates, labeled "based on typical weather" (D5).
 - **FR-5.4** Each place is resolved with `lookup_place` (Nominatim, ≤ 1 request/second, cached) to a place type, then mapped to dress norms (D6).
 - **FR-5.5** The agent produces a day-by-day outfit plan with an explanation per day. Trip planning runs as a background task with a status endpoint.

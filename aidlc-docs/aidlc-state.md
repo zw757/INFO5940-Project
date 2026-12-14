@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T16:50:52Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: U4 Trip, Packing & Trip Refinement (owner: Emma Dai) - Functional Design IN PROGRESS on branch `u4-trip-packing-refine`: 20 answers and follow-ups FQ1 = A, FQ2 = C recorded; four design artifacts in construction/u4-trip-packing-refine/functional-design/, awaiting approval. Carry back after approval: D3 and FR-5.2 (two-city travel days), US-5.3, US-6.1 distinct outfits. U1, U2 and U3 COMPLETE (U3 approved by Katherine Yang 2026-12-13T05:36:37Z). Timezone proposal (construction/u3-daily-occasion-refine/timezone-proposal.md) approved for U4 by Emma Dai (U4 FD Question 20 = A). The product provider stays OpenAI (D19)
+- **Current Stage**: U4 Trip, Packing & Trip Refinement (owner: Emma Dai) - Functional Design APPROVED (2026-12-14T23:57:43Z); NFR Requirements IN PROGRESS on branch `u4-trip-packing-refine`: plan and questions in construction/plans/u4-trip-packing-refine-nfr-requirements-plan.md, awaiting answers. Carry back after approval: D3 and FR-5.2 (two-city travel days), US-5.3, US-6.1 distinct outfits. U1, U2 and U3 COMPLETE (U3 approved by Katherine Yang 2026-12-13T05:36:37Z). Timezone proposal (construction/u3-daily-occasion-refine/timezone-proposal.md) approved for U4 by Emma Dai (U4 FD Question 20 = A). The product provider stays OpenAI (D19)
 
 ## Workspace State
 - **Existing Code**: Yes (U1 code generated 2026-12-11; uncommitted at pause)
@@ -65,8 +65,8 @@ Per-unit loop (sequential: U1 -> U2 -> U3 -> U4); Infrastructure Design SKIP for
 - [x] Code Generation (Part 1 plan created 2026-12-13T00:00:57Z: 21 steps; plan approved by Katherine Yang 2026-12-13T00:05:22Z; Part 2: all 21 steps done 2026-12-13T05:29:25Z; quality gate passed 2026-12-13T03:29:38Z; browser checks and live runs done; shared-contract reviews signed by all three; approved by Katherine Yang 2026-12-13T05:36:37Z)
 
 #### U4 Trip, Packing & Trip Refinement (owner: Emma Dai)
-- [ ] Functional Design (IN PROGRESS: artifacts generated 2026-12-14; awaiting Emma Dai's approval)
-- [ ] NFR Requirements
+- [x] Functional Design (approved by Emma Dai 2026-12-14T23:57:43Z)
+- [ ] NFR Requirements (IN PROGRESS: plan and questions created; awaiting answers)
 - [ ] NFR Design
 - [ ] Code Generation
 
