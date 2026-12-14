@@ -19,7 +19,7 @@ B) **One city per day, chosen by the user.** D3 stays as it is. The parser marks
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A
 
 ---
 
@@ -37,4 +37,4 @@ C) **Only tops, bottoms and dresses count**; shoes, outerwear and accessories do
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: C

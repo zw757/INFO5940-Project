@@ -53,14 +53,14 @@ Functional Design covers entities, rules and logic. The 90-second budget for a 7
 
 ## Part B: Functional Design Steps (Steps 2 and 6)
 
-- [ ] B1. Answer the questions in Part C; resolve any follow-ups (answers received 2026-12-14; follow-ups FQ1 and FQ2 in `u4-trip-packing-refine-functional-design-clarification-questions.md`)
-- [ ] B2. `domain-entities.md`: `ItineraryDay`, `ParsedItinerary`, `ConfirmedItinerary`, `LuggageSize`, `LuggageBudget`, `BulkScore`, `RewearRules`, `TripDay`, `TripDayOutfit`, `TripPlan`, `PackingResult` (checklist, matrix, overflow), `BuyBeforeYouGo`, new error codes
-- [ ] B3. `business-logic-model.md`: parse → review → plan (job) → pack → gaps → save; refine → validate → re-pack → save; re-wear change; list and view saved trips offline
-- [ ] B4. `business-rules.md`: parsing and review rules, travel-day city, weather source per day, outfit validation per day, packing algorithm, bulk scores and budgets, re-wear rules, over-capacity handling, refinement scope, closet changes after saving
-- [ ] B5. `frontend-components.md`: trips list, new trip form, review page, plan page with job progress, outfit matrix, checklist, "Buy before you go", refine box
-- [ ] B6. Testable properties for PBT-01 (optimizer, itinerary round-trip, refinement keeps unaffected days)
-- [ ] B7. Notes for shared documents (`component-methods.md`, `services.md`) and the timezone item
-- [ ] B8. Security Baseline and PBT compliance summary; present for approval
+- [x] B1. Answer the questions in Part C; resolve any follow-ups (answers received 2026-12-14; follow-ups FQ1 and FQ2 in `u4-trip-packing-refine-functional-design-clarification-questions.md`)
+- [x] B2. `domain-entities.md`: `ItineraryDay`, `ParsedItinerary`, `ConfirmedItinerary`, `LuggageSize`, `LuggageBudget`, `BulkScore`, `RewearRules`, `TripDay`, `TripDayOutfit`, `TripPlan`, `PackingResult` (checklist, matrix, overflow), `BuyBeforeYouGo`, new error codes
+- [x] B3. `business-logic-model.md`: parse → review → plan (job) → pack → gaps → save; refine → validate → re-pack → save; re-wear change; list and view saved trips offline
+- [x] B4. `business-rules.md`: parsing and review rules, travel-day city, weather source per day, outfit validation per day, packing algorithm, bulk scores and budgets, re-wear rules, over-capacity handling, refinement scope, closet changes after saving
+- [x] B5. `frontend-components.md`: trips list, new trip form, review page, plan page with job progress, outfit matrix, checklist, "Buy before you go", refine box
+- [x] B6. Testable properties for PBT-01 (optimizer, itinerary round-trip, refinement keeps unaffected days)
+- [x] B7. Notes for shared documents (`component-methods.md`, `services.md`) and the timezone item
+- [x] B8. Security Baseline and PBT compliance summary; present for approval
 
 ---
 

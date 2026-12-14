@@ -1941,3 +1941,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Functional Design, Step 5 (answers analyzed; follow-ups pending)
 
 ---
+
+## U4 Functional Design - Follow-up Answers Received; Artifacts Generated
+**Timestamp**: 2026-12-14T23:54:03Z
+**User Input**: "FQ1: A, FQ2: C"
+**AI Response**: "Recorded FQ1 = A (a travel day may have two cities; the outfit must fit both) and FQ2 = C (only a different top, bottom or dress makes a different outfit; this replaces the Q9 wording for counting distinct outfits). Generated domain-entities.md, business-rules.md, business-logic-model.md and frontend-components.md in construction/u4-trip-packing-refine/functional-design/. Design: plain-code capsule selection before one AI planning call (Q1 = A), deterministic packing after it, AI refinement returns only changed days and code merges them (Q15 = A). Testable properties P1 to P9 including a brute-force oracle for the capsule (PBT-01, PBT-05). Flagged for carry-back after approval: D3 and FR-5.2, US-5.3, US-6.1 definition of distinct outfits; component-methods optimize_packing split into select_capsule and pack. Plan steps B1 to B8 ticked. Security Baseline: compliant; PBT: PBT-01 compliant. Presented the Functional Design completion message; waiting for Emma Dai's explicit approval."
+**Context**: CONSTRUCTION - U4 Functional Design, Steps 6 to 8 (artifacts generated; approval pending)
+
+---
