@@ -1905,3 +1905,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U3 Daily, Occasion & Refine complete (all four stages approved); U4 not started
 
 ---
+
+## U4 Functional Design - Started; Plan and Questions Created
+**Timestamp**: 2026-12-14T22:53:47Z
+**User Input**: "Start U4 Here"
+**AI Response**: "Started U4 Trip, Packing & Trip Refinement (owner and driver: Emma Dai; this session runs under the GitHub account emma00701, taken as Emma Dai, pending her confirmation). Pulled main at merge commit d28a530; created branch u4-trip-packing-refine. Read the U4 unit definition, story map, stories US-5.1 to 5.4, 5.6, 5.7, 6.1 to 6.5, 8.1, 8.3, requirements FR-5, FR-6, FR-8.2, FR-8.3 and D11 to D16, component-methods (TripService, PackingService, optimize_packing, refine_trip), the U1 to U3 hooks already on main (JobType.PLAN_TRIP, PlanKind.TRIP, refinement and context-builder structure) and the pending timezone proposal. Created aidlc-docs/construction/plans/u4-trip-packing-refine-functional-design-plan.md: Part A unit context, Part B eight steps, Part C 20 questions (planning vs packing ownership, AI calls and tools, bulk scores and budgets, travel-day clothes, re-wear rules, over-capacity handling, underwear reminder, distinct outfits, start date, trip length, travel-day city, review edits, unparseable text, refinement scope and checks, re-wear changes on saved trips, deleted items, saved weather, and Emma Dai's review of the timezone proposal). Extensions: Security Baseline and PBT (PBT-01) in force. Waiting for answers."
+**Context**: CONSTRUCTION - U4 Functional Design, Steps 1 to 4 (plan stored; awaiting answers)
+
+---
