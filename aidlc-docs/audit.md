@@ -1913,3 +1913,31 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Functional Design, Steps 1 to 4 (plan stored; awaiting answers)
 
 ---
+
+## U4 Functional Design - Answers Received; Follow-up Questions Added
+**Timestamp**: 2026-12-14T23:47:36Z
+**User Input**: "Emma Dai, with May and Katherine:
+1: A — the AI is bad at counting; the capsule makes packing testable
+2: A
+3: A — same as U3
+4: A
+5: A — people wear their bulkiest coat and shoes on the plane
+6: A
+7: A — never drop days, just explain
+8: A
+9: as long as any item is different in the combination that is not socks or underwear, which shouldn't be considered anyway. for example, A shirt + B pant is a different outfit from B shirt + B pant
+10: A
+11: A
+12: user has the option to pick departure or destination, but best to accomodate both 
+13: A
+14: A
+15: A — only the day I asked about should change
+16: A — matches US-8.3 (the sweater)
+17: A
+18: A
+19: A
+20: A — Codespaces runs in UTC, so trip dates need the right timezone"
+**AI Response**: "Recorded all 20 answers verbatim in the U4 Functional Design plan (no blank answers). Reviewed for ambiguity: Q1 to Q8, Q10, Q11, Q13 to Q20 are clear. Q12 ('best to accommodate both') is ambiguous and may change requirement D3 (one city per day); Q9 ('any item different') would let an accessory-only change count as a new outfit, which weakens the US-6.1 target. Created u4-trip-packing-refine-functional-design-clarification-questions.md with FQ1 (two-city travel days vs one chosen city) and FQ2 (which items make an outfit distinct). Q20 = A records Emma Dai's approval of the timezone proposal for U4. Design artifacts not generated yet; waiting for follow-up answers."
+**Context**: CONSTRUCTION - U4 Functional Design, Step 5 (answers analyzed; follow-ups pending)
+
+---

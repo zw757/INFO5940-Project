@@ -53,7 +53,7 @@ Functional Design covers entities, rules and logic. The 90-second budget for a 7
 
 ## Part B: Functional Design Steps (Steps 2 and 6)
 
-- [ ] B1. Answer the questions in Part C; resolve any follow-ups
+- [ ] B1. Answer the questions in Part C; resolve any follow-ups (answers received 2026-12-14; follow-ups FQ1 and FQ2 in `u4-trip-packing-refine-functional-design-clarification-questions.md`)
 - [ ] B2. `domain-entities.md`: `ItineraryDay`, `ParsedItinerary`, `ConfirmedItinerary`, `LuggageSize`, `LuggageBudget`, `BulkScore`, `RewearRules`, `TripDay`, `TripDayOutfit`, `TripPlan`, `PackingResult` (checklist, matrix, overflow), `BuyBeforeYouGo`, new error codes
 - [ ] B3. `business-logic-model.md`: parse → review → plan (job) → pack → gaps → save; refine → validate → re-pack → save; re-wear change; list and view saved trips offline
 - [ ] B4. `business-rules.md`: parsing and review rules, travel-day city, weather source per day, outfit validation per day, packing algorithm, bulk scores and budgets, re-wear rules, over-capacity handling, refinement scope, closet changes after saving
@@ -81,7 +81,7 @@ C) **AI first, optimizer only checks**: the AI picks outfits; the optimizer list
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A — the AI is bad at counting; the capsule makes packing testable
 
 #### Question 2: How many AI calls does one trip plan use?
 
@@ -93,7 +93,7 @@ C) **One call per city segment** (for example, Barcelona days, then Madrid days)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A
 
 #### Question 3: Does the trip AI get tools?
 U3 gave its daily and occasion AI **no tools**: code puts weather, place norms, guidance and the ranked closet in the context.
@@ -104,7 +104,7 @@ B) Allow `get_dress_code_guidance` and `lookup_place`, so the AI can look up pla
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A — same as U3
 
 #### Question 4: Bulk scores and luggage budgets (D11)
 Capacity uses a bulk score per item and a budget per luggage size. Proposed defaults:
@@ -130,7 +130,7 @@ B) Use these defaults, but count **items** instead of bulk (personal item 8, car
 
 X) Other: change specific numbers (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A
 
 #### Question 5: Clothes worn while traveling
 People usually wear their bulkiest shoes and coat on the plane.
@@ -141,7 +141,7 @@ B) Count every item toward the budget
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A — people wear their bulkiest coat and shoes on the plane
 
 #### Question 6: Re-wear rules (D12, US-6.3)
 Defaults: bottoms and outerwear repeat freely; tops repeat after 2 days. Which categories can the user edit per trip, and with which choices?
@@ -152,7 +152,7 @@ B) Only tops, bottoms and dresses are editable; outerwear, shoes and accessories
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A
 
 #### Question 7: When the plan doesn't fit the luggage (FR-6.6, US-6.4)
 
@@ -162,7 +162,7 @@ B) Like A, and also offer a one-click "Re-plan to fit": it re-runs packing with 
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A — never drop days, just explain
 
 #### Question 8: Underwear, socks and sleepwear
 US-6.1 excludes them from the item count, and D15 limits the list to closet items.
@@ -173,7 +173,7 @@ B) Add one reminder line under the checklist, such as "Also pack: underwear, soc
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A
 
 #### Question 9: What counts as a "distinct outfit" (US-6.1: ≥ 5 distinct outfits)?
 
@@ -183,7 +183,7 @@ B) Two outfits are distinct if **any** item differs
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: as long as any item is different in the combination that is not socks or underwear, which shouldn't be considered anyway. for example, A shirt + B pant is a different outfit from B shirt + B pant
 
 ### Itinerary and review
 
@@ -196,7 +196,7 @@ B) Start date is **always required**; dates in the text are ignored
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A
 
 #### Question 11: Maximum trip length
 
@@ -208,7 +208,7 @@ C) **10 days**
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A
 
 #### Question 12: Travel days with two cities (D3: one city per day)
 For example, "Day 3: morning in Barcelona, train to Madrid, dinner in Madrid".
@@ -221,7 +221,7 @@ C) Always the **departure** city
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: user has the option to pick departure or destination, but best to accomodate both
 
 #### Question 13: What can the user change on the review page (US-5.3)?
 
@@ -231,7 +231,7 @@ B) Like A, but dates may have gaps (for example, a trip with a free day at home 
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A
 
 #### Question 14: When parsing finds nothing (US-5.1)
 
@@ -241,7 +241,7 @@ B) Show the message and keep the text only (no manual entry)
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A
 
 ### Refinement
 
@@ -254,7 +254,7 @@ B) The AI returns the whole plan; code compares old and new and shows the user w
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A — only the day I asked about should change
 
 #### Question 16: Can refinement use items outside the packed set?
 
@@ -264,7 +264,7 @@ B) **No**, only items already in the checklist, so the luggage never changes
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A — matches US-8.3 (the sweater)
 
 #### Question 17: Changing re-wear rules on a saved trip (US-6.3)
 
@@ -274,7 +274,7 @@ B) It **only re-runs packing in code** (no AI): outfits stay; if they now break 
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A
 
 ### Saved trips
 
@@ -286,7 +286,7 @@ B) Packing re-runs automatically without the deleted item; days that used it sho
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A
 
 #### Question 19: Weather in saved trips (US-5.7: works when the AI is unavailable)
 
@@ -296,7 +296,7 @@ B) Save the weather and never refresh it
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A
 
 ### Cross-unit item
 
@@ -311,4 +311,4 @@ C) Do not approve; U4 uses the computer's date as it is today
 
 X) Other (please describe after [Answer]: tag below)
 
-[Answer]:
+[Answer]: A — Codespaces runs in UTC, so trip dates need the right timezone
