@@ -133,8 +133,9 @@
 - [x] **Step 22: Documentation**
   - README: trip features, "How to run" checked for trips, how to run the U4 live modules; `code/README.md`: story, rule and property map.
   - Done: README (Trips row in "What works today", itinerary and trip places under External services, U4 live checks with call counts, repository structure). `code/README.md` with the story, property (P1 to P10, stateful) and rule maps. Mapping found no trip test for US-6.5, so `test_missing_clothes_become_gaps_on_the_trip` was added to `tests/unit/services/test_u4_trips.py`. The privacy notice already lists itinerary text; trip places use the existing Nominatim disclosure (U4-S6).
-- [ ] **Step 23: Quality gate**
+- [x] **Step 23: Quality gate**
   - ruff, format check, `mypy --strict`, all tests with the `ci` profile, coverage limits and `pip-audit`. Fix anything that fails and record the results.
+  - Done 2026-12-15, the CI commands run locally: ruff check passed; format check passed (283 files); `mypy --strict src tests` passed (281 files); `HYPOTHESIS_PROFILE=ci pytest --cov` 1110 passed, 13 deselected (live), 7 min 41 s; coverage 96.9% overall (limit 60%), `domain/` 98% and `tools/` 96% (limit 80%); `pip-audit --strict` found no known vulnerabilities. U4 modules: 92% to 99% each. Nothing failed, so nothing needed fixing.
 - [ ] **Step 24: Try it for real** (Checkpoint 4)
   - Live runs with the OpenAI key from `.env`: timing, the 10 sample itineraries once each, the AI-judged scenarios and the adversarial run. **Before running, the expected number of AI calls is shown and Emma Dai's go-ahead is asked**, because it costs credits.
   - Browser checks by Emma Dai with the port **Private**: journey J3 (multi-city trip end to end), a two-city travel day, over-budget luggage, re-wear change, refinement of one day, previous version and restore, a deleted item after saving.
