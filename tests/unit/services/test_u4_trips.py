@@ -27,6 +27,7 @@ from closetcast.domain.errors import (
 from closetcast.domain.models import (
     ChangedDay,
     ClosetItem,
+    GapItem,
     JobState,
     LuggageSize,
     Outfit,
@@ -51,6 +52,7 @@ from tests.support.u4_app import (
     U4Network,
     capture_engine,
     make_u4_container,
+    sample_closet,
     sample_itineraries,
 )
 
@@ -444,3 +446,15 @@ async def test_logs_and_storage_carry_no_user_text(
     assert {getattr(r, "use_case", None) for r in u4} >= {"trip", "refine_trip"}
     await container.aclose()
     assert b"SECRETFEEDBACK" not in container.settings.database_path.read_bytes()
+
+
+async def test_missing_clothes_become_gaps_on_the_trip(tmp_path: Path) -> None:
+    """US-6.5: a winter trip with no outerwear lists what to buy, and U2's gaps see it."""
+    no_coats = [entry for entry in sample_closet() if entry[1]["category"] != "outerwear"]
+    container, llm, _ = make_u4_container(tmp_path, closet=no_coats)
+    montreal = next(s for s in SAMPLES if s.name == "06_montreal_winter")
+    trip = await plan_sample(container, llm, montreal)
+    assert trip.status is TripStatus.READY and trip.plan is not None
+    assert trip.plan.capsule.uncovered and trip.plan.gaps
+    assert GapItem.OUTERWEAR in {g.gap.item for g in trip.plan.gaps}
+    assert container.gaps.find(trip.plan.needs) == list(trip.plan.gaps)

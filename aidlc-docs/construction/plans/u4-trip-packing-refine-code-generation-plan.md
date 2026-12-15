@@ -130,8 +130,9 @@
 - [x] **Step 21: Live test modules** (U4-P1, U4-Q1, U4-Q5, U4-S4; NFR design section 7)
   - `tests/live/test_u4_timing.py` (7-day, 2-city trip 5 times with real weather and places; parsing and refinement timing), `tests/live/test_u4_scenarios.py` (5 AI-judged scenarios and the adversarial itinerary with fixed weather), `tests/live/u4_support.py`. No prompt or response text printed.
   - Done: `tests/live/u4_support.py`, `test_u4_timing.py` (5 runs of an invented 7-day Barcelona and Valencia itinerary with the real network and clock, a fresh database per run; parse, plan and refine medians, tokens, day and place counts; about 15 to 30 OpenAI calls), `test_u4_scenarios.py` (the 10 samples, the 5 AI-judged scenarios as facts computed in code, the adversarial itinerary; fake weather and fixed clock; about 27 to 54 calls). Skipped unless `RUN_LIVE_TESTS=1`. Dry-run with the fake AI: the 10 samples planned with no problems and every scenario printed its facts; no OpenAI call made. One deviation from NFR design section 7: two modules instead of one `test_u4_live.py`, as the plan lists.
-- [ ] **Step 22: Documentation**
+- [x] **Step 22: Documentation**
   - README: trip features, "How to run" checked for trips, how to run the U4 live modules; `code/README.md`: story, rule and property map.
+  - Done: README (Trips row in "What works today", itinerary and trip places under External services, U4 live checks with call counts, repository structure). `code/README.md` with the story, property (P1 to P10, stateful) and rule maps. Mapping found no trip test for US-6.5, so `test_missing_clothes_become_gaps_on_the_trip` was added to `tests/unit/services/test_u4_trips.py`. The privacy notice already lists itinerary text; trip places use the existing Nominatim disclosure (U4-S6).
 - [ ] **Step 23: Quality gate**
   - ruff, format check, `mypy --strict`, all tests with the `ci` profile, coverage limits and `pip-audit`. Fix anything that fails and record the results.
 - [ ] **Step 24: Try it for real** (Checkpoint 4)
