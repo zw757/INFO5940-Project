@@ -122,6 +122,10 @@ class TripService:
         self._deadline = deadline
         self._clock = clock
 
+    def require_ai_allowed(self) -> None:
+        """The privacy, profile, closet and AI gates (for routes that read an upload)."""
+        self._context.require_ai_allowed()
+
     # ------------------------------------------------------------- F1: parse
 
     async def parse(
