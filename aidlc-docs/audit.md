@@ -2180,3 +2180,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 browser checks (troubleshooting)
 
 ---
+
+## U4 Step 24 - City Dropdown Confirmed
+**Timestamp**: 2026-12-15T07:30:00Z
+**User Input**: "Dropdown works"
+**AI Response**: "Recorded that the standard-city dropdown works in the user's browser. Step 24 still needs the live-run summaries and the remaining browser checks."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 browser checks
+
+---
