@@ -1,0 +1,134 @@
+# Code Generation Plan: U4 Trip, Packing & Trip Refinement
+
+**Stage**: CONSTRUCTION - Code Generation (U4), Part 1 Planning
+**This plan is the single source of truth for U4 Code Generation.** Part 2 runs these steps in order and checks each box as soon as the step is done. Nothing outside this plan is generated.
+
+---
+
+## 1. Unit Context
+
+| Item | Value |
+| --- | --- |
+| Workspace root | The repository root (Emma Dai) |
+| Code location | `src/closetcast/`, `tests/`, following U1's layered structure. **Never** inside `aidlc-docs/` |
+| Documentation | Summaries in `aidlc-docs/construction/u4-trip-packing-refine/code/` |
+| Design inputs | U4 functional design (approved 2026-12-14T23:57:43Z), NFR requirements (approved 2026-12-15T00:15:42Z), NFR design (approved 2026-12-15T00:24:49Z) |
+| Depends on | U1, U2 and U3 (complete); their interfaces are used unchanged. Additive changes only, listed in Step 1 and Step 7 |
+| Tables owned | `trips` (new). Writes rows with `plan_kind = "trip"` into U3's shared `plan_items` and `plan_needs` |
+| New dependencies | None |
+| Migrations | None. The new table is created at startup; no existing table changes |
+| Branch | `u4-trip-packing-refine`; merged to `main` by a pull request reviewed by May Wu and Katherine Yang |
+| Out of scope | Anything not in the approved design; full version history (D16); non-clothing packing items (D15). US-9.5 (partial answer at the tool-call cap) doesn't apply: U4's use cases have no tools, so the cap can't be reached |
+
+### Stories
+
+- [ ] **US-5.1** Paste an itinerary and see the parsed days: Steps 1, 8, 12, 15, 17, 18, 19, 24
+- [ ] **US-5.2** Upload an itinerary PDF: Steps 8, 15, 17, 18, 19, 24
+- [ ] **US-5.3** Review and correct parsed days (incl. two-city travel days): Steps 1, 2, 9, 12, 15, 17, 18, 19, 24
+- [ ] **US-5.4** Weather for every day and city: Steps 2, 7, 10, 12, 15, 18, 19, 24
+- [ ] **US-5.5** Dress norms for the places I visit (trip-day acceptance; U3 owns the capability): Steps 10, 11, 15, 21, 24
+- [ ] **US-5.6** Get my day-by-day trip plan: Steps 3, 5, 11, 12, 15, 17, 18, 19, 21, 24
+- [ ] **US-5.7** Revisit my saved trips: Steps 6, 9, 12, 17, 18, 19, 24
+- [ ] **US-6.1** Get a packing checklist that fits my luggage: Steps 2, 3, 4, 12, 15, 18, 19, 24
+- [ ] **US-6.2** See which items I wear on which day: Steps 4, 18, 19, 24
+- [ ] **US-6.3** Change re-wear rules for a trip: Steps 2, 3, 12, 15, 17, 18, 19, 24
+- [ ] **US-6.4** Understand when my clothes don't fit the luggage: Steps 4, 18, 19, 24
+- [ ] **US-6.5** See what to buy before I go: Steps 3, 12, 18, 19, 24
+- [ ] **US-8.1** Refine a trip plan with plain-language feedback: Steps 5, 6, 11, 13, 15, 17, 18, 19, 21, 24
+- [ ] **US-8.3** Revised plans stay valid and packing stays in sync: Steps 4, 5, 13, 15, 21, 24
+
+---
+
+## 2. Steps
+
+- [ ] **Step 1: Timezone cross-unit pull request** (U4-X1 to X3; `timezone-proposal.md`)
+  - **Gate**: starts only when all three sign-offs in `timezone-proposal.md` section 4 are ticked by their owners (May Wu's is open). If not ticked when Part 2 starts, this step is skipped and done later; U4 code uses the `Clock` protocol and does not depend on it. **Merge order**: the timezone PR merges before the U4 PR.
+  - On a separate branch from `main`: `config.py` (`CLOSETCAST_TIMEZONE`), `domain/clock.py` (`SystemClock.today()` in the effective zone), `container.py`, `.env.example`, time display helper, `pyproject.toml` (`tzdata; sys_platform == "win32"`), U1 BR-F1 wording, startup warning and `/today` note when UTC; property test for `today()` around daylight-saving changes; example tests for validation and the warning. README: replace the interim `TZ=` instruction.
+- [ ] **Step 2: Shared models and errors** (FD domain-entities; BR-TD1, BR-RW, BR-BK)
+  - `domain/models.py` (additive): itinerary models, `LuggageSize`, `LuggageBudget`, `RewearRule(s)` with defaults, `TripDayContext`, `Capsule`, `TripDayOutfit`, `TripPlan`, `PreviousVersion`, `ChecklistItem`, `PackingResult`, `OverflowExplanation`, `RewearConflict`, `TripRefinementRequest`, `TripRefinementOutput`, AI output models; all with the FD limits.
+  - `domain/errors.py` (additive): `TRIP_START_DATE_REQUIRED`, `TRIP_DATES_INVALID`, `TRIP_TOO_LONG`, `TRIP_NOT_READY`, `REFINEMENT_OUT_OF_SCOPE`; `ITINERARY_UNPARSEABLE` message aligned with US-5.1.
+  - `domain/bulk.py` (BR-BK1 to BK3), `domain/rewear.py` (BR-RW2), `domain/trip_checks.py` `combined_needs` and formality range (BR-TD2, TD3).
+  - Tests: `tests/strategies/u4.py`; properties P8 (JSON round trips) and P9 (bulk); examples for each rule.
+- [ ] **Step 3: Capsule search** (BR-CA1 to CA8; U4-P5; NFR design section 3)
+  - `domain/capsule.py`: candidates, lower bounds, search by size, cheap checks, re-wear backtracking, tie-break, limit parameter (default 200,000), uncovered needs.
+  - Tests: P1, P2, P3; **P4 brute-force oracle** on small inputs (PBT-05); limit test with a small value; timing test (2 s, 14 days, 500 items); NFR-Q.5 sample closet test (U4-Q2).
+- [ ] **Step 4: Packing and overflow** (BR-PK1 to PK4, BR-OV1, OV2)
+  - `domain/packing.py`: checklist, matrix, travel-day items, bulk total, distinct outfits, overflow with next size and best re-wear loosening.
+  - Tests: P5, P6, determinism; examples for the US-6.1 and US-6.4 criteria; timing test with the validator (U4-P6).
+- [ ] **Step 5: Trip validator and day scope** (BR-TP3, BR-TR3 to TR5)
+  - `domain/trip_checks.py`: `validate_trip` (ownership, allowed IDs, composition, weather, formality, re-wear, distinct bases); `named_days(feedback, days)`; `merge_changed_days`.
+  - Tests: P7 (unchanged days identical after merge); hostile-output examples (unknown IDs, out-of-capsule IDs); day-scope examples.
+- [ ] **Step 6: Trip versions** (BR-PV1 to PV4)
+  - `domain/trip_versions.py`: `save_new`, `restore`.
+  - Tests: P10 (one previous version; restoring twice returns to the start).
+- [ ] **Step 7: Weather range method** (U4-P4; NFR design section 1)
+  - `tools/weather.py` (additive): `get_weather_range(location, days, today)`: one forecast call and one historical call per city and range, stored under U1's per-day cache keys, with U1's fallbacks and labels. Existing methods unchanged.
+  - Tests: one call per range (mocked HTTP), cache reuse by the per-day methods, fallback across the 16-day boundary.
+- [ ] **Step 8: Itinerary parsing** (BR-IT1 to IT7; U4-S3, S4)
+  - `services/itinerary.py`, `agent/prompts/parse_itinerary.md`: fast model, structured output, no tools, delimited data; 14-day cut; travel days; PDF through `extract_pdf_text`.
+  - Tests with the fake LLM: parse results, cut at 14, nothing found, start date rule, **injection layers 1 and 2**. Shared PDF test helper moved from `tests/unit/security/test_uploads.py` to `tests/support/pdf.py` (assumption 3).
+- [ ] **Step 9: Trip storage** (NFR design section 2; U4-R4, Q6)
+  - `db/tables.py` (additive) `TripRow`; `db/trips.py` `TripRepository` with one transaction per write and index rows; `TripPlanSource` for U2 (`is_item_used` over current and previous, `upcoming_needs` over current days).
+  - Tests: round trips, version swap in storage, index rows, unreadable content and format version, drafts write no index rows; stateful `PlanUsage` test (PBT-06).
+- [ ] **Step 10: Trip context** (BR-TW1 to TW3, BR-TD2, TD3; U4-P3; NFR design section 1)
+  - `services/trip_context.py`: weather per city via Step 7; places de-duplicated, cache first, shared limiter, progress callback, generic guidance on failure; place norms (U3); combined needs per day.
+  - Tests: fake clock and limiter, cached places skip the limiter, a failed place doesn't stop the job, travel-day combination.
+- [ ] **Step 11: Prompts and use cases** (BR-TP1, TP2; U4-SC3, U4-P8)
+  - `agent/prompts/trip.md`, `agent/prompts/refine_trip.md`; `agent/usecases.py` (additive) `trip`, `refine_trip` with empty `allowed_tools`; context builders: capsule only for `trip`, whole closet in compact `ClosetItemSummary` form for `refine_trip`.
+  - Tests: empty tools; context contains only allowed items; user text only in the delimited block.
+- [ ] **Step 12: Services and the planning job** (FD flows F1, F2, F4 to F6; U4-R2 to R5; NFR design sections 1 and 2)
+  - `services/packing.py` `PackingService`; `services/trips.py` `TripService` (`parse`, `save_draft`, `confirm`, `get`, `list`, `delete`, `replan`, `update_rules`, `refresh_weather`, `restore_previous`; `TRIP_NOT_READY`); `services/trip_job.py` handler with progress values 10, 30 to 59, 60, 70, 90, 100; last-good-plan behaviour; logging per U4-S5.
+- [ ] **Step 13: Trip refinement** (FD flow F3; BR-TR1 to TR6)
+  - `services/refinement.py` (additive) `refine_trip`: one call, merge, validate, day scope, one retry, then pack, gaps and version swap in one transaction.
+- [ ] **Step 14: Wiring** (NFR design logical-components section 3)
+  - `container.py`, `main.py`, `NAV`: services, repository, `TripPlanSource` registration, job handler, use cases, routes; `/trips` placeholder replaced.
+- [ ] **Step 15: Service and job tests** (U4-Q1, Q3, Q4, S4)
+  - The **10 sample itineraries** (`tests/fixtures/itineraries/`, invented; 2 built as PDFs in code) run end to end with the fake LLM: every day has an outfit, every used item packed and nothing else (NFR-Q.4); weather fit per day (NFR-Q.2); closet faithfulness (NFR-Q.3).
+  - Job tests: progress values, failure keeps the last good plan, interrupted job restarts, re-wear change re-plans, deleted item shows "Re-plan".
+  - Refinement tests: named day only, trip-wide feedback, unknown item twice keeps the plan, packing re-synced (US-8.3).
+  - **Injection layer 3**: hostile AI output rejected in planning and refinement.
+- [ ] **Step 16: Business logic and storage summaries**
+  - `aidlc-docs/construction/u4-trip-packing-refine/code/business-logic.md` and `storage.md`.
+- [ ] **Step 17: JSON routes and tests** (US-5.1 to 5.3, 5.7, 6.3, 8.1)
+  - `api/routes/trips.py`: parse, draft, confirm, get, list, delete, re-plan, rules, refresh weather, refine, restore. Origin check, body limits (PDF route 5 MB), `ensure_ai_allowed` on AI routes.
+  - Tests: error codes and messages, limits, Origin, `TRIP_NOT_READY`.
+- [ ] **Step 18: Pages** (FD frontend-components; U4-U1 to U4)
+  - `web/routes/trips.py`, `web/templates/trips/` (list, new, review, trip page with job progress, day cards, checklist, matrix, Buy before you go, packing rules, refine box, previous-version view and restore, "Jump to" bar). `data-testid` on every interactive element; no inline scripts.
+- [ ] **Step 19: Page tests** (U4-P7, U4-U1 to U3)
+  - HTML checks on every page (alt, labels, one `h1`, `lang`), security headers, timing tests (trips list with 50 trips, saved 14-day trip, review page in 1 s or less), progress polling partial.
+- [ ] **Step 20: API and frontend summaries**
+  - `code/api.md` and `code/frontend.md`.
+- [ ] **Step 21: Live test modules** (U4-P1, U4-Q1, U4-Q5, U4-S4; NFR design section 7)
+  - `tests/live/test_u4_timing.py` (7-day, 2-city trip 5 times with real weather and places; parsing and refinement timing), `tests/live/test_u4_scenarios.py` (5 AI-judged scenarios and the adversarial itinerary with fixed weather), `tests/live/u4_support.py`. No prompt or response text printed.
+- [ ] **Step 22: Documentation**
+  - README: trip features, "How to run" checked for trips, how to run the U4 live modules; `code/README.md`: story, rule and property map.
+- [ ] **Step 23: Quality gate**
+  - ruff, format check, `mypy --strict`, all tests with the `ci` profile, coverage limits and `pip-audit`. Fix anything that fails and record the results.
+- [ ] **Step 24: Try it for real** (Checkpoint 4)
+  - Live runs with the OpenAI key from `.env`: timing, the 10 sample itineraries once each, the AI-judged scenarios and the adversarial run. **Before running, the expected number of AI calls is shown and Emma Dai's go-ahead is asked**, because it costs credits.
+  - Browser checks by Emma Dai with the port **Private**: journey J3 (multi-city trip end to end), a two-city travel day, over-budget luggage, re-wear change, refinement of one day, previous version and restore, a deleted item after saving.
+  - Records in `code/browser-check-results.md` and `code/live-results.md` without keys, prompts, responses or photos; the timezone used is recorded; nothing is marked passed without Emma Dai's confirmation, and teammates judge the AI-judged scenarios.
+
+---
+
+## 3. Extension Compliance Planned
+
+| Rule | Where |
+| --- | --- |
+| PBT-01 | Properties P1 to P10 mapped to Steps 2 to 6 and 9; listed in Step 22 |
+| PBT-02, 03, 04, 05 | Round trips (2, 9), invariants (3, 4, 5), idempotence (6), oracle (3) |
+| PBT-06 | Stateful `PlanUsage` test (9) |
+| PBT-07, 08, 09 | `tests/strategies/u4.py` (2); U1's Hypothesis profiles |
+| PBT-10 | Example tests beside every property test |
+| SECURITY-03 | Log lines without user text (12, 15) |
+| SECURITY-05, 08 | Limits, Origin and body limits on U4 routes (17, 19) |
+| SECURITY-11 | Injection layers (8, 11, 15), bounded search (3), shared limiter (10) |
+| SECURITY-12 | Invented fixtures; no keys or personal data in records (15, 21, 24) |
+| SECURITY-13, 15 | Strict models, fail closed, last good plan, single transaction (5, 9, 12, 13) |
+| SECURITY-10 | No new dependency (Step 1 adds `tzdata` on Windows only, pinned); `pip-audit` (23) |
+| SECURITY-01, 04, 09, 14 | Unchanged from U1; headers tested on U4 pages (19) |
+| SECURITY-02, 06, 07 | N/A |
+
+## 4. Scope
+
+24 steps, 14 stories. If time runs short, follow the cut order in `unit-of-work.md`: trip planning and packing are on the critical path and are not cut; the previous-version view (Step 18 part) and weather refresh would go first, with the team's agreement.

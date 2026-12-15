@@ -2044,3 +2044,19 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 NFR Design, Steps 5 to 7 (artifacts generated; approval pending)
 
 ---
+
+## U4 NFR Design - Approved
+**Timestamp**: 2026-12-15T00:24:49Z
+**User Input**: "Continue To Code"
+**AI Response**: "Recorded approval of U4 NFR Design (session account emma00701, taken as Emma Dai; identity confirmation still requested). Marked NFR Design complete. Carried back FQ1 = A: requirements.md D16, FR-8.2 and the out-of-scope line now say trips keep the latest and one previous version."
+**Context**: CONSTRUCTION - U4 NFR Design approved; carry-back done
+
+---
+
+## U4 Code Generation - Part 1 Plan Created; Approval Prompt
+**Timestamp**: 2026-12-15T00:26:06Z
+**User Input**: "Continue To Code"
+**AI Response**: "Created construction/plans/u4-trip-packing-refine-code-generation-plan.md: unit context, 14 stories with step traceability, 24 steps (Step 1 timezone cross-unit PR gated on all sign-offs; domain models, bulk, re-wear, capsule search with oracle, packing, validator, versions, weather range method, parsing, storage, trip context, prompts and use cases, services and job, refinement, wiring, tests with 10 sample itineraries, summaries, JSON routes, pages, page tests, live modules, documentation, quality gate, Checkpoint 4 with Emma Dai's go-ahead before spending credits), extension compliance mapping and scope. Asked: 'Approve the U4 Code Generation plan and start Part 2?'"
+**Context**: CONSTRUCTION - U4 Code Generation, Part 1 Steps 1 to 6 (approval pending)
+
+---

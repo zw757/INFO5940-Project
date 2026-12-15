@@ -41,7 +41,7 @@ Source key: **V** = `docs/vision.md`, **T** = `docs/technical-environment.md`, *
 | D13 | Missing items: the outfit uses the best owned item, and a "to buy" suggestion is shown next to it for affected days | Q13 = C |
 | D14 | Packing list: owned items only, plus a separate "Buy before you go" section linking to the gap finder | CQ5 = A |
 | D15 | Packing list covers clothing, shoes and accessories from the closet only (no toiletries or documents) | Q14 = A |
-| D16 | Refinement revises the current saved plan; only the latest version is kept | Q15 = A |
+| D16 | Refinement revises the current saved plan; only the latest version is kept. For trips, the latest and **one previous version** are kept; the previous one can be viewed and restored (updated 2026-12-15, U4 NFR Design FQ1 = A) | Q15 = A, U4 NFR Design FQ1 |
 | D17 | Trip and occasion plans are saved and listed. Daily outfits are saved by **target date**; the user can plan for today or tomorrow; the daily page shows the saved outfit for that date if one exists, with a "Regenerate" button | Q16 = X |
 | D18 | When the LLM is unavailable, non-AI features keep working; AI features show a clear error with a stable error code | Q17 = A |
 | D19 | **LLM provider changed from Google Gemini to OpenAI only.** Input documents updated accordingly. For development only, the address may point to a model on the same computer (updated 2026-12-12, U2 NFR Requirements) | Q18 = X, CQ4 = A, U2 NFR Q4 |
@@ -142,7 +142,7 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 ### FR-8: Explain and Refine (Feature 8)
 
 - **FR-8.1** Every recommendation includes a short explanation.
-- **FR-8.2** The user can give plain-text feedback (≤ 2,000 characters), e.g., "no skirts this trip". The agent revises the **current saved plan** and keeps unaffected parts unchanged. Only the latest version is kept (D16).
+- **FR-8.2** The user can give plain-text feedback (≤ 2,000 characters), e.g., "no skirts this trip". The agent revises the **current saved plan** and keeps unaffected parts unchanged. Only the latest version is kept (D16); for trips, one previous version is also kept and can be restored (updated 2026-12-15, U4 NFR Design).
 - **FR-8.3** After refinement, revised outfits are validated again (FR-9), and trip plans re-run the packing optimizer.
 - **AC** "Swap the blazer on day 2 for something warmer" changes only day 2 (and the packing list if needed).
 
@@ -239,7 +239,7 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 
 ## 7. Out of Scope (MVP)
 
-As listed in V: price comparison and scraping, checkout and affiliate links, virtual try-on and image generation, background removal and collages, mobile app, accounts and cloud hosting, email/calendar/.ics import, laundry and cost-per-wear tracking, in-trip weather alerts, group trips, learned style models. Also out of scope per decisions: non-clothing packing essentials (D15), plan version history (D16), automatic LLM provider fallback (D19), and an app-level request cap (D21).
+As listed in V: price comparison and scraping, checkout and affiliate links, virtual try-on and image generation, background removal and collages, mobile app, accounts and cloud hosting, email/calendar/.ics import, laundry and cost-per-wear tracking, in-trip weather alerts, group trips, learned style models. Also out of scope per decisions: non-clothing packing essentials (D15), plan version history beyond one previous trip version (D16), automatic LLM provider fallback (D19), and an app-level request cap (D21).
 
 ---
 
