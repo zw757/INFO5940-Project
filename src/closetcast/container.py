@@ -13,6 +13,7 @@ import httpx
 
 from closetcast.agent.engine import AgentEngine
 from closetcast.agent.llm import LLMClient, OpenAILLMClient
+from closetcast.agent.prompts.trip import U4_USE_CASES
 from closetcast.agent.prompts.u3 import U3_USE_CASES
 from closetcast.agent.tools_registry import ToolRegistry
 from closetcast.agent.usecases import UseCaseRegistry
@@ -24,6 +25,7 @@ from closetcast.db.photos import PhotoFiles, PhotoRepository
 from closetcast.db.plans import PlanRepository
 from closetcast.db.profile import ProfileRepository
 from closetcast.db.session import Database
+from closetcast.db.trips import TripRepository
 from closetcast.db.worn_log import WornLog
 from closetcast.domain.clock import Clock, RandomSource, SystemClock, SystemRandom
 from closetcast.domain.models import ClosetFilters, JobType
@@ -38,12 +40,15 @@ from closetcast.services.daily import DailyOutfitService
 from closetcast.services.deadline import Deadline
 from closetcast.services.gaps import GapService
 from closetcast.services.health import HealthService
+from closetcast.services.itinerary import ItineraryParser
 from closetcast.services.occasion import OccasionService
 from closetcast.services.plan_sources import PlanSources
 from closetcast.services.privacy import PrivacyService
 from closetcast.services.profile import ProfileService
-from closetcast.services.refinement import RefinementService
+from closetcast.services.refinement import RefinementService, TripRefinementService
 from closetcast.services.tagging import TaggingService, TagPhotoPayload
+from closetcast.services.trip_context import TripContextBuilder
+from closetcast.services.trips import PlanTripPayload, TripService
 from closetcast.services.u3_context import U3Context
 from closetcast.tools.closet_search import (
     SEARCH_CLOSET_DESCRIPTION,
@@ -122,6 +127,10 @@ class AppContainer:
     daily: DailyOutfitService
     occasions: OccasionService
     refinement: RefinementService
+    # U4
+    trip_store: TripRepository  # writes the shared plan index rows, read by ``plan_store``
+    trips: TripService
+    trip_refinement: TripRefinementService
 
     async def aclose(self) -> None:
         """Shutdown steps 3 and 4 (logical-components 2)."""
@@ -227,6 +236,29 @@ def build_container(settings: Settings, overrides: Overrides | None = None) -> A
     )
     refinement = RefinementService(u3_context, engine, plan_store, gaps, daily, deadline, clock)
 
+    # U4: trips, packing and trip refinement (U4 NFR design, logical components 3)
+    for trip_config in U4_USE_CASES:
+        use_cases.add(trip_config)  # no agent tools: context is gathered in code
+    trip_store = TripRepository(db, clock)
+    trips = TripService(
+        trip_store,
+        jobs,
+        runner.enqueue,
+        u3_context,
+        closet_items,
+        ItineraryParser(llm),
+        TripContextBuilder(weather, places, knowledge),
+        geocoder,
+        engine,
+        gaps,
+        deadline,
+        clock,
+    )
+    runner.register(JobType.PLAN_TRIP, PlanTripPayload, trips.run_planning)
+    trip_refinement = TripRefinementService(
+        u3_context, engine, trip_store, closet_items, gaps, deadline, clock
+    )
+
     return AppContainer(
         settings=settings,
         clock=clock,
@@ -261,4 +293,7 @@ def build_container(settings: Settings, overrides: Overrides | None = None) -> A
         daily=daily,
         occasions=occasions,
         refinement=refinement,
+        trip_store=trip_store,
+        trips=trips,
+        trip_refinement=trip_refinement,
     )

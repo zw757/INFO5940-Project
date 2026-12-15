@@ -7,13 +7,15 @@ from pathlib import Path
 
 import pytest
 
+from closetcast.container import Overrides, build_container
 from closetcast.db.cache import CacheRepository
 from closetcast.db.jobs import JobRepository
 from closetcast.db.session import Database
 from closetcast.domain.models import CacheKind, JobState, JobType
 from closetcast.main import run
+from tests.fakes.llm import FakeLLMClient
 from tests.integration.support import build_client
-from tests.support.fixed import FixedClock
+from tests.support.fixed import FixedClock, FixedRandom
 from tests.support.settings import make_settings
 
 
@@ -29,9 +31,10 @@ def test_docs_only_in_debug(tmp_path: Path) -> None:
         assert client.get("/docs").status_code == 200
 
 
-def test_startup_requeues_running_and_purges_old_rows(tmp_path: Path) -> None:
+async def test_startup_requeues_running_and_purges_old_rows(tmp_path: Path) -> None:
     old_clock = FixedClock()
-    db = Database(make_settings(tmp_path).database_path)  # the app's own database file
+    settings = make_settings(tmp_path)
+    db = Database(settings.database_path)  # the app's own database file
     db.create_tables()
     jobs = JobRepository(db, old_clock)
     cache = CacheRepository(db, old_clock)
@@ -40,18 +43,23 @@ def test_startup_requeues_running_and_purges_old_rows(tmp_path: Path) -> None:
     jobs.complete(finished.id)
     cache.put(CacheKind.GEOCODING, "old", {"v": 1})
     old_clock.advance(timedelta(days=400).total_seconds())
-    running = jobs.create(JobType.PLAN_TRIP, {})  # no handler yet, so it stays queued
+    running = jobs.create(JobType.PLAN_TRIP, {})
     jobs.claim_next()
     cache.put(CacheKind.GEOCODING, "new", {"v": 2})
     db.dispose()
 
-    with build_client(tmp_path, clock=old_clock) as client:
-        repo = client.app.state.container.jobs  # type: ignore[attr-defined]
-        assert repo.get(finished.id) is None  # finished > 30 days ago: purged
-        restarted = repo.get(running.id)
+    # Startup steps 3 to 8 run in ``build_container``; the runner only starts with the app,
+    # so the requeued job is seen before any handler (U4 registers ``plan_trip``) runs it.
+    container = build_container(
+        settings, Overrides(clock=old_clock, rng=FixedRandom(), llm=FakeLLMClient())
+    )
+    try:
+        assert container.jobs.get(finished.id) is None  # finished > 30 days ago: purged
+        restarted = container.jobs.get(running.id)
         assert restarted is not None and restarted.state is JobState.QUEUED
-        new_cache = client.app.state.container.cache  # type: ignore[attr-defined]
-        assert new_cache.count() == 1  # the entry 1 year past expiry was purged
+        assert container.cache.count() == 1  # the entry 1 year past expiry was purged
+    finally:
+        await container.aclose()
 
 
 def test_invalid_trusted_origin_stops_startup(
