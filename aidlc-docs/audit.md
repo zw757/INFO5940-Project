@@ -2284,3 +2284,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - Build and Test (success metrics)
 
 ---
+
+## U4 Step 24 - Request to Run Live Scenarios Here
+**Timestamp**: 2026-12-15T08:55:00Z
+**User Input**: "do RUN_LIVE_TESTS=1 uv run pytest -m live tests/live/test_u4_scenarios.py -s -v 2>&1 | tee data/u4-live-scenarios.txt"
+**AI Response**: "Did not run it: this cloud session has no .env and no OPENAI_API_KEY (the user declined the credential form earlier and chose to run live tests in Codespaces), so the module would fail at once with 'OPENAI_API_KEY is not set in .env' and give no results. Asked the user to run the same command in their codespace, which has the key."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs
+
+---
