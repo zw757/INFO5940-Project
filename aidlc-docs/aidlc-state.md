@@ -68,7 +68,7 @@ Per-unit loop (sequential: U1 -> U2 -> U3 -> U4); Infrastructure Design SKIP for
 - [x] Functional Design (approved by Emma Dai 2026-12-14T23:57:43Z)
 - [x] NFR Requirements (approved by Emma Dai 2026-12-15T00:15:42Z)
 - [x] NFR Design (approved by Emma Dai 2026-12-15T00:24:49Z)
-- [ ] Code Generation (IN PROGRESS: Part 1 plan created; awaiting approval)
+- [ ] Code Generation (IN PROGRESS: Part 1 plan approved 2026-12-15; Part 2 generating)
 
 - [ ] Build and Test - EXECUTE
 
