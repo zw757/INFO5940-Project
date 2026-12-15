@@ -86,8 +86,16 @@
   - `agent/prompts/trip.md`, `agent/prompts/refine_trip.md`; `agent/usecases.py` (additive) `trip`, `refine_trip` with empty `allowed_tools`; context builders: capsule only for `trip`, whole closet in compact `ClosetItemSummary` form for `refine_trip`.
   - Tests: empty tools; context contains only allowed items; user text only in the delimited block.
   - Done 2026-12-15: prompts and the `TRIP`/`REFINE_TRIP` configs (`U4_USE_CASES`) live in `agent/prompts/trip.py`, following U3's convention (prompts and configs as Python modules, registered by the container in Step 14) rather than `.md` files and edits to `agent/usecases.py`. Additive models `TripContextCity`, `TripContextPlace`, `TripContextDay` and `TripPlanningContext` (compact: no coordinates or fetch times). `services/trip_context.trip_ai_context` builds the context; the caller passes the capsule (planning) or the whole closet (refinement) in U3's `compact_items` form. 4 tests (`tests/unit/agent/test_u4_usecases.py`).
-- [ ] **Step 12: Services and the planning job** (FD flows F1, F2, F4 to F6; U4-R2 to R5; NFR design sections 1 and 2)
+- [x] **Step 12: Services and the planning job** (FD flows F1, F2, F4 to F6; U4-R2 to R5; NFR design sections 1 and 2)
   - `services/packing.py` `PackingService`; `services/trips.py` `TripService` (`parse`, `save_draft`, `confirm`, `get`, `list`, `delete`, `replan`, `update_rules`, `refresh_weather`, `restore_previous`; `TRIP_NOT_READY`); `services/trip_job.py` handler with progress values 10, 30 to 59, 60, 70, 90, 100; last-good-plan behaviour; logging per U4-S5.
+  - Done 2026-12-15 (tests in Step 15, as planned):
+    - `services/trip_planning.py` holds `plan_outfits` (capsule → `trip` AI call with the validator), `finish_plan` (packing, needs, gaps), `trip_needs`, `weather_as_of` and `trip_log` (U4-S5: counts only). It replaces the planned `services/packing.py`, because packing is one pure call.
+    - `services/trips.py` holds `TripService`: `parse`, `new_blank`, `save_draft`, `confirm`, `replan`, `update_settings` (the planned `update_rules`, also luggage), `view`, `get_trip`, `summaries`, `delete`, `refresh_weather`, `restore_previous`, and `run_planning`, the `plan_trip` handler body with payload `PlanTripPayload`. That replaces the planned `services/trip_job.py`.
+    - `services/itinerary.py` gained `with_start_date`, `check_day_count` and `check_confirmed` (BR-IT3 to IT5).
+    - `TripRepository` gained `replace_current` (weather refresh, no new version) and `delete`.
+  - **Deviations** for the Step 16 summary:
+    - The job runner has no last-failure hook, so a `planning` trip whose job ended `failed` is marked `failed` with the job's error code when it is next read (`view`, `get_trip`, `summaries`).
+    - The trips list is newest first per BR-ST1; Step 9 had sorted it by start date.
 - [ ] **Step 13: Trip refinement** (FD flow F3; BR-TR1 to TR6)
   - `services/refinement.py` (additive) `refine_trip`: one call, merge, validate, day scope, one retry, then pack, gaps and version swap in one transaction.
 - [ ] **Step 14: Wiring** (NFR design logical-components section 3)

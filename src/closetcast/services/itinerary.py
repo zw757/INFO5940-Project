@@ -117,3 +117,68 @@ def draft_from(parsed: ParsedItinerary | None) -> ItineraryDraft:
         start_date_found=start is not None,
     )
     return ItineraryDraft(itinerary=itinerary, found=bool(days))
+
+
+# --------------------------------------------------------------- review (BR-IT3 to IT5)
+
+
+def with_start_date(itinerary: TripItinerary, start: date | None) -> TripItinerary:
+    """Date every day from ``start`` (the review page's start date field, BR-IT3)."""
+    if start is None:
+        return itinerary
+    days = tuple(
+        d.model_copy(update={"day": start + timedelta(days=i)})
+        for i, d in enumerate(itinerary.days)
+    )
+    return itinerary.model_copy(update={"start_date": start, "days": days})
+
+
+def check_day_count(count: int) -> None:
+    if count > MAX_TRIP_DAYS:
+        raise ValidationFailedError(
+            code="TRIP_TOO_LONG",
+            fields=[FieldProblem(field="days", problem="Trips can be up to 14 days.")],
+        )
+
+
+def check_confirmed(itinerary: TripItinerary, today: date) -> TripItinerary:
+    """BR-IT3, BR-IT5: every day dated, consecutive, no repeats, none in the past.
+
+    Undated days take their dates from the start date; without one, the review page
+    asks for it (``TRIP_START_DATE_REQUIRED``).
+    """
+    days = itinerary.days
+    if not days:
+        raise ValidationFailedError(
+            fields=[FieldProblem(field="days", problem="Add at least one day.")]
+        )
+    check_day_count(len(days))
+    if any(d.day is None for d in days):
+        if itinerary.start_date is None:
+            raise ValidationFailedError(
+                code="TRIP_START_DATE_REQUIRED",
+                fields=[FieldProblem(field="start_date", problem="Choose the first day.")],
+            )
+        itinerary = with_start_date(itinerary, itinerary.start_date)
+        days = itinerary.days
+    dates = [d.day for d in days]
+    assert all(d is not None for d in dates)
+    first = dates[0]
+    assert first is not None
+    for index, when in enumerate(dates):
+        if when != first + timedelta(days=index):
+            raise ValidationFailedError(
+                code="TRIP_DATES_INVALID",
+                fields=[
+                    FieldProblem(
+                        field=f"day-{index + 1}-date",
+                        problem="Use the day after the previous one.",
+                    )
+                ],
+            )
+    if first < today:
+        raise ValidationFailedError(
+            code="TRIP_DATES_INVALID",
+            fields=[FieldProblem(field="day-1-date", problem="The trip can't start in the past.")],
+        )
+    return itinerary.model_copy(update={"start_date": first})

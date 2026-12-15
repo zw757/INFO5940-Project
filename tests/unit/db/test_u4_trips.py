@@ -217,16 +217,21 @@ def test_an_unreadable_previous_version_is_only_hidden(
     assert read.plan == current.plan and read.previous is None
 
 
-def test_list_upcoming_then_past(repo: TripRepository) -> None:
-    later = repo.create(itinerary(START + timedelta(days=30), city="Oslo"))
-    soon = repo.create(itinerary(START, city="Rome"))
-    draft = repo.create(TripItinerary())
-    old = repo.create(itinerary(TODAY - timedelta(days=40), city="Paris"))
-    older = repo.create(itinerary(TODAY - timedelta(days=90), city="Berlin"))
+def test_list_newest_first_with_past_marked(repo: TripRepository, clock: FixedClock) -> None:
+    created = []
+    for start, city in [
+        (START + timedelta(days=30), "Oslo"),
+        (TODAY - timedelta(days=40), "Paris"),
+        (None, None),
+        (START, "Rome"),
+    ]:
+        trip = repo.create(itinerary(start, city=city) if start and city else TripItinerary())
+        created.append(trip.id)
+        clock.advance(60)
     summaries = repo.summaries(TODAY)
-    assert [s.id for s in summaries] == [soon.id, later.id, draft.id, old.id, older.id]
-    assert [s.past for s in summaries] == [False, False, False, True, True]
-    assert summaries[2].title == "New trip"
+    assert [s.id for s in summaries] == list(reversed(created))
+    assert [s.past for s in summaries] == [False, False, True, False]
+    assert summaries[1].title == "New trip"
     assert summaries[0].luggage is LuggageSize.CARRY_ON
 
 

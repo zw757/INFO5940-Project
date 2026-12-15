@@ -49,7 +49,7 @@ STALE_PLACE_LABEL = "Place information from a saved lookup; it may be outdated"
 FORMALITY_CONFLICT_LABEL = "The day's places differ in dress level; the more formal one is used"
 PLACES_START, PLACES_END = 30, 59
 
-Progress = Callable[[int], None]
+Progress = Callable[[int], object]
 Geocode = Callable[[str], Awaitable[GeoLocation]]
 
 
@@ -268,7 +268,7 @@ def _context_day(day: TripDayContext, uncovered: Sequence[str]) -> TripContextDa
         formality_min=day.formality_min,
         formality_max=day.formality_max,
         places=[
-            TripContextPlace(venue=n.venue, label=n.label, recommendation=n.recommendation)
+            TripContextPlace(label=n.label, recommendation=n.recommendation)  # no venue text
             for n in day.place_norms
         ],
         activities=list(day.activities),

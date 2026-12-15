@@ -115,16 +115,16 @@ class TripRepository:
         return trip
 
     def summaries(self, today: date) -> list[TripSummary]:
-        """Upcoming and undated soonest first, then past most recent first (US-5.7).
+        """Newest first, with ``past`` on trips that ended before today (BR-ST1).
 
         Titles and dates come from plain columns, so an unreadable trip still lists (Q6).
         """
         with self._db.session_scope() as session:
             rows = list(session.exec(select(TripRow)))
+        rows.sort(key=lambda r: (r.created_at, r.id or 0), reverse=True)
         summaries = []
         for row in rows:
             assert row.id is not None
-            readable = isinstance(self._read(row), Trip)
             try:
                 status = TripStatus(row.status)
             except ValueError:
@@ -138,19 +138,10 @@ class TripRepository:
                     luggage=row.luggage,
                     status=status,
                     past=row.end_date is not None and row.end_date < today,
-                    readable=readable,
+                    readable=isinstance(self._read(row), Trip),
                 )
             )
-        upcoming = sorted(
-            (s for s in summaries if not s.past),
-            key=lambda s: (s.start_date is None, s.start_date or date.max, s.id),
-        )
-        past = sorted(
-            (s for s in summaries if s.past),
-            key=lambda s: (s.start_date or date.min, s.id),
-            reverse=True,
-        )
-        return upcoming + past
+        return summaries
 
     # ------------------------------------------------------------------- writing
 
@@ -276,6 +267,31 @@ class TripRepository:
             trip = regap(restore(current, now))
             self._write(session, row, trip)
         return trip
+
+    def replace_current(self, trip_id: int, update: Callable[[Trip], TripPlan]) -> Trip:
+        """Update the current plan in place, with no new version (weather refresh, BR-TW3).
+
+        ``TRIP_NOT_READY`` while planning; ``PLAN_NOT_FOUND`` when there is no readable plan.
+        """
+        with self._db.session_scope() as session:
+            row = self._row(session, trip_id)
+            current = self._read(row)
+            if isinstance(current, UnreadableTrip) or current.plan is None:
+                raise PlanNotFoundError()
+            if current.status is TripStatus.PLANNING:
+                raise TripNotReadyError()
+            trip = current.model_copy(
+                update={"plan": update(current), "updated_at": self._clock.now()}
+            )
+            self._write(session, row, trip)
+        return trip
+
+    def delete(self, trip_id: int) -> None:
+        """Delete a trip and its index rows (U4-SC1)."""
+        with self._db.session_scope() as session:
+            row = self._row(session, trip_id)
+            replace_index(session, PlanKind.TRIP, trip_id, (), ())
+            session.delete(row)
 
     def ids_with_status(self, status: TripStatus) -> list[int]:
         with self._db.session_scope() as session:
