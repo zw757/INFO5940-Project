@@ -65,7 +65,7 @@ B) Enforced: the job fails if it takes longer than 90 s.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 2 (Performance: place lookups)
 Each place needs a Nominatim lookup at 1 request per second. A 14-day trip with 10 places a day could need 140 lookups, which is over 2 minutes before planning even starts. How many places are looked up?
@@ -78,7 +78,7 @@ C) No place lookups for trips; generic guidance only.
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: B
 
 ## Question 3 (Performance and cost: what the AI sees)
 The trip call sends every day's context plus the capsule (usually under 20 items). Refinement may use any closet item (BR-TR3). How is the closet sent for refinement?

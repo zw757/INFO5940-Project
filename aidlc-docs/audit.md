@@ -1981,3 +1981,12 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 NFR Requirements, Step 5 (waiting for answers)
 
 ---
+
+## U4 NFR Requirements - Partial Answers Received
+**Timestamp**: 2026-12-15T00:09:41Z
+**User Input**: "1. A
+2. B"
+**AI Response**: "Recorded Q1 = A and Q2 = B in the NFR Requirements plan. Noted that Q2 = B (look up every place) means long trips with many places can exceed the 90 s target, because lookups run at 1 per second; under Q1 = A this is measured and reported, not enforced. Asked for answers to Q3 to Q11."
+**Context**: CONSTRUCTION - U4 NFR Requirements, Step 5 (answers 1 and 2 of 11)
+
+---
