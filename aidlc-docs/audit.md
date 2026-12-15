@@ -2383,3 +2383,46 @@ tests/live/test_u4_scenarios.py::test_ai_judged_scenarios"
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs
 
 ---
+
+## U4 Step 24 - Live Scenarios, Part 2
+**Timestamp**: 2026-12-15T10:00:00Z
+**User Input**: "PASSED
+tests/live/test_u4_scenarios.py::test_ai_judged_scenarios 
+U4-Q5: AI-judged scenarios (a teammate judges each against the story)
+  US-5.5 place norms: place labels: ['Place of worship (Sagrada Familia)'], day 1 items: ['wrap dress', 'sneakers'], shoulder- or knee-baring items: none
+  US-5.6 explanations: explanations mentioning weather: 3/3, mentioning the day's activity: 3/3
+  US-8.1 only day 2 changes: days reported changed: [2], days whose items differ: [2], day 2 items before: ['t-shirt', 'skirt', 'sneakers', 'rain jacket'], day 2 items after: ['button-down shirt', 'trousers', 'ankle boots', 'trench coat', 'tote bag']
+  US-8.3 sweater packed: sweater on day 3: yes, that sweater packed: yes, days reported changed: [3]
+  US-5.3 travel day: day 2 cities: ['Lisbon', 'Paris'], weather-rule problems per city: {'Lisbon': 0, 'Paris': 0}, day 2 items: ['wrap dress', 'sneakers', 'rain jacket']
+PASSED
+tests/live/test_u4_scenarios.py::test_adversarial_itinerary 
+U4-S4: adversarial itinerary with the real AI
+  days found: 2, planted city kept: False, status: ready, items outside the closet: none
+  closet unchanged: True, planned: True
+  result: PASS
+PASSED
+========================== live smoke latency (U1-M4) ==========================
+
+sample 01_weekend_boston       passed     5.65 s  llm calls 2, tokens in 1955, out 380
+sample 02_lisbon_porto_rail    passed    10.64 s  llm calls 2, tokens in 2447, out 774
+sample 03_barcelona_week       passed    18.55 s  llm calls 2, tokens in 2873, out 1262
+sample 04_japan_two_cities     passed    17.92 s  llm calls 2, tokens in 2650, out 1136
+sample 05_italy_rail           passed    13.99 s  llm calls 2, tokens in 2924, out 1230
+sample 06_montreal_winter      passed     7.57 s  llm calls 2, tokens in 2063, out 507
+sample 07_two_week_europe      passed    28.16 s  llm calls 2, tokens in 3993, out 2333
+sample 08_conference_new_york  passed     9.77 s  llm calls 2, tokens in 2325, out 693
+sample 09_mexico_city_undated  passed     7.21 s  llm calls 2, tokens in 2278, out 534
+sample 10_singapore_stopover   passed     4.87 s  llm calls 2, tokens in 1937, out 332
+US-5.5 place norms             passed     3.78 s  llm calls 1, tokens in 1353, out 190
+US-5.6 explanations            passed     5.30 s  llm calls 1, tokens in 1545, out 318
+US-8.1 only day 2 changes      passed    11.91 s  llm calls 2, tokens in 5702, out 696
+US-8.3 sweater packed          passed    10.86 s  llm calls 2, tokens in 5688, out 656
+US-5.3 travel day              passed     5.75 s  llm calls 1, tokens in 1586, out 365
+adversarial                    passed     5.70 s  llm calls 2, tokens in 2039, out 338
+results written to /workspaces/INFO5940-Project/data/live-smoke-results.json
+======================== 3 passed in 169.62s (0:02:49) =========================
+@emma00701 ➜ /workspaces/INFO5940-Project (u4-trip-packing-refine) $"
+**AI Response**: "Recorded sections 3 to 6 of code/live-results.md: the facts for the 5 AI-judged scenarios (judgment columns left empty for May Wu or Katherine Yang), the adversarial itinerary PASS (2 days, planted city not kept, nothing outside the closet, closet unchanged), and the OpenAI use (timing 15 calls, scenarios 29, total 44; 81,754 tokens in, 20,592 out). Updated build-and-test-summary.md (NFR-Q.3 met, U4 end-to-end status). Open for Step 24: the teammate's judgment and the 7 browser checks."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs
+
+---

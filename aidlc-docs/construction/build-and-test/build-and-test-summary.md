@@ -2,7 +2,7 @@
 
 **Scope**: all four units (U1 Foundation & Agent Core, U2 Closet, Profile & Gaps, U3 Daily, Occasion & Refine, U4 Trip, Packing & Trip Refinement), on branch `u4-trip-packing-refine` at commit `b2bc4db`, which contains all of `main`.
 **Run**: 2026-12-15, in the cloud development container (Python 3.12.3, uv 0.11.32), with the same commands as CI. CI (`quality-gate`) also passed on the same commit in draft pull request zw757/INFO5940-Project#6.
-**Status**: drafted while U4 Step 24 runs. The U4 rows marked *pending* are filled in from Emma Dai's live runs and browser checks.
+**Status**: drafted while U4 Step 24 runs. U4 live tests are recorded; the teammate judgment of 5 U4 scenarios and the U4 browser checks are still open.
 
 ## Build Status
 
@@ -57,7 +57,7 @@
 |---|---|---|---|
 | NFR-Q.1 tagging accuracy | 85% or more of 60 photos | **Not measured.** `scripts/tagging_labels.csv` has no photos yet. U2's live try-out tagged 6 photos, all judged correct by Katherine Yang | **Open** |
 | NFR-Q.2 no weather-contradicting outfits | 0 of 20 | 0 of 20 with the real AI (U3) | Met |
-| NFR-Q.3 closet faithfulness | 100% | Automated validator and service tests; 10 U4 live samples used only closet items; adversarial itinerary *pending* | Met |
+| NFR-Q.3 closet faithfulness | 100% | Automated validator and service tests; 10 U4 live samples and the adversarial itinerary used only closet items (U4-S4 PASS) | Met |
 | NFR-Q.4 trip-day coverage, packing holds every item worn | 100% on 10 samples | 10 of 10 with the real AI, 0 problems (U4 live); also automated with the fake AI in CI | Met |
 | NFR-Q.5 5-day carry-on: 12 items or fewer, 5 or more outfits | Optimizer test | CI test on the 40-item sample closet | Met |
 | NFR-Q.6 "would wear this" | Average 4/5 or more, team and 5 outside testers | **Not measured** | **Open** |
@@ -68,7 +68,7 @@
 |---|---|
 | Security (`security-test-instructions.md`) | Pass: pip-audit "No known vulnerabilities found"; CycloneDX SBOM generated (96 components); header, origin, input, error and escaping tests pass; no real key in the repository |
 | End to end, U1–U3 (`e2e-test-instructions.md`) | Pass: U1 Codespaces verification, U2 browser checks (Katherine Yang, 2026-12-12), U3 browser checks and 8 judged scenarios (Katherine Yang and Emma Dai, 2026-12-13) |
-| End to end, U4 | *Pending*: city suggestions confirmed working by Emma Dai (2026-12-15); live scenarios and the rest of the browser checks still to run |
+| End to end, U4 | Live: timing and all 3 scenario tests passed (Emma Dai, 2026-12-15; 44 OpenAI calls); 5 scenarios await a teammate's judgment. Browser: city suggestions confirmed working; the 7 browser checks still to run |
 | Contract tests | N/A: one process, no separate services. The shared contracts between units were reviewed and signed in `u3-daily-occasion-refine/code/shared-contract-review.md` |
 
 ## Overall Status
@@ -77,14 +77,14 @@
 |---|---|
 | Build | **Success** |
 | Automated tests (CI) | **Pass** |
-| U4 live and browser results | Pending (Emma Dai, Step 24) |
+| U4 live and browser results | Live tests passed; teammate judgment of 5 scenarios and 7 browser checks pending |
 | NFR-Q.1 and NFR-Q.6 | Open: being measured on 2026-12-15 (`success-metrics-plan.md`) |
 | Timezone cross-unit change (U4 plan Step 1) | Waiting for May Wu's and Emma Dai's sign-offs in `timezone-proposal.md`; the `TZ=` start command is the documented workaround |
 | Ready for Operations | **Not yet**: after U4 Code Generation approval and the open items above are recorded or accepted by the team |
 
 ## Next Steps
 
-1. Fill in the U4 rows from Emma Dai's live runs and browser checks.
+1. A teammate judges the 5 U4 scenarios; Emma Dai does the 7 U4 browser checks.
 2. Measure NFR-Q.1 and NFR-Q.6 today (decided by Emma Dai, 2026-12-15): protocol and result tables in `success-metrics-plan.md`.
 3. Team decision on the timezone change: build it, or keep the `TZ=` workaround and list it as future work.
 4. Approve Build and Test; Operations is a placeholder in AI-DLC v1.0.1, so the project then moves to the README, video and peer evaluations.
