@@ -2308,3 +2308,37 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs
 
 ---
+
+## U4 Step 24 - Live Timing Results
+**Timestamp**: 2026-12-15T09:15:00Z
+**User Input**: "tests/live/test_u4_timing.py::test_u4_request_timing 
+U4 timing (U4-P1): median of passed runs; target in brackets
+  parse_itinerary     5.94 s (<= 10 s)  passed 5/5, llm calls 5, tokens in 3295, out 2839
+  plan_trip          54.55 s (<= 90 s)  passed 5/5, llm calls 5, tokens in 11664, out 5110
+  refine_trip         3.40 s (<= 30 s)  passed 5/5, llm calls 5, tokens in 23437, out 899
+  days per parsed itinerary: [7, 7, 7, 7, 7] (expected 7)
+  distinct places looked up per run: [4, 4, 4, 4, 4]
+PASSED
+========================== live smoke latency (U1-M4) ==========================
+
+parse_itinerary 1              passed     6.50 s  llm calls 1, tokens in 659, out 468
+plan_trip 1                    passed    20.96 s  llm calls 1, tokens in 2334, out 898
+refine_trip 1                  passed     2.83 s  llm calls 1, tokens in 4654, out 147
+parse_itinerary 2              passed     5.94 s  llm calls 1, tokens in 659, out 572
+plan_trip 2                    passed    52.36 s  llm calls 1, tokens in 2333, out 899
+refine_trip 2                  passed     3.12 s  llm calls 1, tokens in 4693, out 146
+parse_itinerary 3              passed     6.07 s  llm calls 1, tokens in 659, out 667
+plan_trip 3                    passed    57.48 s  llm calls 1, tokens in 2328, out 1081
+refine_trip 3                  passed     5.66 s  llm calls 1, tokens in 4706, out 295
+parse_itinerary 4              passed     4.79 s  llm calls 1, tokens in 659, out 561
+plan_trip 4                    passed    54.55 s  llm calls 1, tokens in 2334, out 938
+refine_trip 4                  passed     3.55 s  llm calls 1, tokens in 4704, out 154
+parse_itinerary 5              passed     4.74 s  llm calls 1, tokens in 659, out 571
+plan_trip 5                    passed    58.76 s  llm calls 1, tokens in 2335, out 1294
+refine_trip 5                  passed     3.40 s  llm calls 1, tokens in 4680, out 157
+results written to /workspaces/INFO5940-Project/data/live-smoke-results.json
+======================== 1 passed in 291.63s (0:04:51) ========================="
+**AI Response**: "Recorded section 1 of code/live-results.md and the U4 performance rows of build-and-test-summary.md: parsing 5.94 s (target 10 s), 7-day trip plan 54.55 s (90 s, 4 places looked up), refinement 3.40 s (30 s), all 5 of 5, all targets met; 7 days parsed every run. The scenario run and browser checks are still open."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs
+
+---

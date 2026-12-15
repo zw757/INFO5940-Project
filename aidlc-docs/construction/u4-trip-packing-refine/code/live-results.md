@@ -2,9 +2,9 @@
 
 **Unit**: U4 Trip, Packing & Trip Refinement
 **Run by**: Emma Dai, in GitHub Codespaces (go-ahead 2026-12-15T05:20Z)
-**Branch and commit**: `u4-trip-packing-refine`, commit: _to fill_
-**When**: _to fill_
-**Timezone used**: _to fill_ (Codespaces runs in UTC; the scenario module uses a fixed clock, the timing module the real clock)
+**Branch and commit**: `u4-trip-packing-refine`, commit `04fca82` or later (no code changed after `9eb8e7d`)
+**When**: timing reported 2026-12-15T09:15Z; scenarios _to fill_
+**Timezone used**: timing run without `TZ`, so UTC (the real clock; the 7-day itinerary has fixed dates, so this does not change the result); scenarios _to fill_ (Codespaces runs in UTC; the scenario module uses a fixed clock, the timing module the real clock)
 **Models**: fast `gpt-6-luna` (itinerary parsing), agent `gpt-6.2-sol` (trip plans, refinement)
 **Inputs**: real OpenAI (key from the gitignored `.env`); the 40-item synthetic closet and profile (no photos, no personal data); a fresh temporary database per run. Timing: real weather, geocoding and Nominatim. Scenarios: fixed weather and the recorded Nominatim responses.
 
@@ -16,11 +16,13 @@ Five runs of an invented 7-day Barcelona and Valencia itinerary. Targets are mea
 
 | Request | Median | Target | Passed runs | OpenAI calls | Tokens in | Tokens out | Result |
 |---|---|---|---|---|---|---|---|
-| Itinerary parsing | | 10 s or less | | | | | |
-| 7-day trip plan (confirm to Ready) | | 90 s or less | | | | | |
-| Trip refinement | | 30 s or less | | | | | |
+| Itinerary parsing | **5.94 s** | 10 s or less | 5 of 5 | 5 | 3,295 | 2,839 | **Met** |
+| 7-day trip plan (confirm to Ready) | **54.55 s** | 90 s or less | 5 of 5 | 5 | 11,664 | 5,110 | **Met** |
+| Trip refinement | **3.40 s** | 30 s or less | 5 of 5 | 5 | 23,437 | 899 | **Met** |
 
-Days per parsed itinerary: _to fill_ (expected 7). Distinct places looked up per run: _to fill_.
+OpenAI calls and tokens are totals over the 5 runs. Days per parsed itinerary: **7, 7, 7, 7, 7** (expected 7). Distinct places looked up per run: **4, 4, 4, 4, 4**. Module result: **1 passed** in 291.63 s.
+
+Per run (seconds): parsing 6.50, 5.94, 6.07, 4.79, 4.74; trip plan 20.96, 52.36, 57.48, 54.55, 58.76; refinement 2.83, 3.12, 5.66, 3.55, 3.40. Each trip plan took one agent call (about 2,330 tokens in, 900 to 1,300 out); the rest of the time is the planning job, weather for every day and city, and the 4 place lookups. The first trip plan (20.96 s) was much faster than the other four; the records don't show why, so the median is the reported figure. The 7-day plan is about 35 s under its 90 s target.
 
 ## 2. The 10 sample itineraries (U4-Q1): `test_the_ten_sample_itineraries`
 

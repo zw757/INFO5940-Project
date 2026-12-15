@@ -46,9 +46,9 @@
 | Daily refinement | 15 s | 3.50 s | Met |
 | Event parsing | 5 s | 1.39 s | Met |
 | Occasion plan | 20 s | 1.93 s | Met |
-| Itinerary parsing | 10 s | *pending* | — |
-| 7-day trip plan | 90 s | *pending* | — |
-| Trip refinement | 30 s | *pending* | — |
+| Itinerary parsing | 10 s | 5.94 s | Met |
+| 7-day trip plan | 90 s | 54.55 s (4 places looked up) | Met |
+| Trip refinement | 30 s | 3.40 s | Met |
 | Trip pages with 50 trips and a 14-day trip | Under 1 s | Under 1 s (CI) | Pass |
 
 ### Success metrics (NFR-Q)
