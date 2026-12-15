@@ -2292,3 +2292,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs
 
 ---
+
+## U4 Step 24 - What Is Left
+**Timestamp**: 2026-12-15T09:00:00Z
+**User Input**: "what should i do to finish u4"
+**AI Response**: "Listed the remaining U4 work in order: (1) the two live test runs in the user's codespace, pasting the summary blocks; (2) the 7 browser checks in code/browser-check-results.md (multi-city trip, two-city travel day, over-budget luggage, re-wear change, refine one day, previous version and restore, deleted item), with a sample itinerary; (3) a teammate judges the 5 U4-Q5 scenarios; (4) Claude fills live-results.md and browser-check-results.md and ticks Step 24; (5) the user approves U4 Code Generation; (6) a teammate reviews PR #6 and the team merges it. Step 1 (timezone) is optional for U4."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24
+
+---
