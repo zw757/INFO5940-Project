@@ -2252,3 +2252,19 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 (status question)
 
 ---
+
+## Build and Test - Start
+**Timestamp**: 2026-12-15T07:55:00Z
+**User Input**: "Start Build and Test"
+**AI Response**: "Started the Build and Test stage ahead of U4 Code Generation approval, at the user's request, so it runs in parallel with the U4 Step 24 live runs. Loaded construction/build-and-test.md. The documents are drafted now; U4 live and browser results are filled in when the user reports them, and the stage is presented for approval only after U4 Code Generation is approved. Work is on branch u4-trip-packing-refine (draft PR zw757/INFO5940-Project#6)."
+**Context**: CONSTRUCTION - Build and Test (started early, in parallel with U4 Step 24)
+
+---
+
+## Build and Test - Documents Drafted
+**Timestamp**: 2026-12-15T08:35:00Z
+**User Input**: (none since "Start Build and Test")
+**AI Response**: "Created aidlc-docs/construction/build-and-test/: build-instructions.md, unit-test-instructions.md, integration-test-instructions.md, performance-test-instructions.md, security-test-instructions.md, e2e-test-instructions.md and build-and-test-summary.md. Ran the CI commands on commit b2bc4db: ruff and format pass; mypy --strict passes (283 files); HYPOTHESIS_PROFILE=ci pytest --cov: 1,113 passed (896 unit including 109 property-based, 217 integration), 13 live deselected, 7 min 46 s; coverage 96.9% overall, domain 98.3%, tools 95.5%; pip-audit: no known vulnerabilities; CycloneDX SBOM: 96 components (not committed). Findings for the team: NFR-Q.1 (60-photo tagging accuracy) and NFR-Q.6 ('would wear this' ratings) have not been measured; U4 live and browser rows are pending; the timezone change still waits for sign-offs. A secret-pattern scan found one line, a fake 'sk-fake' placeholder in u1-construction-chat.txt, not a real key. The stage is not presented for approval until U4 Code Generation is approved."
+**Context**: CONSTRUCTION - Build and Test (drafted in parallel with U4 Step 24)
+
+---

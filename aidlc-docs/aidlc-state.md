@@ -70,7 +70,7 @@ Per-unit loop (sequential: U1 -> U2 -> U3 -> U4); Infrastructure Design SKIP for
 - [x] NFR Design (approved by Emma Dai 2026-12-15T00:24:49Z)
 - [ ] Code Generation (IN PROGRESS: Part 1 plan approved 2026-12-15; Part 2 generating)
 
-- [ ] Build and Test - EXECUTE
+- [ ] Build and Test - EXECUTE (IN PROGRESS: started early on 2026-12-15 at Emma Dai's request, in parallel with U4 Step 24; instructions and summary drafted in construction/build-and-test/; full suite 1,113 passed, coverage 96.9%; U4 live and browser rows pending; NFR-Q.1 and NFR-Q.6 not measured; awaiting U4 Code Generation approval, then team approval)
 
 ### 🟡 OPERATIONS PHASE
 - [ ] Operations (PLACEHOLDER)
