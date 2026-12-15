@@ -32,7 +32,10 @@ The AI must get both the **category** and the **main color** right, without edit
 
 | Run | When | Model | Correct | Total | Score | Target met | Common mistakes | Run by |
 |---|---|---|---|---|---|---|---|---|
+| Partial (setup check) | 2026-12-15 | gpt-6-luna | 13 | 14 | 92.9% | Not counted: 14 of 60 photos | 1 color: a white top read as beige | Emma Dai |
 | 1 | | gpt-6-luna | | 60 | | | | |
+
+The partial run checked the photos, label file and key before all 60 were labeled; it is recorded because step 7 says to record every run, but it is not the NFR-Q.1 result. An earlier attempt with 5 photos stopped before scoring because no key was set (no AI call was made).
 
 Photos per owner: May Wu ___, Katherine Yang ___, Emma Dai ___. Categories: top ___, bottom ___, dress ___, outerwear ___, shoes ___, accessory ___.
 

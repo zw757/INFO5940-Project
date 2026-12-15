@@ -2530,3 +2530,14 @@ results written to /workspaces/INFO5940-Project/data/live-smoke-results.json
 **Context**: CONSTRUCTION - Build and Test in progress; documentation update
 
 ---
+
+## Build and Test - NFR-Q.1 Partial Run
+**Timestamp**: 2026-12-15T14:00:00Z
+**User Input**: "Sending 14 photos to gpt-6-luna (openai).
+Correct: 13 of 14 (92.9%). Target of 85% met.
+  top-10.png: expected white top, got beige top
+Model: gpt-6-luna (openai). Time: 10.9 s."
+**AI Response**: "Recorded as a partial setup-check run in success-metrics-plan.md (13 of 14, 92.9%, one color mistake), not as the NFR-Q.1 result, which needs all 60 labeled photos. Earlier in this exchange the user hit 'uv: command not found' (gave install steps) and LLM_NOT_CONFIGURED on 5 photos (gave .env steps without asking for the key)."
+**Context**: CONSTRUCTION - Build and Test (NFR-Q.1)
+
+---
