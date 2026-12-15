@@ -1973,3 +1973,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 NFR Requirements, Step 5 (waiting for answers)
 
 ---
+
+## U4 NFR Requirements - Explanation Requested
+**Timestamp**: 2026-12-15T00:08:00Z
+**User Input**: "can you explain each of these questions"
+**AI Response**: "Explained each of the 11 NFR questions in plain language: what problem it addresses, what each option means in practice, and why option A is recommended. Still waiting for answers."
+**Context**: CONSTRUCTION - U4 NFR Requirements, Step 5 (waiting for answers)
+
+---
