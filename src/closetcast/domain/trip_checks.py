@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 
 from closetcast.domain.composition import OutfitNeeds, check_composition
@@ -141,6 +141,9 @@ class TripChecks:
     sensitivity: TemperatureSensitivity
     distinct_target: int
     allowed_code: str = "NOT_IN_CAPSULE"
+    # Per day, "FORMALITY:<category>" for each formality range nothing owned meets
+    # (``capsule.excused_for``). Unmeetable weather needs are already U1 unmet needs.
+    excused: Mapping[int, frozenset[str]] = field(default_factory=dict)
 
 
 def _day_problems(day: TripDayContext, item_ids: Sequence[int], checks: TripChecks) -> list[str]:
@@ -151,12 +154,15 @@ def _day_problems(day: TripDayContext, item_ids: Sequence[int], checks: TripChec
         problems.append(f"{checks.allowed_code}: items not allowed for this trip: {outside}")
     needs = OutfitNeeds(weather_requires_outerwear=day.needs.outerwear_required)
     problems += [str(i) for i in check_composition(item_ids, checks.closet, needs)]
+    excused = checks.excused.get(day.day_number, frozenset())
     fit = check_weather_fit(outfit, checks.closet, day.combined, checks.sensitivity)
     problems += [f"{v.code.value}: {v.message}" for v in fit.violations]
     by_id = {item.id: item for item in checks.closet}
     for item_id in dict.fromkeys(item_ids):
         item = by_id.get(item_id)
         if item is None or item.category is Category.ACCESSORY:
+            continue
+        if f"FORMALITY:{item.category.value}" in excused:
             continue
         if not formality_fits(item, day.formality_min, day.formality_max):
             problems.append(
@@ -211,13 +217,14 @@ def trip_validator(checks: TripChecks) -> Callable[[TripOutput], list[str]]:
 def merge_changed(
     outfits: Sequence[TripDayOutfit], changed: Sequence[ChangedDay]
 ) -> tuple[TripDayOutfit, ...]:
-    """The saved outfits with the changed days replaced; every other day stays identical."""
+    """The saved outfits with the changed days replaced; every other day stays identical
+    (P7). Which reasons the page shows comes from the plan's ``last_changed_days``."""
     updates = {c.day_number: c for c in changed}
     merged = []
     for outfit in outfits:
         change = updates.get(outfit.day_number)
         if change is None:
-            merged.append(outfit.model_copy(update={"changed_reason": None}))
+            merged.append(outfit)
         else:
             merged.append(
                 TripDayOutfit(

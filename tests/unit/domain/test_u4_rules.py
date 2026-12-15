@@ -315,7 +315,7 @@ def test_merge_changes_only_the_named_days() -> None:
     change = ChangedDay(day_number=1, item_ids=[3, 4, 6], explanation="new", reason="warmer")
     merged = merge_changed(saved, [change])
     assert merged[0].item_ids == (3, 4, 6) and merged[0].changed_reason == "warmer"
-    assert merged[1].item_ids == saved[1].item_ids and merged[1].changed_reason is None
+    assert merged[1] == saved[1]  # untouched, old reason included (P7)
 
 
 @pytest.mark.parametrize(

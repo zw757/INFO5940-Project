@@ -187,6 +187,37 @@ def relax(
     return relaxed, uncovered
 
 
+def formality_excuse(category: Category) -> str:
+    return f"FORMALITY:{category.value}"
+
+
+def excuses(before: DaySlots, after: DaySlots) -> frozenset[str]:
+    """Formality checks one day must not be held to, because nothing owned meets them.
+
+    Exactly the formality ranges ``relax`` turned off for the day (BR-CA8). Weather needs
+    need no excuse: U1's ``check_weather_fit`` already reports a need no closet item can
+    meet as an unmet need, not a violation.
+    """
+    found: set[str] = set()
+    if (before.formality_min, before.formality_max) != (after.formality_min, after.formality_max):
+        found.add(formality_excuse(Category.OUTERWEAR))
+    if after.relax_base_formality:
+        found |= {formality_excuse(c) for c in (Category.TOP, Category.BOTTOM, Category.DRESS)}
+    if after.relax_shoes_formality:
+        found.add(formality_excuse(Category.SHOES))
+    return frozenset(found)
+
+
+def excused_for(
+    day_contexts: Sequence[TripDayContext], items: Sequence[ClosetItem]
+) -> dict[int, frozenset[str]]:
+    """Per day, what the closet can't meet (for the trip validator, BR-TP3 with BR-CA8)."""
+    before = [DaySlots.from_context(d) for d in day_contexts]
+    after, _ = relax(before, [i for i in items if not i.deleted])
+    found = {b.day_number: excuses(b, a) for b, a in zip(before, after, strict=True)}
+    return {n: codes for n, codes in found.items() if codes}
+
+
 def candidates(
     days: Sequence[DaySlots], items: Sequence[ClosetItem], per_category: int
 ) -> dict[Category, list[ClosetItem]]:

@@ -58,9 +58,10 @@
   - `domain/packing.py`: checklist, matrix, travel-day items, bulk total, distinct outfits, overflow with next size and best re-wear loosening.
   - Tests: P5, P6, determinism; examples for the US-6.1 and US-6.4 criteria; timing test with the validator (U4-P6).
   - Done 2026-12-15: `domain/packing.py` (`pack`, `overflow`, `best_rule_change`) and `capsule.capsule_bulk`, which re-runs the capsule search for each one-step loosening. 7 example tests (`tests/unit/domain/test_u4_packing.py`, including the 10-day winter personal-item case and the 100 ms timing) and properties P5, P6 and packing determinism. Note for the Step 16 summary: re-wear conflicts in a plan are reported in `rewear_conflicts`, never hidden.
-- [ ] **Step 5: Trip validator and day scope** (BR-TP3, BR-TR3 to TR5)
+- [x] **Step 5: Trip validator and day scope** (BR-TP3, BR-TR3 to TR5)
   - `domain/trip_checks.py`: `validate_trip` (ownership, allowed IDs, composition, weather, formality, re-wear, distinct bases); `named_days(feedback, days)`; `merge_changed_days`.
   - Tests: P7 (unchanged days identical after merge); hostile-output examples (unknown IDs, out-of-capsule IDs); day-scope examples.
+  - Done 2026-12-15: names in code are `trip_problems`/`trip_validator`, `refinement_problems`, `named_days` and `merge_changed`. 12 example tests (`tests/unit/domain/test_u4_validator.py`) and property P7. Notes for the Step 16 summary: `TripChecks.excused` (from `capsule.excused_for`) skips only the formality ranges nothing owned meets; unmeetable weather needs need no excuse because U1's `check_weather_fit` already reports them as unmet needs. Unchanged days keep their earlier `changed_reason`, so P7 holds exactly; the page shows reasons only for `last_changed_days`.
 - [ ] **Step 6: Trip versions** (BR-PV1 to PV4)
   - `domain/trip_versions.py`: `save_new`, `restore`.
   - Tests: P10 (one previous version; restoring twice returns to the start).

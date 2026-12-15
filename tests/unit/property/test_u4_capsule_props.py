@@ -1,4 +1,4 @@
-"""U4 properties P1 to P6, P8 and P9 (functional design section 8; PBT-02 to PBT-05).
+"""U4 properties P1 to P9 (functional design section 8; PBT-02 to PBT-05).
 
 The P4 oracle tries every subset of the candidate pool, smallest first, on closets of at
 most 2 items per category and at most 4 days. The P2 check enumerates every day-by-day
@@ -26,6 +26,7 @@ from closetcast.domain.capsule import (
 )
 from closetcast.domain.models import (
     Category,
+    ChangedDay,
     ClosetItem,
     LuggageSize,
     RewearRules,
@@ -34,7 +35,8 @@ from closetcast.domain.models import (
 )
 from closetcast.domain.packing import pack
 from closetcast.domain.rewear import conflicts
-from closetcast.domain.trip_checks import distinct_bases
+from closetcast.domain.trip_checks import distinct_bases, merge_changed
+from tests.strategies.u3 import texts
 from tests.strategies.u4 import day_slots, itineraries, rewear_rules, slot_items
 
 
@@ -202,3 +204,41 @@ def test_p3_packing_is_deterministic(
     shuffled = list(closet)
     rng.shuffle(shuffled)
     assert pack(outfits, shuffled, luggage, rules) == pack(outfits, closet, luggage, rules)
+
+
+@st.composite
+def refinements(draw: st.DrawFn) -> tuple[tuple[TripDayOutfit, ...], list[ChangedDay]]:
+    count = draw(st.integers(min_value=1, max_value=14))
+    ids = st.lists(st.integers(min_value=1, max_value=40), min_size=1, max_size=5)
+    saved = tuple(
+        TripDayOutfit(
+            day_number=n,
+            item_ids=tuple(draw(ids)),
+            explanation=draw(texts(30)),
+            changed_reason=draw(st.none() | texts(20)),
+        )
+        for n in range(1, count + 1)
+    )
+    changed_days = draw(st.sets(st.integers(min_value=1, max_value=count), min_size=1))
+    changes = [
+        ChangedDay(day_number=n, item_ids=draw(ids), explanation="New.", reason="Asked")
+        for n in sorted(changed_days)
+    ]
+    return saved, changes
+
+
+@given(refinements())
+def test_p7_unchanged_days_are_identical_after_a_merge(
+    case: tuple[tuple[TripDayOutfit, ...], list[ChangedDay]],
+) -> None:
+    saved, changes = case
+    merged = merge_changed(saved, changes)
+    by_day = {c.day_number: c for c in changes}
+    assert [o.day_number for o in merged] == [o.day_number for o in saved]
+    for before, after in zip(saved, merged, strict=True):
+        change = by_day.get(before.day_number)
+        if change is None:
+            assert after == before
+        else:
+            assert list(after.item_ids) == change.item_ids
+            assert after.changed_reason == change.reason
