@@ -2116,3 +2116,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Code Generation Part 2; Step 24 blocked on the OpenAI key
 
 ---
+
+## U4 Code Generation - Step 24 Run by the User
+**Timestamp**: 2026-12-15T05:20:00Z
+**User Input**: "I'll run them myself"
+**AI Response**: "Prepared code/live-results.md and code/browser-check-results.md with empty result fields (nothing marked passed) and gave the commands to run in Codespaces. Step 24 stays open until Emma Dai shares the printed summaries and her browser-check results."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2; Step 24 to be run by Emma Dai
+
+---

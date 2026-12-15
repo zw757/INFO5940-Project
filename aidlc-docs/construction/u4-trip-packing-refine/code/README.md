@@ -16,7 +16,7 @@ Application code is in `src/closetcast/` and tests are in `tests/` at the reposi
 | [api.md](api.md) | JSON routes, security, wiring (Steps 14, 17) |
 | [frontend.md](frontend.md) | Pages, components, page tests (Steps 18, 19) |
 
-Still to come in Step 24, with Emma Dai's go-ahead on OpenAI credits: `live-results.md` and `browser-check-results.md`.
+Step 24 (run by Emma Dai): [live-results.md](live-results.md) and [browser-check-results.md](browser-check-results.md), with result fields still empty.
 
 No database migration scripts and no new dependencies. The app starts the same way as in U1 to U3.
 
