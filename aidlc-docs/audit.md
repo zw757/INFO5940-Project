@@ -2450,3 +2450,11 @@ results written to /workspaces/INFO5940-Project/data/live-smoke-results.json
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 browser checks
 
 ---
+
+## U4 Step 24 - Browser Check 3 Not Triggered
+**Timestamp**: 2026-12-15T10:45:00Z
+**User Input**: "for 3 theres no over budget message but its also less than 12 point"
+**AI Response**: "Correct behaviour: the personal-item budget is 12 points (BR-BK1, domain/bulk.py), and the bulkiest coat and shoes are worn on the travel day and don't count, so a 4-day trip under 12 points shows no message. Recorded check 3 as not yet done. Asked the user to retry on the same trip with Personal item and 'Wear once' for tops, bottoms and shoes, which needs more items than 12 points. Noted that the over-budget notice on the trip page (data-testid trip-over-budget) has unit tests for the message (test_u4_packing.py) but no page test, so the browser check is the only check of the page."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 browser checks
+
+---
