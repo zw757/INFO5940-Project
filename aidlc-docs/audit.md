@@ -2188,3 +2188,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 browser checks
 
 ---
+
+## U4 Step 24 - Live Test Commands
+**Timestamp**: 2026-12-15T07:40:00Z
+**User Input**: "Show live test commands"
+**AI Response**: "Gave the commands to run tests/live/test_u4_timing.py and tests/live/test_u4_scenarios.py in the user's codespace with RUN_LIVE_TESTS=1 and -s, saving the output to the gitignored data/ folder, and asked the user to paste back only the printed summary sections (no key, prompt or response text is printed)."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs
+
+---
