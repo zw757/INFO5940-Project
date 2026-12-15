@@ -22,20 +22,20 @@
 
 ### Stories
 
-- [ ] **US-5.1** Paste an itinerary and see the parsed days: Steps 1, 8, 12, 15, 17, 18, 19, 24
-- [ ] **US-5.2** Upload an itinerary PDF: Steps 8, 15, 17, 18, 19, 24
-- [ ] **US-5.3** Review and correct parsed days (incl. two-city travel days): Steps 1, 2, 9, 12, 15, 17, 18, 19, 24
-- [ ] **US-5.4** Weather for every day and city: Steps 2, 7, 10, 12, 15, 18, 19, 24
-- [ ] **US-5.5** Dress norms for the places I visit (trip-day acceptance; U3 owns the capability): Steps 10, 11, 15, 21, 24
-- [ ] **US-5.6** Get my day-by-day trip plan: Steps 3, 5, 11, 12, 15, 17, 18, 19, 21, 24
-- [ ] **US-5.7** Revisit my saved trips: Steps 6, 9, 12, 17, 18, 19, 24
-- [ ] **US-6.1** Get a packing checklist that fits my luggage: Steps 2, 3, 4, 12, 15, 18, 19, 24
-- [ ] **US-6.2** See which items I wear on which day: Steps 4, 18, 19, 24
-- [ ] **US-6.3** Change re-wear rules for a trip: Steps 2, 3, 12, 15, 17, 18, 19, 24
-- [ ] **US-6.4** Understand when my clothes don't fit the luggage: Steps 4, 18, 19, 24
-- [ ] **US-6.5** See what to buy before I go: Steps 3, 12, 18, 19, 24
-- [ ] **US-8.1** Refine a trip plan with plain-language feedback: Steps 5, 6, 11, 13, 15, 17, 18, 19, 21, 24
-- [ ] **US-8.3** Revised plans stay valid and packing stays in sync: Steps 4, 5, 13, 15, 21, 24
+- [x] **US-5.1** Paste an itinerary and see the parsed days: Steps 1, 8, 12, 15, 17, 18, 19, 24 (Step 1, the timezone change, is deferred: the stories work with the `TZ=` start command)
+- [x] **US-5.2** Upload an itinerary PDF: Steps 8, 15, 17, 18, 19, 24
+- [x] **US-5.3** Review and correct parsed days (incl. two-city travel days): Steps 1, 2, 9, 12, 15, 17, 18, 19, 24 (Step 1, the timezone change, is deferred: the stories work with the `TZ=` start command)
+- [x] **US-5.4** Weather for every day and city: Steps 2, 7, 10, 12, 15, 18, 19, 24
+- [x] **US-5.5** Dress norms for the places I visit (trip-day acceptance; U3 owns the capability): Steps 10, 11, 15, 21, 24
+- [x] **US-5.6** Get my day-by-day trip plan: Steps 3, 5, 11, 12, 15, 17, 18, 19, 21, 24
+- [x] **US-5.7** Revisit my saved trips: Steps 6, 9, 12, 17, 18, 19, 24
+- [x] **US-6.1** Get a packing checklist that fits my luggage: Steps 2, 3, 4, 12, 15, 18, 19, 24
+- [x] **US-6.2** See which items I wear on which day: Steps 4, 18, 19, 24
+- [x] **US-6.3** Change re-wear rules for a trip: Steps 2, 3, 12, 15, 17, 18, 19, 24
+- [x] **US-6.4** Understand when my clothes don't fit the luggage: Steps 4, 18, 19, 24
+- [x] **US-6.5** See what to buy before I go: Steps 3, 12, 18, 19, 24
+- [x] **US-8.1** Refine a trip plan with plain-language feedback: Steps 5, 6, 11, 13, 15, 17, 18, 19, 21, 24
+- [x] **US-8.3** Revised plans stay valid and packing stays in sync: Steps 4, 5, 13, 15, 21, 24
 
 ---
 
@@ -136,7 +136,7 @@
 - [x] **Step 23: Quality gate**
   - ruff, format check, `mypy --strict`, all tests with the `ci` profile, coverage limits and `pip-audit`. Fix anything that fails and record the results.
   - Done 2026-12-15, the CI commands run locally: ruff check passed; format check passed (283 files); `mypy --strict src tests` passed (281 files); `HYPOTHESIS_PROFILE=ci pytest --cov` 1110 passed, 13 deselected (live), 7 min 41 s; coverage 96.9% overall (limit 60%), `domain/` 98% and `tools/` 96% (limit 80%); `pip-audit --strict` found no known vulnerabilities. U4 modules: 92% to 99% each. Nothing failed, so nothing needed fixing.
-- [ ] **Step 24: Try it for real** (Checkpoint 4)
+- [x] **Step 24: Try it for real** (Checkpoint 4) — done 2026-12-15: live runs all passed (`code/live-results.md`; 5 scenarios judged Pass by May Wu and Katherine Yang); 7 browser checks passed (`code/browser-check-results.md`)
   - Live runs with the OpenAI key from `.env`: timing, the 10 sample itineraries once each, the AI-judged scenarios and the adversarial run. **Before running, the expected number of AI calls is shown and Emma Dai's go-ahead is asked**, because it costs credits.
   - Browser checks by Emma Dai with the port **Private**: journey J3 (multi-city trip end to end), a two-city travel day, over-budget luggage, re-wear change, refinement of one day, previous version and restore, a deleted item after saving.
   - Records in `code/browser-check-results.md` and `code/live-results.md` without keys, prompts, responses or photos; the timezone used is recorded; nothing is marked passed without Emma Dai's confirmation, and teammates judge the AI-judged scenarios.
