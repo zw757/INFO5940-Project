@@ -2076,3 +2076,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Code Generation Part 2; continuing at Step 7
 
 ---
+
+## U4 Code Generation - Part 2 Progress Check (Steps 13 to 15 done)
+**Timestamp**: 2026-12-15T02:05:00Z
+**User Input**: "Continue Code Steps"
+**AI Response**: "Reported Steps 13 to 15 complete (trip refinement, container wiring, 31 service and job tests over the 10 invented itineraries; commits 212440f, 5037a97, 88ef9e9). Reported a capsule-search hang found by the tests and fixed in domain/capsule.py (variety bound in `enough`, per-split check with idealized items, one choice for free-repeat shoes and coats, step budgets), plus the 3-hour forecast cache applying to Refresh weather. Asked whether to continue with Step 16; user chose to continue."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2; continuing at Step 16
+
+---
