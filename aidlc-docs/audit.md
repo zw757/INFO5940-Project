@@ -2375,3 +2375,11 @@ tests/live/test_u4_scenarios.py::test_ai_judged_scenarios"
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs
 
 ---
+
+## U4 Step 24 - Waiting for Scenario Output
+**Timestamp**: 2026-12-15T09:45:00Z
+**User Input**: "Pasting the rest"
+**AI Response**: "No output came with the message; asked the user to paste the U4-Q5 and U4-S4 blocks, the latency table and the final line when the run finishes."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs
+
+---
