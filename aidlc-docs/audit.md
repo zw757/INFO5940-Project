@@ -2148,3 +2148,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Code Generation Part 2; Step 24 pending (run by Emma Dai)
 
 ---
+
+## API Key Pasted in Chat (redacted)
+**Timestamp**: 2026-12-15T06:05:00Z
+**User Input**: "[an OpenAI API key; redacted, not recorded anywhere]"
+**AI Response**: "Did not use, store or repeat the key. Advised revoking it at platform.openai.com/api-keys because it now sits in the chat history, creating a new one, and putting the new key only in the codespace's gitignored .env."
+**Context**: Security (SECURITY-12: no keys in the repo or records); Step 24 still pending
+
+---
