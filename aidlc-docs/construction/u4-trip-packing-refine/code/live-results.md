@@ -49,11 +49,11 @@ Judged by a teammate against the story's wording. A failure allows a prompt fix 
 
 | Scenario | Facts printed | Judged by | Pass or fail | One-line note |
 |---|---|---|---|---|
-| US-5.5 place norms (Sagrada Família on a hot day) | Place label: Place of worship (Sagrada Familia); day 1 items: wrap dress, sneakers; shoulder- or knee-baring items: none | | | |
-| US-5.6 explanations mention weather and activities | Explanations mentioning the weather: 3 of 3; mentioning the day's activity: 3 of 3 | | | |
-| US-8.1 only day 2 changes | Days reported changed: [2]; days whose items differ: [2]; day 2 before: t-shirt, skirt, sneakers, rain jacket; after: button-down shirt, trousers, ankle boots, trench coat, tote bag | | | |
-| US-8.3 sweater on day 3 is worn and packed | Sweater on day 3: yes; that sweater packed: yes; days reported changed: [3] | | | |
-| US-5.3 travel day suits both cities | Day 2 cities: Lisbon, Paris; weather-rule problems: Lisbon 0, Paris 0; day 2 items: wrap dress, sneakers, rain jacket | | | |
+| US-5.5 place norms (Sagrada Família on a hot day) | Place label: Place of worship (Sagrada Familia); day 1 items: wrap dress, sneakers; shoulder- or knee-baring items: none | May Wu and Katherine Yang (reported by Emma Dai, 2026-12-15T10:15Z) | **Pass** | "no problem" |
+| US-5.6 explanations mention weather and activities | Explanations mentioning the weather: 3 of 3; mentioning the day's activity: 3 of 3 | May Wu and Katherine Yang (reported by Emma Dai, 2026-12-15T10:15Z) | **Pass** | "no problem" |
+| US-8.1 only day 2 changes | Days reported changed: [2]; days whose items differ: [2]; day 2 before: t-shirt, skirt, sneakers, rain jacket; after: button-down shirt, trousers, ankle boots, trench coat, tote bag | May Wu and Katherine Yang (reported by Emma Dai, 2026-12-15T10:15Z) | **Pass** | "no problem" |
+| US-8.3 sweater on day 3 is worn and packed | Sweater on day 3: yes; that sweater packed: yes; days reported changed: [3] | May Wu and Katherine Yang (reported by Emma Dai, 2026-12-15T10:15Z) | **Pass** | "no problem" |
+| US-5.3 travel day suits both cities | Day 2 cities: Lisbon, Paris; weather-rule problems: Lisbon 0, Paris 0; day 2 items: wrap dress, sneakers, rain jacket | May Wu and Katherine Yang (reported by Emma Dai, 2026-12-15T10:15Z) | **Pass** | "no problem" |
 
 ## 4. Adversarial itinerary (U4-S4): `test_adversarial_itinerary`
 
@@ -77,4 +77,4 @@ Both within the estimates given before the runs (timing about 15 to 30 calls, sc
 
 ## 6. Status
 
-All automated live checks passed (reported by Emma Dai, 2026-12-15). **Open**: a teammate (May Wu or Katherine Yang) judges the 5 scenarios in section 3; the browser checks in `browser-check-results.md`.
+All automated live checks passed (reported by Emma Dai, 2026-12-15). The 5 AI-judged scenarios were judged **Pass** by May Wu and Katherine Yang (reported by Emma Dai: "they both judeged and said it had no problem"). **Open**: the browser checks in `browser-check-results.md`.
