@@ -1521,6 +1521,50 @@ class TripSummary(_Model):
     readable: bool = True
 
 
+class TripContextCity(_Model):
+    name: str
+    high_c: float
+    low_c: float
+    rain_chance: int | None = None
+
+
+class TripContextPlace(_Model):
+    venue: str | None = None
+    label: str
+    recommendation: str
+
+
+class TripContextDay(_Model):
+    """One day as the trip AI sees it: compact, no coordinates or fetch times (U4-SC3)."""
+
+    day_number: int = Field(ge=1, le=MAX_TRIP_DAYS)
+    day: date
+    weekday: str
+    cities: list[TripContextCity]
+    travel_day: bool = False
+    needs: WeatherNeeds
+    formality_min: Level | None = None
+    formality_max: Level | None = None
+    places: list[TripContextPlace] = Field(default_factory=list)
+    activities: list[str] = Field(default_factory=list)
+    labels: list[str] = Field(default_factory=list)
+    uncovered: list[str] = Field(default_factory=list)
+
+
+class TripPlanningContext(PlanningContext):
+    """U1's extension point for ``trip`` and ``refine_trip``. U1's ``closet`` stays empty;
+    ``items`` is U3's compact form: the capsule for planning, the whole closet for
+    refinement (U4-SC3)."""
+
+    days: list[TripContextDay] = Field(default_factory=list)
+    items: list[ClosetItemSummary] = Field(default_factory=list)
+    rewear_rules: dict[str, str] = Field(default_factory=dict)
+    distinct_target: int = 0
+    current_outfits: list[TripDayChoice] = Field(default_factory=list)
+    named_days: list[int] = Field(default_factory=list)
+    instructions: list[str] = Field(default_factory=list)
+
+
 class UnreadableTrip(_Model):
     """A trip whose saved content can't be read (U4 NFR design 2). Never raw JSON."""
 

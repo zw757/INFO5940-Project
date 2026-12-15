@@ -16,18 +16,27 @@ Steps 10 to 59 of the planning job (NFR design 1):
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
 from datetime import date
 
 from closetcast.domain.models import (
+    Category,
+    ClosetItemSummary,
     DailyWeather,
     GeoLocation,
     PlaceNorms,
     PlaceNormSource,
     PlaceType,
+    RewearRules,
     TemperatureSensitivity,
+    TripContextCity,
+    TripContextDay,
+    TripContextPlace,
+    TripDayChoice,
     TripDayContext,
+    TripDayOutfit,
     TripItinerary,
+    TripPlanningContext,
 )
 from closetcast.domain.trip_checks import combined_weather, formality_range
 from closetcast.domain.typical_weather import weather_label
@@ -234,3 +243,66 @@ def refresh_weather(
             )
         )
     return refreshed
+
+
+# ------------------------------------------------------------- AI context (U4-SC3)
+
+
+def _context_day(day: TripDayContext, uncovered: Sequence[str]) -> TripContextDay:
+    prefix = f"day {day.day_number}: "
+    return TripContextDay(
+        day_number=day.day_number,
+        day=day.day,
+        weekday=day.day.strftime("%A"),
+        cities=[
+            TripContextCity(
+                name=loc.name,
+                high_c=w.temp_max_c,
+                low_c=w.temp_min_c,
+                rain_chance=w.precipitation_probability,
+            )
+            for loc, w in zip(day.locations, day.weather, strict=True)
+        ],
+        travel_day=day.travel_day,
+        needs=day.needs,
+        formality_min=day.formality_min,
+        formality_max=day.formality_max,
+        places=[
+            TripContextPlace(venue=n.venue, label=n.label, recommendation=n.recommendation)
+            for n in day.place_norms
+        ],
+        activities=list(day.activities),
+        labels=list(day.labels),
+        uncovered=[u.removeprefix(prefix) for u in uncovered if u.startswith(prefix)],
+    )
+
+
+def trip_ai_context(
+    *,
+    today: date,
+    days: Sequence[TripDayContext],
+    items: Sequence[ClosetItemSummary],
+    rules: RewearRules,
+    distinct_target: int,
+    uncovered: Sequence[str] = (),
+    profile_summary: str | None = None,
+    current_outfits: Sequence[TripDayOutfit] = (),
+    named_days: Iterable[int] = (),
+) -> TripPlanningContext:
+    """What ``trip`` and ``refine_trip`` see. ``items`` is the capsule for planning and
+    the whole non-deleted closet for refinement (U4-SC3); the caller chooses."""
+    return TripPlanningContext(
+        today=today,
+        days=[_context_day(d, uncovered) for d in days],
+        items=list(items),
+        rewear_rules={c.value: rules.rule(c).label for c in Category},
+        distinct_target=distinct_target,
+        profile_summary=profile_summary,
+        current_outfits=[
+            TripDayChoice(
+                day_number=o.day_number, item_ids=list(o.item_ids), explanation=o.explanation
+            )
+            for o in current_outfits
+        ],
+        named_days=sorted(set(named_days)),
+    )
