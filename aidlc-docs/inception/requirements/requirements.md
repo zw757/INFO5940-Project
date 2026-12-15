@@ -163,7 +163,7 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 
 | ID | Requirement | Source |
 | --- | --- | --- |
-| NFR-P.1 | Daily outfit ≤ 15 s; 7-day trip plan ≤ 90 s on a laptop with a normal connection. U3 also measures (not enforced) occasion plan ≤ 20 s, refinement ≤ 15 s and event parsing ≤ 5 s (updated 2026-12-12, U3 NFR Requirements) | V |
+| NFR-P.1 | Daily outfit ≤ 15 s; 7-day trip plan ≤ 90 s on a laptop with a normal connection. U3 also measures (not enforced) occasion plan ≤ 20 s, refinement ≤ 15 s and event parsing ≤ 5 s (updated 2026-12-12, U3 NFR Requirements). U4 measures the trip target as the median of 5 live runs (not enforced), plus itinerary parsing ≤ 10 s and trip refinement ≤ 30 s; every itinerary place is looked up, so long trips with many new places may exceed 90 s and the record states the place count (updated 2026-12-15, U4 NFR Requirements) | V |
 | NFR-P.2 | Weather, geocoding and place lookups cached in SQLite (forecast: 3 h; historical, geocoding, places: 30 days). Expired forecasts are never used. When the service fails, an expired geocoding, historical or places entry may be used for up to 1 year after it expired, labeled as cached and possibly outdated with its fetch date; older entries count as missing (updated 2026-12-11, U1 Functional Design) | T, U1 FD Q15, CQ4, CQ5 |
 | NFR-P.3 | Photo tagging queue throughput is limited by the user's OpenAI tier. Concurrency is configurable, with a conservative default | D2 |
 

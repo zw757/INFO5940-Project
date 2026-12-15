@@ -1990,3 +1990,19 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 NFR Requirements, Step 5 (answers 1 and 2 of 11)
 
 ---
+
+## U4 NFR Requirements - Answers Received; Artifacts Generated
+**Timestamp**: 2026-12-15T00:13:26Z
+**User Input**: "3.A
+4.A
+5.A
+6.A
+7.A
+8.A
+9. follow what katherine buillt A
+10.A
+11.A"
+**AI Response**: "Recorded Q3 to Q11 verbatim in the NFR Requirements plan (Q1 = A and Q2 = B recorded earlier). Interpreted Q9 as option A, implemented exactly as Katherine Yang's timezone design (timezone-proposal.md, U3-X1 to X4), with her interim TZ=America/New_York rule until it is merged; no follow-up file needed. Noted that timezone-proposal.md section 4 still has May Wu's sign-off open, so the separate timezone pull request waits for it, and each reviewer ticks their own box. Generated nfr-requirements.md (U4-SC, P, R, S, Q, M, U, X requirements) and tech-stack-decisions.md (no new runtime dependency; shared files listed). Updated requirements.md NFR-P.1 with the U4 measured targets and the Q2 = B note. Plan steps B1 to B5 ticked. Security Baseline compliant; PBT-01 compliant, PBT-02 to 10 planned. Presented the NFR Requirements completion message; waiting for approval."
+**Context**: CONSTRUCTION - U4 NFR Requirements, Steps 5 to 7 (artifacts generated; approval pending)
+
+---

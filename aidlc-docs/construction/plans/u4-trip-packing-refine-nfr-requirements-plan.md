@@ -44,11 +44,11 @@ These come from the requirements, U1, U2 or U3, and are **not** asked again.
 
 ## Part B: Checklist
 
-- [ ] B1. Analyze answers; create a clarification file if any answer is unclear
-- [ ] B2. `nfr-requirements.md`: performance (planning, parsing, refinement, capsule search), context size, reliability, security and privacy, quality measurement, maintainability, usability, timezone
-- [ ] B3. `tech-stack-decisions.md`: confirm the U1 stack, settings, shared files U4 must change, rejected alternatives
-- [ ] B4. Apply needed updates to earlier documents
-- [ ] B5. Security Baseline and PBT compliance summary; present the completion message
+- [x] B1. Analyze answers; create a clarification file if any answer is unclear
+- [x] B2. `nfr-requirements.md`: performance (planning, parsing, refinement, capsule search), context size, reliability, security and privacy, quality measurement, maintainability, usability, timezone
+- [x] B3. `tech-stack-decisions.md`: confirm the U1 stack, settings, shared files U4 must change, rejected alternatives
+- [x] B4. Apply needed updates to earlier documents
+- [x] B5. Security Baseline and PBT compliance summary; present the completion message
 
 ---
 
@@ -89,7 +89,7 @@ B) Refinement also sends only the top 25 ranked items per category.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 4 (Performance: capsule search limit)
 The capsule search is exact over the top 10 candidates per category (BR-CA7). With a large closet and many slots this could, in rare cases, try very many combinations. What bounds it?
@@ -100,7 +100,7 @@ B) No limit; reduce candidates to 6 per category instead.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 5 (Reliability: a failed or interrupted planning job)
 If planning fails after 3 attempts, or the app is closed mid-job, what does the user see?
@@ -111,7 +111,7 @@ B) Failed: the earlier plan is discarded; the trip returns to the review page.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 6 (Security: itinerary prompt injection)
 Itinerary text and PDFs come from outside (travel agents, emails). NFR-S.8 names prompt injection through itineraries as a misuse case. How is it tested?
@@ -122,7 +122,7 @@ B) Only the CI tests.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 7 (Quality: NFR-Q.4 and NFR-Q.5)
 How are day coverage (NFR-Q.4, 10 sample itineraries) and the 5-day carry-on target (NFR-Q.5) measured?
@@ -133,7 +133,7 @@ B) Only live runs.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 8 (Quality: AI-judged acceptance criteria)
 Some U4 criteria depend on what the AI writes: US-5.6 (explanation mentions the day's weather and activities), US-5.5 (places' dress norms followed), US-8.1 (only the asked day changes, in spirit), US-8.3 (the swapped-in sweater is packed). How are they tested?
@@ -144,7 +144,7 @@ B) Each scenario run 3 times; 2 of 3 must pass.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 9 (Timezone: who implements it)
 With your Q20 = A, all reviews of the timezone proposal are complete, but nothing is implemented yet (`CLOSETCAST_TIMEZONE`, the shared clock, the UTC warning). U4 needs it for "today". Who builds it?
@@ -157,7 +157,7 @@ C) Someone else builds it (name them after [Answer]:); U4 waits.
 
 D) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: follow what katherine buillt A
 
 ## Question 10 (Usability: progress and long pages)
 A 14-day trip page is long (day cards, checklist, matrix). How should it behave?
@@ -168,7 +168,7 @@ B) Also split the trip into tabs.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 11 (Cost: limits on AI calls)
 Planning, re-planning, re-wear changes and refinements each cost an AI call. Should U4 add a limit?
@@ -179,4 +179,4 @@ B) A limit, such as 10 trip plans per hour.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A

@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T16:50:52Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: U4 Trip, Packing & Trip Refinement (owner: Emma Dai) - Functional Design APPROVED (2026-12-14T23:57:43Z); NFR Requirements IN PROGRESS on branch `u4-trip-packing-refine`: plan and questions in construction/plans/u4-trip-packing-refine-nfr-requirements-plan.md, awaiting answers. Carry back after approval: D3 and FR-5.2 (two-city travel days), US-5.3, US-6.1 distinct outfits. U1, U2 and U3 COMPLETE (U3 approved by Katherine Yang 2026-12-13T05:36:37Z). Timezone proposal (construction/u3-daily-occasion-refine/timezone-proposal.md) approved for U4 by Emma Dai (U4 FD Question 20 = A). The product provider stays OpenAI (D19)
+- **Current Stage**: U4 Trip, Packing & Trip Refinement (owner: Emma Dai) - Functional Design APPROVED (2026-12-14T23:57:43Z); NFR Requirements IN PROGRESS on branch `u4-trip-packing-refine`: answers Q1 to Q11 recorded; nfr-requirements.md and tech-stack-decisions.md in construction/u4-trip-packing-refine/nfr-requirements/, awaiting approval. FD carry-back done (D3, FR-5.2, US-5.3, US-6.1, component-methods). Timezone: U4 builds Katherine Yang's design as a separate cross-unit PR once May Wu's sign-off is recorded. U1, U2 and U3 COMPLETE (U3 approved by Katherine Yang 2026-12-13T05:36:37Z). Timezone proposal (construction/u3-daily-occasion-refine/timezone-proposal.md) approved for U4 by Emma Dai (U4 FD Question 20 = A). The product provider stays OpenAI (D19)
 
 ## Workspace State
 - **Existing Code**: Yes (U1 code generated 2026-12-11; uncommitted at pause)
@@ -66,7 +66,7 @@ Per-unit loop (sequential: U1 -> U2 -> U3 -> U4); Infrastructure Design SKIP for
 
 #### U4 Trip, Packing & Trip Refinement (owner: Emma Dai)
 - [x] Functional Design (approved by Emma Dai 2026-12-14T23:57:43Z)
-- [ ] NFR Requirements (IN PROGRESS: plan and questions created; awaiting answers)
+- [ ] NFR Requirements (IN PROGRESS: answers received; artifacts generated 2026-12-15; awaiting Emma Dai's approval)
 - [ ] NFR Design
 - [ ] Code Generation
 
