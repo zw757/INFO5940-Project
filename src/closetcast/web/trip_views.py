@@ -7,7 +7,7 @@ closet" (BR-ST3). Nothing here calls the AI or the network.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
@@ -22,6 +22,7 @@ from closetcast.domain.models import (
     LuggageSize,
     PlaceNorms,
     Rating,
+    RewearConflict,
     RewearKind,
     RewearRule,
     RewearRules,
@@ -332,6 +333,26 @@ def _day_view(
     )
 
 
+def _and_list(numbers: Sequence[int]) -> str:
+    words = [str(n) for n in numbers]
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
+
+
+def conflict_lines(found: Iterable[RewearConflict], describe: Callable[[int], str]) -> list[str]:
+    """One line per item and rule, naming every day involved (Step 24 browser check).
+
+    The domain reports each pair of wears; an item worn on four days would otherwise get
+    three notices.
+    """
+    grouped: dict[tuple[int, str], set[int]] = {}
+    for conflict in found:
+        grouped.setdefault((conflict.item_id, conflict.rule.label), set()).update(conflict.days)
+    return [
+        f"{describe(item_id)}: days {_and_list(sorted(days))} (rule: {label})"
+        for (item_id, label), days in grouped.items()
+    ]
+
+
 def plan_view(
     container: AppContainer, plan: TripPlan, misfits: frozenset[int] = frozenset()
 ) -> PlanView:
@@ -369,11 +390,9 @@ def plan_view(
             items_over=[views.item(i) for i in packing.overflow.items_over],
         )
     changed = [(d.number, d.changed_reason) for d in days if d.changed_reason is not None]
-    conflicts = [
-        f"{views.item(c.item_id).description}: days {c.days[0]} and {c.days[1]} "
-        f"(rule: {c.rule.label})"
-        for c in packing.rewear_conflicts
-    ]
+    conflicts = conflict_lines(
+        packing.rewear_conflicts, lambda item_id: views.item(item_id).description
+    )
     return PlanView(
         days=days,
         groups=groups,

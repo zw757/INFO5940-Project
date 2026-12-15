@@ -2458,3 +2458,11 @@ results written to /workspaces/INFO5940-Project/data/live-smoke-results.json
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 browser checks
 
 ---
+
+## U4 Step 24 - Browser Check 3, Second Try
+**Timestamp**: 2026-12-15T11:00:00Z
+**User Input**: (screenshot of the trip's packing list: "7 of 12 points · 4 different outfits"; nine notices "Worn again sooner than your rule allows: …" one per pair of days, e.g. "black solid leather jacket: days 1 and 2 (rule: never repeat)", "… days 2 and 3 …", "… days 3 and 4 …"; travel day: black solid leather jacket, black solid ankle boots; tops: beige and blue graphic long-sleeve t-shirt 1 pt, beige patterned sweater 2 pt; bottoms: blue solid jeans 2 pt, brown solid knit trousers 2 pt)
+**AI Response**: "The closet has 2 tops, 2 bottoms, 1 jacket and 1 pair of boots, all packed, for 7 of 12 points, so this closet cannot go over a personal item's budget; the page correctly repeated items with warnings and kept all 4 days. The jacket warnings show the Outerwear rule was set to 'Wear once'; the boots had none, so Shoes was left free. Found a display problem: one notice per pair of days (an item worn on 4 days got 3 notices). Fixed: trip_views.conflict_lines groups one line per item and rule with every day, shown in one notice; new tests/unit/test_u4_trip_views.py (2 tests); ruff, mypy strict and 33 U4 tests pass. Check 3 stays open until the over-budget message is seen with more closet items."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 browser checks (fix to Step 18 output)
+
+---

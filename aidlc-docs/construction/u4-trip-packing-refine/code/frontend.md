@@ -35,6 +35,8 @@ Day cards in a grid with small item tiles; checklist groups side by side; text i
 
 **City suggestions** (2026-12-15, Emma Dai's request): the review page's "City" and "Arriving in" fields use one `<datalist id="trip-city-choices">` of 94 standard cities from `domain/standard_cities.py`, written "City, State" (US) or "City, Country" so the geocoder's qualifier rule picks the right one. It is a suggestion list, not a closed `<select>`: any other city can still be typed and is checked by geocoding as before. Tests: `tests/unit/domain/test_standard_cities.py` (each entry is a valid city input with a qualifier; no duplicates) and `test_city_fields_suggest_standard_cities` in `test_u4_pages.py`.
 
+**Re-wear warnings grouped** (2026-12-15, Emma Dai's browser check): the domain reports each pair of wears that breaks a rule, so an item worn on 4 days gave 3 notices. `trip_views.conflict_lines` now gives one line per item and rule with every day ("days 1, 2, 3 and 4"), shown in one notice (`trip-rewear-conflicts`). Test: `tests/unit/test_u4_trip_views.py`.
+
 ## 4. Tests
 
 `tests/integration/test_u4_pages.py` (16): the main flow, refine with previous version and restore, settings re-plan with the progress partial, form errors, refresh weather, delete, PDF upload, new-trip errors, add/remove/save days and the 14-day cap, undated itinerary, typing days by hand, privacy notice first, escaping, security headers, unreadable trips, and speed (50 trips and a 14-day trip: list, trip, review and new pages under 1 s). Every full page passes `check_page`.
