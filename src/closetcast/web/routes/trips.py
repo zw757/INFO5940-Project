@@ -38,6 +38,7 @@ from closetcast.domain.models import (
     TripStatus,
     UnreadableTrip,
 )
+from closetcast.domain.standard_cities import STANDARD_CITIES
 from closetcast.security.uploads import MAX_PDF_BYTES
 from closetcast.web.forms import form_values, problems_of
 from closetcast.web.routes.pages import JOB_POLL_SECONDS, ensure_ai_allowed
@@ -176,6 +177,7 @@ class TripPages:
             "start_hint": START_HINT,
             "luggage": luggage or itinerary.luggage.value,
             "luggage_choices": luggage_choices(),
+            "city_choices": STANDARD_CITIES,
             "errors": errors,
             "not_found": not itinerary.days and not rows,
             "not_found_text": NOT_FOUND_TEXT,

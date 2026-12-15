@@ -2164,3 +2164,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 browser checks (fix to Step 18 output)
 
 ---
+
+## U4 Trip Pages - Standard City Suggestions
+**Timestamp**: 2026-12-15T07:10:00Z
+**User Input**: "When planning a trip and entering the location, build a drop bar of the list of the standard cities"
+**AI Response**: "Added a dropdown of 94 standard cities to the review page's City and Arriving in fields, using an HTML datalist so other cities can still be typed and geocoded. Entries are written 'City, State' or 'City, Country' to match the geocoder's qualifier rule (BR-G3). New: src/closetcast/domain/standard_cities.py, tests/unit/domain/test_standard_cities.py, a page test in tests/integration/test_u4_pages.py. ruff, format, mypy strict and 33 tests pass. Recorded in code/frontend.md."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 browser checks (change request to Step 18 output)
+
+---

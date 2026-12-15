@@ -249,6 +249,18 @@ def test_typing_the_days_by_hand(app: TestClient) -> None:
     assert 'data-testid="review-not-found"' in html and 'data-testid="review-day"' not in html
 
 
+def test_city_fields_suggest_standard_cities(app: TestClient, llm: SolvingLLM) -> None:
+    """Step 24 browser check: the city fields offer a list of standard cities."""
+    html = page(app.get(parse(app, llm, LISBON_PORTO)))
+    assert 'data-testid="review-city-choices"' in html
+    assert '<option value="Paris, France">' in html
+    for field in ("city-1", "city-2"):
+        assert re.search(
+            rf'list="trip-city-choices"[^>]*data-testid="review-day-1-{field}-input"', html
+        )
+    assert 'list="trip-city-choices"' not in html.split('id="review-day-1-places"')[1][:200]
+
+
 def test_the_privacy_notice_comes_first(tmp_path: Path, llm: SolvingLLM) -> None:
     with build_u4_client(tmp_path, llm=llm, accept_notice=False) as app:
         response = post(app, "/trips/parse", {"text": BOSTON.text})
