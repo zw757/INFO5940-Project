@@ -2522,3 +2522,11 @@ results written to /workspaces/INFO5940-Project/data/live-smoke-results.json
 **Context**: Post-U4; Build and Test in progress
 
 ---
+
+## Documentation Update - Inception Carry-Back and README
+**Timestamp**: 2026-12-15T13:00:00Z
+**User Input**: "Update docs now"
+**AI Response**: "Carried Construction changes back to the Inception documents: requirements.md FR-5.2 (standard-city suggestions) and FR-6.6 (overflow explanation and the rule's own saving), plus 5 change-log rows; stories.md new acceptance criteria on US-5.3 and US-6.4; unit-of-work.md U4 as built; services.md PackingService and RefinementService as built. Then a README pass: actual U4 dates, team roles, Build and Test results and links. CI on main 2b433c7 passed."
+**Context**: CONSTRUCTION - Build and Test in progress; documentation update
+
+---

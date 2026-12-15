@@ -260,6 +260,7 @@
 - **Given** I add an activity "hiking" to day 5, **when** I confirm, **then** day 5's outfit accounts for hiking.
 - **Given** I remove a day, **when** I confirm, **then** the plan covers only the remaining days.
 - **Given** day 3 is a travel day from Barcelona to Madrid, **when** I review it, **then** I can keep both cities or remove either one; with both kept, day 3's outfit suits the weather and places of both cities (added 2026-12-14, U4 Functional Design FQ1 = A).
+- **Given** I start typing a city, **when** the field has focus, **then** a list of common cities is suggested, and I can still type any other city (added 2026-12-15, U4 Code Generation, Emma Dai's request).
 
 ### US-5.4 Weather for every day and city
 **Personas**: P2 · **Size**: M · **Refs**: FR-5.3, D3, D5, NFR-P.2
@@ -346,6 +347,7 @@
 **Acceptance criteria**
 - **Given** a 10-day winter trip with "personal item", **when** packing runs, **then** I see the best partial checklist and a message explaining what doesn't fit, with suggestions (bigger luggage, looser re-wear rules).
 - **Given** an over-capacity result, **when** I view the plan, **then** no day is silently dropped; every day still has its outfit.
+- **Given** a re-wear rule change is suggested, **when** I read its saving, **then** the points are what that rule change alone saves (added 2026-12-15, U4 Code Generation browser check).
 
 ### US-6.5 See what to buy before I go
 **Personas**: P2 · **Size**: S · **Refs**: FR-6.5, D13, D14

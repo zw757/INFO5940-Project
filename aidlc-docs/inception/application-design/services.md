@@ -27,9 +27,9 @@ Context (code) → Decision (agent, read-only tools) → Validation (code; one r
 | DailyOutfitService | Today or tomorrow, saved by date, regenerate, city override | ContextBuilder, AgentEngine(DAILY), domain validation, GapService, PlanRepository | US-3.1–3.5, US-2.3 |
 | OccasionService | Parse event, plan outfit, list and get | `parse_event`, ContextBuilder, AgentEngine(OCCASION), GapService, PlanRepository | US-4.1–4.4 |
 | TripService | Parse text or PDF, confirm days, plan as a background job, list and get | `parse_itinerary`, PDF extraction, ContextBuilder, AgentEngine(TRIP), PackingService, GapService, JobRunner, PlanRepository | US-5.1–5.7 |
-| PackingService | Deterministic packing; "Buy before you go"; re-run on rule changes | domain `optimize_packing`, PlanRepository | US-6.1–6.5, US-8.3 |
+| PackingService | Deterministic packing; "Buy before you go"; re-run on rule changes. As built (updated 2026-12-15, U4 Code Generation): functions in `services/trip_planning.py` (`finish_plan`), called by TripService and TripRefinementService after every change | domain `select_capsule`, `pack` (replaced `optimize_packing`, U4 Functional Design), GapService | US-6.1–6.5, US-8.3 |
 | GapService | Gap detection plus template details plus search links (updated 2026-12-12, U2 Functional Design) | domain `detect_gaps`, `build_search_link` | US-7.1, US-7.2 |
-| RefinementService | Revise trip, occasion or daily plans from feedback | AgentEngine(REFINE), validation, PackingService, PlanRepository | US-8.1–8.3 |
+| RefinementService | Revise trip, occasion or daily plans from feedback. As built (updated 2026-12-15, U4 Code Generation): `RefinementService` for daily and occasion plans (U3) and `TripRefinementService` for trips (U4), both in `services/refinement.py` | AgentEngine(REFINE), validation, PackingService, PlanRepository; trips use their own trips table and keep one previous version (D16) | US-8.1–8.3 |
 | ContextBuilder | Deterministic context gathering | `geocode`, `get_weather`, `lookup_place`, `get_dress_code_guidance`, `search_closet`, `get_style_profile` | supports US-3, 4, 5 |
 | HealthService | `/health` | DB session, settings | NFR-R.5 |
 
