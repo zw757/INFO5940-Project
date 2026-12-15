@@ -2590,6 +2590,53 @@ Model: gpt-6-luna (openai). Time: 10.9 s."
 
 ---
 
+## U4 Change Request - Day Cards as Full-Width Rows
+**Timestamp**: 2026-12-15T20:31:30Z
+**User Input**: "Change this to day by day, where each day is a horizontal card that takes up the full width, with the next day below it. Also, make it less text-heavy."
+**AI Response**: "On branch u4-day-cards-layout: day cards are now stacked full-width rows (facts left, outfit right from 48rem; one column below). Less text: one compact weather line per city (short name, high / low, rain) with its source label (BR-F8) as a small tag instead of a separate line; plans as tags; places as name plus type tag; the explanation and the place recommendations moved into a 'Why this outfit' disclosure. Warnings stay visible (misfit, changed, stale-place and formality notes, uncovered notes). Changed trip_views.py (DayWeatherRow), trips/macros.html, app.css; added assertions to test_u4_pages.py; updated u4 code/frontend.md. Checked in headless Chrome at 1400 px and 520 px. Full suite: 1,132 passed; ruff and mypy pass."
+**Context**: U4 change after Code Generation approval; Build and Test in progress
+
+---
+
+## U4 Change Request - Day Cards Still in a Grid (Cached Stylesheet)
+**Timestamp**: 2026-12-15T20:50:00Z
+**User Input**: "make it look like this, no need for excessive checks"
+**AI Response**: "The user's screenshot showed the new day-card markup with the old app.css (three cards per row, list bullets, unstyled tags): the browser had cached the stylesheet, which is served without Cache-Control. Added a content-hash version to the app's own CSS and JS links (templating.static: /static/app.css?v=<hash>), so a changed file is fetched at once. Updated three tests that matched the exact link. Full suite: 1,132 passed; ruff and mypy pass."
+**Context**: U4 change after Code Generation approval; Build and Test in progress
+
+---
+
+## Merge to Main - Day Cards Layout
+**Timestamp**: 2026-12-15T21:00:00Z
+**User Input**: "merge to main"
+**AI Response**: "Merged branch u4-day-cards-layout (c9e7a27 day cards as full-width rows, f8a10b5 versioned static links) into main with a merge commit at the user's request and pushed main directly, without a pull request or GitHub review. origin/main had no newer commits. Full suite before the merge: 1,132 passed; ruff and mypy pass. U4 owner Emma Dai has not reviewed this change."
+**Context**: CONSTRUCTION - Build and Test in progress; U4 change merged at the user's request
+
+---
+
+## U4 Change Request - Day Heading Above Card
+**Timestamp**: 2026-12-15T20:38:46Z
+**User Input**: "Move the date outside, like on top, top left of the card."
+**AI Response**: "The existing ClosetCast workspace is on the U4 day-card branch, with U4 Code Generation approved and Build and Test in progress. The screenshot highlights the day number and date together. This follow-up moves that heading above the existing card and preserves its jump target. Resiliency Baseline skipped because it is disabled in aidlc-state.md."
+**Context**: CONSTRUCTION - U4 follow-up to the approved day-card layout. Screenshot attached to the request.
+
+---
+
+## U4 Day Heading Above Card - Verification
+**Timestamp**: 2026-12-15T20:39:38Z
+**AI Response**: "Moved each day number and date above the left edge of its card. The rendered multi-city fixture has all five headings outside their cards and each jump link resolves to its heading. Twenty trip-page and vendored-asset tests passed. Updated the U4 frontend summary and the Step 18 follow-up checkbox."
+**Context**: CONSTRUCTION - U4 layout follow-up. SECURITY-04 compliant (existing security-header integration test passes). SECURITY-01 through SECURITY-03 and SECURITY-05 through SECURITY-15 are N/A to this markup and CSS edit. PBT-01 through PBT-10 are N/A to this static layout edit, which adds no business rules, transformations or state.
+
+---
+
+## U4 Change Request - Connect Trip Day Cards
+**Timestamp**: 2026-12-15T20:40:12Z
+**User Input**: "add like a line here between teh cards"
+**AI Response**: "The screenshot marks the gap near the cards' left edge with a short vertical stroke. The follow-up adds a decorative connector between consecutive cards in the existing day-by-day layout. Resiliency Baseline skipped because it is disabled in aidlc-state.md."
+**Context**: CONSTRUCTION - U4 day-card layout follow-up during Build and Test. Screenshot attached to the request.
+
+---
+
 ## Build and Test - Katherine's Photo Set: Requirements Review
 **Timestamp**: 2026-12-15T19:21:47Z
 **User Input**: "My teammates have already conducted and documented their image tests, and I need to contribute another 20.
@@ -2670,5 +2717,13 @@ I want to complete my 20-image evaluation efficiently and consistently with my t
 **User Input**: "I have reviewed and confirmed all 20 labels. Please mark the additional safeguards as recommended, not required, and update my dataset status to "prepared, ready for the 60-photo run". Keep the methodology and limitations accurately documented. Commit and push the documentation changes through a PR. Do not run the evaluation."
 **AI Response**: "Reworded both safeguards as recommended, not required, in success-metrics-plan.md and the ZIP README; status changed to 'prepared, ready for the 60-photo run'; recorded that the user confirmed all 20 labels again (full size or contact sheet not stated). Methodology and limitations kept. Committed success-metrics-plan.md and audit.md only, on a new branch, for a PR to main. No photos committed, no evaluation run; NFR-Q.1 stays open."
 **Context**: CONSTRUCTION - Build and Test (NFR-Q.1; Katherine Yang)
+
+---
+
+## Build and Test - PR #8 Conflict Resolution
+**Timestamp**: 2026-12-15T20:44:00Z
+**User Input**: "before that: PR #8 has a merge conflict in audit.md. Please fetch the latest main and resolve the conflict while preserving all audit entries from both branches. Verify that no entries or teammates' changes are lost, then commit and push the resolution to PR #8. Check repository rules if necessary. Do not merge yet or run any API calls."
+**AI Response**: "Merged origin/main (2544b57) into nfr-q1-katherine-photo-set with a merge commit, no force-push. Only audit.md conflicted: both branches had appended entries. Kept all entries from both, main's first and then this branch's, so they are not in strict time order. Every other file matches main except this branch's success-metrics-plan.md. PR zw757/INFO5940-Project#8 not merged; no API calls."
+**Context**: CONSTRUCTION - Build and Test (NFR-Q.1; PR #8)
 
 ---

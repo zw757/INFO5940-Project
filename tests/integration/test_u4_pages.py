@@ -98,6 +98,12 @@ def test_paste_review_plan_and_use_the_trip_page(app: TestClient, llm: SolvingLL
     url = plan(app, llm)
     html = page(app.get(url))
     assert html.count('data-testid="trip-day"') == 5
+    # Compact day rows: each city's weather source is a tag on its own line, without the
+    # "City:" prefix; the explanation sits behind "Why this outfit".
+    sources = re.findall(r'<small class="tag" data-testid="trip-day-weather-label">([^<]*)<', html)
+    assert len(sources) >= 5 and not any(s.startswith(("Lisbon", "Porto")) for s in sources)
+    assert html.count('<details class="day-why">') == 5
+    assert html.count('data-testid="trip-day-explanation"') == 5
     assert 'data-testid="trip-jump-bar"' in html and 'href="#trip-day-5-heading"' in html
     assert 'data-testid="trip-checklist-item"' in html and 'data-testid="trip-matrix-row"' in html
     assert 'data-testid="trip-packed"' in html and "of 48 points" in html  # checked bag
@@ -253,7 +259,7 @@ def test_city_fields_ask_for_suggestions_while_typing(app: TestClient, llm: Solv
     """US-5.3: no fixed list; the city fields are wired to live suggestions (trips.js)."""
     html = page(app.get(parse(app, llm, LISBON_PORTO)))
     assert '<datalist id="trip-city-choices" data-testid="review-city-choices"></datalist>' in html
-    assert 'src="/static/trips.js"' in html
+    assert 'src="/static/trips.js?v=' in html
     for field in ("city-1", "city-2"):
         assert re.search(
             rf' data-city-suggest list="trip-city-choices" [^>]*'

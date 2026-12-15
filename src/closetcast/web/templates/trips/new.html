@@ -2,7 +2,7 @@
 {% import "u3/macros.html" as u3 %}
 {% import "trips/macros.html" as t %}
 {% block content %}
-<script src="/static/u3.js" defer></script>
+<script src="{{ static("u3.js") }}" defer></script>
 <h1>Plan a trip</h1>
 <p class="lead">Paste your itinerary or upload it as a PDF. You'll check the days before anything is planned.</p>
 {% if setup_link %}<p><a href="{{ setup_link[0] }}" class="pill" data-testid="trip-new-setup-link">{{ setup_link[1] }}</a></p>{% endif %}

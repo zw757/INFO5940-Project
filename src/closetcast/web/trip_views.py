@@ -235,13 +235,22 @@ class PlaceView:
 
 
 @dataclass(frozen=True)
+class DayWeatherRow:
+    """One compact weather line on a day card: short city name and its source tag."""
+
+    city: str
+    weather: WeatherView
+    source: str
+
+
+@dataclass(frozen=True)
 class DayView:
     number: int
     date_text: str
     route: str
     travel_day: bool
-    weather: list[WeatherView]
-    labels: list[str]
+    weather: list[DayWeatherRow]
+    labels: list[str]  # notes other than the per-city weather source (stale places, conflicts)
     places: list[PlaceView]
     activities: list[str]
     items: list[ItemView]
@@ -310,9 +319,13 @@ def _day_view(
     misfits: frozenset[int],
 ) -> DayView:
     outfit = next(o for o in plan.outfits if o.day_number == day.day_number)
+    # The first labels are the per-city weather sources (BR-F8), "<typed city>: label" on
+    # two-city days (city text has no colon); each becomes a tag on its weather line.
+    count = len(day.weather)
+    sources = [label.partition(": ")[2] if count == 2 else label for label in day.labels[:count]]
     weather = [
-        weather_view(w, loc, (), unit, today)
-        for w, loc in zip(day.weather, day.locations, strict=True)
+        DayWeatherRow(loc.name, weather_view(w, loc, (), unit, today), source)
+        for w, loc, source in zip(day.weather, day.locations, sources, strict=True)
     ]
     return DayView(
         number=day.day_number,
@@ -320,7 +333,7 @@ def _day_view(
         route=" → ".join(loc.name for loc in day.locations),
         travel_day=day.travel_day,
         weather=weather,
-        labels=list(day.labels),
+        labels=list(day.labels[count:]),
         places=[PlaceView.of(n) for n in day.place_norms],
         activities=list(day.activities),
         items=[views.item(i) for i in outfit.item_ids],
