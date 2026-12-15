@@ -124,8 +124,9 @@
 - [x] **Step 19: Page tests** (U4-P7, U4-U1 to U3)
   - HTML checks on every page (alt, labels, one `h1`, `lang`), security headers, timing tests (trips list with 50 trips, saved 14-day trip, review page in 1 s or less), progress polling partial.
   - Done: `tests/integration/test_u4_pages.py`, 16 tests: paste, review, confirm and the trip page; refine, previous version and restore; "Save and re-plan" with the progress partial (runner paused, then `HX-Refresh` once done); form errors keep the page; refresh weather marks days; delete; PDF upload; new-trip errors; add, remove and save days, 14-day cap; undated itinerary needs a start date; typing days by hand; privacy notice first; escaping; security headers; unreadable trips; speed with 50 trips and a 14-day trip (list, trip, review and new pages under 1 s). Every full page passes `check_page`.
-- [ ] **Step 20: API and frontend summaries**
+- [x] **Step 20: API and frontend summaries**
   - `code/api.md` and `code/frontend.md`.
+  - Done: both written and checked against the code (routes, status codes, list order, body limits, the gaps deviation).
 - [ ] **Step 21: Live test modules** (U4-P1, U4-Q1, U4-Q5, U4-S4; NFR design section 7)
   - `tests/live/test_u4_timing.py` (7-day, 2-city trip 5 times with real weather and places; parsing and refinement timing), `tests/live/test_u4_scenarios.py` (5 AI-judged scenarios and the adversarial itinerary with fixed weather), `tests/live/u4_support.py`. No prompt or response text printed.
 - [ ] **Step 22: Documentation**
