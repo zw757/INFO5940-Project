@@ -33,15 +33,17 @@ The AI must get both the **category** and the **main color** right, without edit
 | Run | When | Model | Correct | Total | Score | Target met | Common mistakes | Run by |
 |---|---|---|---|---|---|---|---|---|
 | Partial (setup check) | 2026-12-15 | gpt-6-luna | 13 | 14 | 92.9% | Not counted: 14 of 60 photos | 1 color: a white top read as beige | Emma Dai |
-| 1 | | gpt-6-luna | | 60 | | | | |
+| 1 | 2026-12-15 | gpt-6-luna | 52 | 60 | **86.7%** | **Yes** (target 51 of 60) | All 8 mistakes are colors; every category was right (60 of 60). White read as beige 3 times (e-06, e-15, e-20); blue and light blue mixed up 3 times (m-06, e-11, e-13); grey read as beige (k-20); brown read as black (m-07) | Emma Dai |
 
 The partial run checked the photos, label file and key before all 60 were labeled; it is recorded because step 7 says to record every run, but it is not the NFR-Q.1 result. An earlier attempt with 5 photos stopped before scoring because no key was set (no AI call was made).
 
-Photos per owner: May Wu ___, Katherine Yang ___, Emma Dai ___. Categories: top ___, bottom ___, dress ___, outerwear ___, shoes ___, accessory ___.
+Photos per owner: May Wu 20, Katherine Yang 20, Emma Dai 20. Categories: top 19, bottom 9, dress 6, outerwear 11, shoes 8, accessory 7. Time: 42.2 s.
+
+**Result (NFR-Q.1): met, 52 of 60 (86.7%), on the first full run; no prompt changes or reruns.** Mistakes by owner: May 2, Katherine 1, Emma 5. Limitations: Katherine's 20 are web images with labels first drafted by ChatGPT and then confirmed by her (see below), so her part may be easier or biased toward OpenAI's judgment; the colors the model missed are neighbors on our 16-color list (white and beige, blue and light blue), which a user can fix in one edit. The 60 labels are committed in `scripts/tagging_labels.csv` (transcribed from the three owners' label tables sent in chat); the photos stay private and are not in the repository.
 
 ### Katherine Yang's 20 photos
 
-**Status (2026-12-15): prepared, ready for the 60-photo run.** They have not been evaluated, their labels are not yet in `scripts/tagging_labels.csv`, and NFR-Q.1 stays open.
+**Status (2026-12-15): evaluated in run 1** (1 mistake of 20: k-20, grey read as beige). Labels are in `scripts/tagging_labels.csv`.
 
 **Set:** `k-01.jpg` to `k-20.jpg`: 4 outerwear, 4 shoes, 3 tops, 3 bottoms, 3 dresses, 3 accessories, by their current labels. All are valid, unique JPEGs under 10 MB with one item and no people. The photos, labels and full source list are in a ZIP for Emma Dai, to be shared privately and kept out of the repository.
 

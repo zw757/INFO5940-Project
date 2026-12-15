@@ -2946,3 +2946,22 @@ add for me how to gather context for outfit planning"
 **Context**: Final-submission README follow-up during Build and Test.
 
 ---
+
+## Build and Test - NFR-Q.1 60-Photo Run
+**Timestamp**: 2026-12-15T23:30:00Z
+**User Input**: "(closetcast) @emma00701 ➜ /workspaces/INFO5940-Project (main) $ uv run python scripts/evaluate_tagging.py
+Sending 60 photos to gpt-6-luna (openai).
+Correct: 52 of 60 (86.7%). Target of 85% met.
+  m-06.jpg: expected light_blue top, got blue top
+  m-07.jpg: expected brown accessory, got black accessory
+  k-20.jpg: expected grey accessory, got beige accessory
+  e-06.jpg: expected white bottom, got beige bottom
+  e-11.jpg: expected blue bottom, got light_blue bottom
+  e-13.jpg: expected blue top, got light_blue top
+  e-15.jpg: expected white outerwear, got beige outerwear
+  e-20.jpg: expected white top, got beige top
+Model: gpt-6-luna (openai). Time: 42.2 s."
+**AI Response**: "Recorded NFR-Q.1 run 1 as met (52 of 60, 86.7%; all 8 misses are colors, categories 60 of 60) in success-metrics-plan.md, build-and-test-summary.md, aidlc-state.md and the README, with the limitations of Katherine Yang's web images and ChatGPT-drafted labels. Committed scripts/tagging_labels.csv with the 60 labels, transcribed from the label tables May Wu's, Katherine Yang's and Emma Dai's sets the user sent in chat (no photos, no personal details). Earlier in this exchange the user sent the three label tables, hit a 39-of-40 label count (a missing final line break) and ran the checks. Full suite on the latest main (1702698, after teammates' PRs #8 and #9): 1,152 passed, coverage 96.7%; ruff and mypy strict pass. Presenting Build and Test for approval."
+**Context**: CONSTRUCTION - Build and Test (NFR-Q.1 complete)
+
+---
