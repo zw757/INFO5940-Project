@@ -64,9 +64,9 @@ Exact stage dates and approvals are in [`aidlc-state.md`](aidlc-docs/aidlc-state
 
 ## Project status (Dec 15, 2026)
 
-All four units are built, approved and merged to `main`. AI-DLC is in **Build and Test**; the instructions and results are in [`aidlc-docs/construction/build-and-test/`](aidlc-docs/construction/build-and-test/build-and-test-summary.md).
+All four units are built, approved and merged to `main`. The AI-DLC workflow is **complete**: Build and Test was approved on Dec 15, 2026 (Operations is a placeholder in AI-DLC v1.0.1). Instructions and results are in [`aidlc-docs/construction/build-and-test/`](aidlc-docs/construction/build-and-test/build-and-test-summary.md).
 
-- **Tests:** 1,132 passed (unit, integration and property-based), with 96.9% coverage (98.3% for `domain/`, 95.3% for `tools/`); ruff and mypy strict pass; `pip-audit` finds no known vulnerabilities. CI runs the same quality gate on every push.
+- **Tests:** 1,152 passed (unit, integration and property-based), with 96.7% coverage (98.1% for `domain/`, 95.3% for `tools/`); ruff and mypy strict pass; `pip-audit` finds no known vulnerabilities. CI runs the same quality gate on every push.
 - **Live checks with real OpenAI calls** (run by hand, medians of 5 runs):
 
   | Request | Median | Target |
@@ -76,7 +76,7 @@ All four units are built, approved and merged to `main`. AI-DLC is in **Build an
   | Trip refinement | 3.4 s | 30 s |
 
   10 of 10 sample itineraries planned without problems; the adversarial itinerary was handled safely; the judged trip scenarios were passed by May Wu and Katherine Yang. U3 results are in [`u3-daily-occasion-refine/code/`](aidlc-docs/construction/u3-daily-occasion-refine/code/).
-- **Success metrics:** the 60-photo tagging evaluation is open. A setup check scored 13 of 14, and the team reported a 4.5/5 average for "would wear this." [Measurement plan and results](aidlc-docs/construction/build-and-test/success-metrics-plan.md)
+- **Success metrics:** photo tagging got category and main color right for **52 of 60 photos (86.7%, target 85%)**; all 8 misses were neighboring colors such as white and beige, and every category was right. The team reported a **4.5/5** average for "would wear this" (target 4.0). [Measurement plan and results](aidlc-docs/construction/build-and-test/success-metrics-plan.md)
 - **Known limit:** dates use the computer's timezone; in Codespaces start the app with `TZ=` (see [Dates and timezone](#dates-and-timezone)).
 
 ## Running ClosetCast

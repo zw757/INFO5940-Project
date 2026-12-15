@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T16:50:52Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: Build and Test (all units). U1, U2, U3 and U4 Code Generation COMPLETE (U4 approved by Emma Dai 2026-12-15T12:00:00Z; PR zw757/INFO5940-Project#6 merged to main 2026-12-15 at Emma Dai's request, without a GitHub review). Build and Test documents drafted in construction/build-and-test/; NFR-Q.6 recorded (team average 4.5); open: NFR-Q.1 60-photo run (partial run 13 of 14) (success-metrics-plan.md). U4 plan Step 1 (timezone, Katherine Yang's design) recorded as future work 2026-12-15 by team decision; the `TZ=` start command is the workaround. The product provider stays OpenAI (D19). Earlier history of this line is in audit.md.
+- **Current Stage**: Operations (placeholder); AI-DLC workflow complete. U1, U2, U3 and U4 Code Generation COMPLETE (U4 approved by Emma Dai 2026-12-15T12:00:00Z; PR zw757/INFO5940-Project#6 merged to main 2026-12-15 at Emma Dai's request, without a GitHub review). Build and Test documents drafted in construction/build-and-test/; NFR-Q.1 met (52 of 60, 86.7%) and NFR-Q.6 met (team average 4.5) (success-metrics-plan.md); Build and Test APPROVED by Emma Dai 2026-12-15T23:40:00Z; workflow complete (Operations is a placeholder). Remaining course deliverables: demo video and peer evaluations. U4 plan Step 1 (timezone, Katherine Yang's design) recorded as future work 2026-12-15 by team decision; the `TZ=` start command is the workaround. The product provider stays OpenAI (D19). Earlier history of this line is in audit.md.
 
 ## Active U4 Follow-up
 - [x] Workspace context reviewed for manual trip outfit swaps.
@@ -83,7 +83,7 @@ Per-unit loop (sequential: U1 -> U2 -> U3 -> U4); Infrastructure Design SKIP for
   - [x] Added a vertical connector between consecutive day cards. The 20 focused tests passed.
   - [x] Removed the visible weather timestamp and section heading above the day cards. The 20 focused tests passed.
 
-- [ ] Build and Test - EXECUTE (IN PROGRESS: started early on 2026-12-15 at Emma Dai's request, in parallel with U4 Step 24; instructions and summary drafted in construction/build-and-test/; full suite 1,113 passed, coverage 96.9%; U4 live and browser rows pending; NFR-Q.1 and NFR-Q.6 not measured; awaiting U4 Code Generation approval, then team approval)
+- [x] Build and Test - EXECUTE (approved by Emma Dai 2026-12-15T23:40:00Z; 1,152 tests passed, coverage 96.7%; U4 live and browser checks passed; NFR-Q.1 52 of 60 (86.7%) and NFR-Q.6 4.5 both met; timezone recorded as future work)
 
 ### 🟡 OPERATIONS PHASE
-- [ ] Operations (PLACEHOLDER)
+- [ ] Operations (PLACEHOLDER: no stages defined in AI-DLC v1.0.1; the project is a local app, so nothing to deploy)
