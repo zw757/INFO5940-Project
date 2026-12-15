@@ -96,8 +96,9 @@
   - **Deviations** for the Step 16 summary:
     - The job runner has no last-failure hook, so a `planning` trip whose job ended `failed` is marked `failed` with the job's error code when it is next read (`view`, `get_trip`, `summaries`).
     - The trips list is newest first per BR-ST1; Step 9 had sorted it by start date.
-- [ ] **Step 13: Trip refinement** (FD flow F3; BR-TR1 to TR6)
+- [x] **Step 13: Trip refinement** (FD flow F3; BR-TR1 to TR6)
   - `services/refinement.py` (additive) `refine_trip`: one call, merge, validate, day scope, one retry, then pack, gaps and version swap in one transaction.
+  - Done: `TripRefinementService.refine_trip` and `refinement_checks` added to `services/refinement.py` (a separate class, because U3's `RefinementService` has no trip or closet repository). The context is the whole non-deleted closet plus the named days; the feedback goes in user data only. An `OUT_OF_SCOPE` problem that survives the retry becomes `REFINEMENT_OUT_OF_SCOPE`; any other invalid answer stays `LLM_OUTPUT_INVALID`; the saved plan is kept either way. Packing and gaps re-run through `finish_plan` with `last_changed_days`, and `save_plan` swaps versions in one transaction. Deviations: (1) `refinement_problems` now judges per-day rules on the changed days only, with re-wear and variety still on the whole merged plan, so an unchanged day holding an item deleted since (or weather refreshed since) can't force changes outside the feedback's scope; (2) the re-wear rules are the trip's own unless the saved plan already needed them relaxed (then free), and the variety target is the lower of the capsule's target and the saved plan's. Service tests come with Step 15, after the wiring.
 - [ ] **Step 14: Wiring** (NFR design logical-components section 3)
   - `container.py`, `main.py`, `NAV`: services, repository, `TripPlanSource` registration, job handler, use cases, routes; `/trips` placeholder replaced.
 - [ ] **Step 15: Service and job tests** (U4-Q1, Q3, Q4, S4)

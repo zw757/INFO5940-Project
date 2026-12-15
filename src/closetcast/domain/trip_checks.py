@@ -243,7 +243,13 @@ def refinement_problems(
     checks: TripChecks,
     named: frozenset[int],
 ) -> list[str]:
-    """Checks on the merged plan, plus the day scope when the feedback names days."""
+    """Checks on the merged plan, plus the day scope when the feedback names days.
+
+    Per-day checks judge only the changed days: unchanged days stay exactly as saved
+    (BR-TR2), and may hold an item deleted since or weather refreshed since, which the
+    AI must not be asked to fix outside the feedback's scope. Trip-wide checks (re-wear
+    rules, variety) judge the whole merged plan.
+    """
     problems: list[str] = []
     days = [c.day_number for c in output.changed_days]
     unknown = sorted({d for d in days if d not in {o.day_number for o in saved}})
@@ -259,7 +265,12 @@ def refinement_problems(
                 f"days {outside}"
             )
     merged = merge_changed(saved, output.changed_days)
-    problems += trip_problems([(o.day_number, o.item_ids) for o in merged], checks)
+    unchanged = {o.day_number for o in saved} - set(days)
+    problems += [
+        p
+        for p in trip_problems([(o.day_number, o.item_ids) for o in merged], checks)
+        if not any(p.startswith(f"day {n}: ") for n in unchanged)
+    ]
     return problems
 
 

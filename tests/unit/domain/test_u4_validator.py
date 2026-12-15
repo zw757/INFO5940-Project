@@ -165,6 +165,15 @@ def test_refined_plan_is_checked_as_a_whole() -> None:
     ]
 
 
+def test_refinement_judges_only_the_changed_days() -> None:
+    """An unchanged day holding an item deleted since saving is not the AI's to fix
+    (BR-TR2): only the changed day's own problems count."""
+    saved = (SAVED[0].model_copy(update={"item_ids": (7, 3, 4)}), SAVED[1])
+    assert refinement_problems(refinement((2, (6, 3, 4, 5))), saved, refining(), frozenset()) == []
+    bad = refinement_problems(refinement((2, (6, 3, 4))), saved, refining(), frozenset())
+    assert bad and all(p.startswith("day 2: ") for p in bad)  # no rain layer on day 2
+
+
 def test_named_days_for_the_refinement_page() -> None:
     days = [(1, START), (2, date(2027, 3, 16))]
     assert named_days("Make Tuesday warmer", days) == {2}
