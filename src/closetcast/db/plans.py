@@ -84,6 +84,9 @@ def _replace_index(
         )
 
 
+replace_index = _replace_index  # shared with U4's TripRepository (same tables, kind "trip")
+
+
 class PlanRepository:
     """Implements U2's ``PlanUsage`` and ``PlanNeedsSource`` with their exact signatures."""
 
