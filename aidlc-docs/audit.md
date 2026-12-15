@@ -2268,3 +2268,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - Build and Test (drafted in parallel with U4 Step 24)
 
 ---
+
+## Build and Test - Success Metrics Decision
+**Timestamp**: 2026-12-15T08:45:00Z
+**User Input**: "Measure both today"
+**AI Response**: "Created aidlc-docs/construction/build-and-test/success-metrics-plan.md. NFR-Q.1: 20 photos and labels per team member (JPEG, PNG or WebP under 10 MB; HEIC rejected), labels made before the AI sees the photos, photos shared privately into the gitignored test-photos/, one run of scripts/evaluate_tagging.py on gpt-6-luna, at most two prompt-improvement reruns with every run recorded (U2-Q1). NFR-Q.6: the in-app rating is thumbs up or down, so a separate 1-5 protocol: 9 outfits (3 per member: Today, occasion, trip day), 8 raters (3 members, not rating their own, plus 5 outside testers recorded as T1-T5), the same question for everyone, average target 4.0. Empty result tables; no photos, tester names or keys are recorded. Updated build-and-test-summary.md."
+**Context**: CONSTRUCTION - Build and Test (success metrics NFR-Q.1 and NFR-Q.6)
+
+---
