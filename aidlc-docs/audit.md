@@ -2244,3 +2244,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 (team review)
 
 ---
+
+## Progress Question
+**Timestamp**: 2026-12-15T05:45:00Z
+**User Input**: "how far are we from finishing the assignment"
+**AI Response**: "Summarized what is done (Inception; U1-U3 complete on main; U4 design approved and code written, draft PR zw757/INFO5940-Project#6 with green CI) and what is left before the Dec 16 11:59 PM deadline: U4 Step 24 (live results, browser checks) and Code Generation approval; teammate review and merge of the U4 PR; the timezone step (May Wu's and Emma Dai's sign-offs open) or deferring it; Build and Test documents; carrying changes back to the Inception documents; final README check; the 10-14 minute video; peer evaluations."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 (status question)
+
+---
