@@ -121,8 +121,9 @@
 - [x] **Step 18: Pages** (FD frontend-components; U4-U1 to U4)
   - `web/routes/trips.py`, `web/templates/trips/` (list, new, review, trip page with job progress, day cards, checklist, matrix, Buy before you go, packing rules, refine box, previous-version view and restore, "Jump to" bar). `data-testid` on every interactive element; no inline scripts.
   - Done: `web/trip_views.py` (view models and form parsing, no AI or network), `web/routes/trips.py` (`TripPages`, `build_trips_router`; replaces the `/trips` placeholder), templates `trips/` (list, new, review, plan, progress, unreadable, macros). The web PDF route `/trips/parse` gets the PDF body limit. Progress partial sends `HX-Refresh` when planning ends. Deviation: gaps are shown once in the trip-level "Buy before you go" section; day cards show the uncovered notes. Full suite: 1093 passed; ruff and mypy strict clean.
-- [ ] **Step 19: Page tests** (U4-P7, U4-U1 to U3)
+- [x] **Step 19: Page tests** (U4-P7, U4-U1 to U3)
   - HTML checks on every page (alt, labels, one `h1`, `lang`), security headers, timing tests (trips list with 50 trips, saved 14-day trip, review page in 1 s or less), progress polling partial.
+  - Done: `tests/integration/test_u4_pages.py`, 16 tests: paste, review, confirm and the trip page; refine, previous version and restore; "Save and re-plan" with the progress partial (runner paused, then `HX-Refresh` once done); form errors keep the page; refresh weather marks days; delete; PDF upload; new-trip errors; add, remove and save days, 14-day cap; undated itinerary needs a start date; typing days by hand; privacy notice first; escaping; security headers; unreadable trips; speed with 50 trips and a 14-day trip (list, trip, review and new pages under 1 s). Every full page passes `check_page`.
 - [ ] **Step 20: API and frontend summaries**
   - `code/api.md` and `code/frontend.md`.
 - [ ] **Step 21: Live test modules** (U4-P1, U4-Q1, U4-Q5, U4-S4; NFR design section 7)
