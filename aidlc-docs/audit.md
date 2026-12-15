@@ -2557,3 +2557,11 @@ Model: gpt-6-luna (openai). Time: 10.9 s."
 **Context**: CONSTRUCTION - Build and Test (NFR-Q.6)
 
 ---
+
+## Build and Test - Timezone Decision
+**Timestamp**: 2026-12-15T15:20:00Z
+**User Input**: "recording the timezone as future work"
+**AI Response**: "Recorded the timezone change (U3 timezone-proposal.md, U4 plan Step 1) as future work: status notes in the proposal (sign-off boxes left untouched) and the U4 plan (Step 1 left unticked, not done), build-and-test-summary.md, aidlc-state.md, requirements change log, and README (the TZ= start command is the documented way, no longer labeled interim)."
+**Context**: CONSTRUCTION - Build and Test; timezone decision
+
+---

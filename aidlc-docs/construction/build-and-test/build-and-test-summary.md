@@ -79,12 +79,12 @@
 | Automated tests (CI) | **Pass** |
 | U4 live and browser results | All passed: live tests, 5 judged scenarios (May Wu and Katherine Yang), 7 browser checks (Emma Dai) |
 | NFR-Q.1 and NFR-Q.6 | Open: being measured on 2026-12-15 (`success-metrics-plan.md`) |
-| Timezone cross-unit change (U4 plan Step 1) | Waiting for May Wu's and Emma Dai's sign-offs in `timezone-proposal.md`; the `TZ=` start command is the documented workaround |
+| Timezone cross-unit change (U4 plan Step 1) | **Future work** (team decision, 2026-12-15); the `TZ=` start command is the documented workaround |
 | Ready for Operations | **Not yet**: after U4 Code Generation approval and the open items above are recorded or accepted by the team |
 
 ## Next Steps
 
 1. Emma Dai approves U4 Code Generation.
 2. Measure NFR-Q.1 and NFR-Q.6 today (decided by Emma Dai, 2026-12-15): protocol and result tables in `success-metrics-plan.md`.
-3. Team decision on the timezone change: build it, or keep the `TZ=` workaround and list it as future work.
+3. ~~Team decision on the timezone change~~: decided 2026-12-15, recorded as future work; the `TZ=` workaround stays.
 4. Approve Build and Test; Operations is a placeholder in AI-DLC v1.0.1, so the project then moves to the README, video and peer evaluations.

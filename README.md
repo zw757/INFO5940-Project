@@ -69,7 +69,7 @@ All four units are built, approved and merged to `main`. AI-DLC is in **Build an
 
   10 of 10 sample itineraries planned without problems; the adversarial itinerary was handled safely; the judged trip scenarios were passed by May Wu and Katherine Yang. U3 results are in [`u3-daily-occasion-refine/code/`](aidlc-docs/construction/u3-daily-occasion-refine/code/).
 - **Still being measured:** tagging accuracy on 60 photos (target 85%) and "would wear this" ratings (target: average 4 or more out of 5). Method: [`success-metrics-plan.md`](aidlc-docs/construction/build-and-test/success-metrics-plan.md).
-- **Known limit:** dates use the computer's timezone; in Codespaces start the app with `TZ=` (see [Dates and timezone](#dates-and-timezone-interim)).
+- **Known limit:** dates use the computer's timezone; in Codespaces start the app with `TZ=` (see [Dates and timezone](#dates-and-timezone)).
 
 ## Running ClosetCast
 
@@ -117,9 +117,9 @@ Before the first AI request, the app shows what is sent to OpenAI and other serv
 
 If Nominatim is unavailable, the plan still goes ahead with general guidance labeled "General guidance (place not identified)".
 
-### Dates and timezone (interim)
+### Dates and timezone
 
-"Today" is the date on the computer running ClosetCast. GitHub Codespaces runs in UTC, so in a codespace start the app with your timezone until the reviewed timezone setting is merged:
+"Today" is the date on the computer running ClosetCast. GitHub Codespaces runs in UTC, so in a codespace start the app with your timezone. A timezone setting (`CLOSETCAST_TIMEZONE`) was designed but is left as future work:
 
 ```bash
 TZ=America/New_York uv run closetcast

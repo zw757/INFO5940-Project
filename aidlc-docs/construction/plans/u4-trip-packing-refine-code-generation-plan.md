@@ -42,6 +42,7 @@
 ## 2. Steps
 
 - [ ] **Step 1: Timezone cross-unit pull request** (U4-X1 to X3; `timezone-proposal.md`)
+  - **Status (2026-12-15)**: not built; recorded as **future work** by team decision (Emma Dai: "recording the timezone as future work"). The `TZ=` start command in the README stays the documented workaround. Left unticked because the step was not done.
   - **Gate**: starts only when all three sign-offs in `timezone-proposal.md` section 4 are ticked by their owners (May Wu's is open). If not ticked when Part 2 starts, this step is skipped and done later; U4 code uses the `Clock` protocol and does not depend on it. **Merge order**: the timezone PR merges before the U4 PR.
   - On a separate branch from `main`: `config.py` (`CLOSETCAST_TIMEZONE`), `domain/clock.py` (`SystemClock.today()` in the effective zone), `container.py`, `.env.example`, time display helper, `pyproject.toml` (`tzdata; sys_platform == "win32"`), U1 BR-F1 wording, startup warning and `/today` note when UTC; property test for `today()` around daylight-saving changes; example tests for validation and the warning. README: replace the interim `TZ=` instruction.
 - [x] **Step 2: Shared models and errors** (FD domain-entities; BR-TD1, BR-RW, BR-BK)

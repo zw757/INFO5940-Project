@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T16:50:52Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: Build and Test (all units). U1, U2, U3 and U4 Code Generation COMPLETE (U4 approved by Emma Dai 2026-12-15T12:00:00Z; PR zw757/INFO5940-Project#6 merged to main 2026-12-15 at Emma Dai's request, without a GitHub review). Build and Test documents drafted in construction/build-and-test/; open: NFR-Q.1 and NFR-Q.6 measurements (success-metrics-plan.md). U4 plan Step 1 (timezone, Katherine Yang's design) deferred until May Wu's and Emma Dai's sign-offs in timezone-proposal.md; the `TZ=` start command is the workaround. The product provider stays OpenAI (D19). Earlier history of this line is in audit.md.
+- **Current Stage**: Build and Test (all units). U1, U2, U3 and U4 Code Generation COMPLETE (U4 approved by Emma Dai 2026-12-15T12:00:00Z; PR zw757/INFO5940-Project#6 merged to main 2026-12-15 at Emma Dai's request, without a GitHub review). Build and Test documents drafted in construction/build-and-test/; NFR-Q.6 recorded (team average 4.5); open: NFR-Q.1 60-photo run (partial run 13 of 14) (success-metrics-plan.md). U4 plan Step 1 (timezone, Katherine Yang's design) recorded as future work 2026-12-15 by team decision; the `TZ=` start command is the workaround. The product provider stays OpenAI (D19). Earlier history of this line is in audit.md.
 
 ## Workspace State
 - **Existing Code**: Yes (U1 code generated 2026-12-11; uncommitted at pause)
