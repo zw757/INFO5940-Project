@@ -557,3 +557,14 @@ def select_capsule_for(
         rules_relaxed=relaxed,
     )
     return CapsuleResult(capsule=capsule, days=tuple(slots), rules=used_rules)
+
+
+def capsule_bulk(
+    days: Sequence[DaySlots], items: Sequence[ClosetItem]
+) -> Callable[[RewearRules], float]:
+    """The capsule's packed bulk under other re-wear rules (for BR-OV2's suggestion)."""
+
+    def run(rules: RewearRules) -> float:
+        return select_capsule_for(days, items, rules).capsule.bulk_total
+
+    return run

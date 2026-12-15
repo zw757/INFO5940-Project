@@ -54,9 +54,10 @@
   - `domain/capsule.py`: candidates, lower bounds, search by size, cheap checks, re-wear backtracking, tie-break, limit parameter (default 200,000), uncovered needs.
   - Tests: P1, P2, P3; **P4 brute-force oracle** on small inputs (PBT-05); limit test with a small value; timing test (2 s, 14 days, 500 items); NFR-Q.5 sample closet test (U4-Q2).
   - Done 2026-12-15: 9 example tests (`tests/unit/domain/test_u4_capsule.py`, sample closet `tests/fixtures/u4/sample_closet.json`, 40 invented items; the 5-day carry-on capsule is 7 items with 5 bases) and 5 properties (`tests/unit/property/test_u4_capsule_props.py`; P2 checked by an independent assignment search). 500 items and 14 days: 0.13 s, strict rules included. Notes for the Step 16 summary: a per-category capacity bound (`enough`, from `rewear.max_wears`) skips splits before any combination is tried; a 50,000-step cap per feasibility check (`NODE_LIMIT`); a missing rain layer falls back to any owned outerwear (BR-CA8), so the validator in Step 5 must use the capsule's relaxed day needs.
-- [ ] **Step 4: Packing and overflow** (BR-PK1 to PK4, BR-OV1, OV2)
+- [x] **Step 4: Packing and overflow** (BR-PK1 to PK4, BR-OV1, OV2)
   - `domain/packing.py`: checklist, matrix, travel-day items, bulk total, distinct outfits, overflow with next size and best re-wear loosening.
   - Tests: P5, P6, determinism; examples for the US-6.1 and US-6.4 criteria; timing test with the validator (U4-P6).
+  - Done 2026-12-15: `domain/packing.py` (`pack`, `overflow`, `best_rule_change`) and `capsule.capsule_bulk`, which re-runs the capsule search for each one-step loosening. 7 example tests (`tests/unit/domain/test_u4_packing.py`, including the 10-day winter personal-item case and the 100 ms timing) and properties P5, P6 and packing determinism. Note for the Step 16 summary: re-wear conflicts in a plan are reported in `rewear_conflicts`, never hidden.
 - [ ] **Step 5: Trip validator and day scope** (BR-TP3, BR-TR3 to TR5)
   - `domain/trip_checks.py`: `validate_trip` (ownership, allowed IDs, composition, weather, formality, re-wear, distinct bases); `named_days(feedback, days)`; `merge_changed_days`.
   - Tests: P7 (unchanged days identical after merge); hostile-output examples (unknown IDs, out-of-capsule IDs); day-scope examples.

@@ -1,4 +1,4 @@
-"""U4 properties P1 to P4, P8 and P9 (functional design section 8; PBT-02 to PBT-05).
+"""U4 properties P1 to P6, P8 and P9 (functional design section 8; PBT-02 to PBT-05).
 
 The P4 oracle tries every subset of the candidate pool, smallest first, on closets of at
 most 2 items per category and at most 4 days. The P2 check enumerates every day-by-day
@@ -8,6 +8,7 @@ assignment without the search's backtracking code, so it is independent of ``fea
 from __future__ import annotations
 
 import itertools
+import random
 from collections.abc import Sequence
 
 from hypothesis import given
@@ -26,9 +27,12 @@ from closetcast.domain.capsule import (
 from closetcast.domain.models import (
     Category,
     ClosetItem,
+    LuggageSize,
     RewearRules,
+    TripDayOutfit,
     TripItinerary,
 )
+from closetcast.domain.packing import pack
 from closetcast.domain.rewear import conflicts
 from closetcast.domain.trip_checks import distinct_bases
 from tests.strategies.u4 import day_slots, itineraries, rewear_rules, slot_items
@@ -148,3 +152,53 @@ def test_p9_bulk_is_never_negative_and_travel_day_items_are_free(
     assert len(worn) <= 2
     expected = sum(bulk(i) for i in items if i.id not in worn)
     assert packed_bulk(items) == expected
+
+
+@st.composite
+def planned_trips(
+    draw: st.DrawFn,
+) -> tuple[list[ClosetItem], list[TripDayOutfit], LuggageSize, RewearRules]:
+    closet = draw(slot_items(max_per_category=3).filter(bool))
+    ids = [i.id for i in closet]
+    days = draw(st.integers(min_value=1, max_value=14))
+    outfits = [
+        TripDayOutfit(
+            day_number=n,
+            item_ids=tuple(draw(st.lists(st.sampled_from(ids), min_size=1, max_size=4))),
+            explanation="x",
+        )
+        for n in range(1, days + 1)
+    ]
+    return closet, outfits, draw(st.sampled_from(list(LuggageSize))), draw(rewear_rules())
+
+
+@given(planned_trips())
+def test_p5_p6_checklist_matches_outfits_and_overflow_is_explained(
+    trip: tuple[list[ClosetItem], list[TripDayOutfit], LuggageSize, RewearRules],
+) -> None:
+    closet, outfits, luggage, rules = trip
+    result = pack(outfits, closet, luggage, rules)
+    used = {i for o in outfits for i in o.item_ids}
+    # P5: exactly the used items; every matrix row has a day; no day is dropped.
+    assert {c.item_id for c in result.checklist} == used
+    assert [r.item_id for r in result.matrix] == [c.item_id for c in result.checklist]
+    assert all(r.days for r in result.matrix)
+    assert {d for r in result.matrix for d in r.days} == {o.day_number for o in outfits}
+    # P6: within budget, or over by a positive amount with an explanation.
+    if result.bulk_packed <= result.budget:
+        assert result.overflow is None
+    else:
+        assert result.overflow is not None
+        assert result.over_budget_by == result.bulk_packed - result.budget > 0
+        assert result.overflow.message.startswith("Over budget by")
+
+
+@given(planned_trips(), st.randoms(use_true_random=False))
+def test_p3_packing_is_deterministic(
+    trip: tuple[list[ClosetItem], list[TripDayOutfit], LuggageSize, RewearRules],
+    rng: random.Random,
+) -> None:
+    closet, outfits, luggage, rules = trip
+    shuffled = list(closet)
+    rng.shuffle(shuffled)
+    assert pack(outfits, shuffled, luggage, rules) == pack(outfits, closet, luggage, rules)
