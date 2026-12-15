@@ -70,9 +70,10 @@
   - `tools/weather.py` (additive): `get_weather_range(location, days, today)`: one forecast call and one historical call per city and range, stored under U1's per-day cache keys, with U1's fallbacks and labels. Existing methods unchanged.
   - Tests: one call per range (mocked HTTP), cache reuse by the per-day methods, fallback across the 16-day boundary.
   - Done 2026-12-15: `WeatherService.get_weather_range(location, days, today) -> dict[date, DailyWeather]` with private `_forecast_range` and `_typical_range`; existing methods unchanged. A day missing from the forecast falls back to typical weather on its own. The archive call spans all the days' 5-year windows in one request. 8 tests (`tests/unit/tools/test_weather_range.py`); U1's weather tests still pass.
-- [ ] **Step 8: Itinerary parsing** (BR-IT1 to IT7; U4-S3, S4)
+- [x] **Step 8: Itinerary parsing** (BR-IT1 to IT7; U4-S3, S4)
   - `services/itinerary.py`, `agent/prompts/parse_itinerary.md`: fast model, structured output, no tools, delimited data; 14-day cut; travel days; PDF through `extract_pdf_text`.
   - Tests with the fake LLM: parse results, cut at 14, nothing found, start date rule, **injection layers 1 and 2**. Shared PDF test helper moved from `tests/unit/security/test_uploads.py` to `tests/support/pdf.py` (assumption 3).
+  - Done 2026-12-15: `services/itinerary.py` (`check_itinerary_text`, `pdf_itinerary_text`, `ItineraryParser`, `draft_from` → `ItineraryDraft`). The prompt is `agent/prompts/trip.py` (`itinerary_prompt`), following the codebase's convention of prompts as Python modules rather than `parse_itinerary.md`. PDF text is cut to the 20,000-character itinerary limit. The start date is set only when all dated days agree; otherwise the dates are kept for review. 14 tests (`tests/unit/services/test_u4_itinerary.py`); `tests/support/pdf.py` now also writes several lines; upload tests import it and still pass.
 - [ ] **Step 9: Trip storage** (NFR design section 2; U4-R4, Q6)
   - `db/tables.py` (additive) `TripRow`; `db/trips.py` `TripRepository` with one transaction per write and index rows; `TripPlanSource` for U2 (`is_item_used` over current and previous, `upcoming_needs` over current days).
   - Tests: round trips, version swap in storage, index rows, unreadable content and format version, drafts write no index rows; stateful `PlanUsage` test (PBT-06).
