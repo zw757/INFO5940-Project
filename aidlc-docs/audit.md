@@ -2549,3 +2549,11 @@ Model: gpt-6-luna (openai). Time: 10.9 s."
 **Context**: CONSTRUCTION - Build and Test (NFR-Q.6)
 
 ---
+
+## Build and Test - NFR-Q.6 Breakdown Decision
+**Timestamp**: 2026-12-15T15:10:00Z
+**User Input**: "Keep average only"
+**AI Response**: "Kept NFR-Q.6 as the reported average 4.5 only; noted the decision in success-metrics-plan.md. Per-outfit table left empty."
+**Context**: CONSTRUCTION - Build and Test (NFR-Q.6)
+
+---
