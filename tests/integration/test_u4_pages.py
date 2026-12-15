@@ -98,6 +98,12 @@ def test_paste_review_plan_and_use_the_trip_page(app: TestClient, llm: SolvingLL
     url = plan(app, llm)
     html = page(app.get(url))
     assert html.count('data-testid="trip-day"') == 5
+    # Compact day rows: each city's weather source is a tag on its own line, without the
+    # "City:" prefix; the explanation sits behind "Why this outfit".
+    sources = re.findall(r'<small class="tag" data-testid="trip-day-weather-label">([^<]*)<', html)
+    assert len(sources) >= 5 and not any(s.startswith(("Lisbon", "Porto")) for s in sources)
+    assert html.count('<details class="day-why">') == 5
+    assert html.count('data-testid="trip-day-explanation"') == 5
     assert 'data-testid="trip-jump-bar"' in html and 'href="#trip-day-5-heading"' in html
     assert 'data-testid="trip-checklist-item"' in html and 'data-testid="trip-matrix-row"' in html
     assert 'data-testid="trip-packed"' in html and "of 48 points" in html  # checked bag
