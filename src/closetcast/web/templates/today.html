@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% import "u3/macros.html" as u3 %}
 {% block content %}
-<script src="/static/u3.js" defer></script>
+<script src="{{ static("u3.js") }}" defer></script>
 <h1>{{ "Today's" if target == "today" else "Tomorrow's" }} outfit</h1>
 <nav aria-label="Day" class="chips" data-testid="today-day-switch">
   <a href="/today" class="chip"{% if target == "today" %} aria-current="page"{% endif %} data-testid="today-day-today-link">Today</a>

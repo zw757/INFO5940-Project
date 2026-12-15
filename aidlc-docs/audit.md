@@ -2589,3 +2589,19 @@ Model: gpt-6-luna (openai). Time: 10.9 s."
 **Context**: CONSTRUCTION - Build and Test in progress; PR #7 merged at the user's request
 
 ---
+
+## U4 Change Request - Day Cards as Full-Width Rows
+**Timestamp**: 2026-12-15T20:31:30Z
+**User Input**: "Change this to day by day, where each day is a horizontal card that takes up the full width, with the next day below it. Also, make it less text-heavy."
+**AI Response**: "On branch u4-day-cards-layout: day cards are now stacked full-width rows (facts left, outfit right from 48rem; one column below). Less text: one compact weather line per city (short name, high / low, rain) with its source label (BR-F8) as a small tag instead of a separate line; plans as tags; places as name plus type tag; the explanation and the place recommendations moved into a 'Why this outfit' disclosure. Warnings stay visible (misfit, changed, stale-place and formality notes, uncovered notes). Changed trip_views.py (DayWeatherRow), trips/macros.html, app.css; added assertions to test_u4_pages.py; updated u4 code/frontend.md. Checked in headless Chrome at 1400 px and 520 px. Full suite: 1,132 passed; ruff and mypy pass."
+**Context**: U4 change after Code Generation approval; Build and Test in progress
+
+---
+
+## U4 Change Request - Day Cards Still in a Grid (Cached Stylesheet)
+**Timestamp**: 2026-12-15T20:50:00Z
+**User Input**: "make it look like this, no need for excessive checks"
+**AI Response**: "The user's screenshot showed the new day-card markup with the old app.css (three cards per row, list bullets, unstyled tags): the browser had cached the stylesheet, which is served without Cache-Control. Added a content-hash version to the app's own CSS and JS links (templating.static: /static/app.css?v=<hash>), so a changed file is fetched at once. Updated three tests that matched the exact link. Full suite: 1,132 passed; ruff and mypy pass."
+**Context**: U4 change after Code Generation approval; Build and Test in progress
+
+---

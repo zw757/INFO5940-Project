@@ -3,7 +3,7 @@
 {% import "trips/macros.html" as t %}
 {% from "macros.html" import to_buy_card %}
 {% block content %}
-<script src="/static/u3.js" defer></script>
+<script src="{{ static("u3.js") }}" defer></script>
 <h1 data-testid="trip-title">{{ trip.title }}</h1>
 <p class="quiet" data-testid="trip-summary">{{ dates }} · {{ luggage_label }}</p>
 {% if previous %}

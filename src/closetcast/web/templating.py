@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -65,6 +66,12 @@ def _sentence(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+def _static_url(path: str) -> str:
+    """Return /static/<path>?v=<content hash>, so browsers fetch a changed file at once."""
+    digest = hashlib.sha256((STATIC_DIR / path).read_bytes()).hexdigest()[:12]
+    return f"/static/{path}?v={digest}"
+
+
 def build_templates() -> Jinja2Templates:
     templates = Jinja2Templates(directory=str(TEMPLATE_DIR))
     templates.env.filters["temperature"] = _temperature
@@ -73,6 +80,8 @@ def build_templates() -> Jinja2Templates:
     templates.env.globals["NAV"] = NAV
     templates.env.globals["FORMALITY_LABELS"] = FORMALITY_LABELS
     templates.env.globals["WARMTH_LABELS"] = WARMTH_LABELS
+    versioned = {n: _static_url(n) for n in ("app.css", "app.js", "u3.js", "trips.js")}
+    templates.env.globals["static"] = versioned.__getitem__
     return templates
 
 

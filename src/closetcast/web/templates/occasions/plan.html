@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% import "u3/macros.html" as u3 %}
 {% block content %}
-<script src="/static/u3.js" defer></script>
+<script src="{{ static("u3.js") }}" defer></script>
 <h1 data-testid="plan-title">{{ event.title }}</h1>
 <p class="quiet" data-testid="plan-event-summary">{{ event_date.strftime("%A, %B ") ~ event_date.day ~ event_date.strftime(", %Y") }}{% if event.venue %} · {{ event.venue }}{% endif %} · {{ setting_words }}{% if event.dress_code %} · Dress code: {{ event.dress_code }}{% endif %}</p>
 {{ u3.weather_strip(weather, "plan") }}

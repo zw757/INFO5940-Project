@@ -108,7 +108,7 @@ def ai_turns(llm: FakeLLMClient) -> int:
 def test_j1_first_outfit_rate_and_wear(app: TestClient, llm: FakeLLMClient) -> None:
     empty = page(app.get("/today"))
     assert 'data-testid="today-form"' in empty and "Get outfit" in empty
-    assert "This page is coming soon" not in empty and 'src="/static/u3.js"' in empty
+    assert "This page is coming soon" not in empty and 'src="/static/u3.js?v=' in empty
 
     llm.script += [final(EVERYDAY)]
     response = post(app, "/today", {"target": "today", "plans": "Lab all day"})
