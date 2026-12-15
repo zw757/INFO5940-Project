@@ -19,7 +19,8 @@
   {{ t.luggage_cards(luggage_choices, values.get("luggage") or "carry_on", "trip-new") }}
   {{ u3.ai_submit("Read my itinerary", "trip-new-parse-button", ai_enabled) }}
 </form>
-<form method="post" action="/trips/blank">
-  <button type="submit" class="secondary" data-testid="trip-new-blank-button">Type the days myself</button>
-</form>
+<div class="trip-actions">
+  <form method="post" action="/trips/blank"><button type="submit" class="secondary" data-testid="trip-new-blank-button">Type the days myself</button></form>
+  <a href="/trips" class="pill ghost" data-testid="trip-new-back-link">All trips</a>
+</div>
 {% endblock %}

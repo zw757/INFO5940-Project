@@ -2156,3 +2156,11 @@ Stop after recording U3 approval."
 **Context**: Security (SECURITY-12: no keys in the repo or records); Step 24 still pending
 
 ---
+
+## U4 Trip Pages - Layout Fixes from the User's Browser Check
+**Timestamp**: 2026-12-15T06:40:00Z
+**User Input**: "i see some ui issues" (followed by a screenshot of the trip page: a very large item photo in a day card and "(2 pt)" overlapping the packing-list checkboxes)
+**AI Response**: "Rendered the trip pages with the fake AI and confirmed the issues: day cards half width with 13rem photo tiles (a 5-day trip about 9,900 px tall); Pico's `input + small` rule pulling the point counts over the checkboxes and the luggage budgets above their labels; buttons alternately full width and natural width; long, ungrouped review and packing-rules forms. Fixed in the trip templates and a U4 section of app.css: a grid of day cards with small item tiles, checklist groups side by side with text wrapped in a span, luggage budgets inline, re-wear rules as small cards, review days as bordered cards with fields in columns, one action row per page, Jump-to chips kept together. Same page now about 3,950 px. 70 page and API tests pass."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 browser checks (fix to Step 18 output)
+
+---

@@ -29,6 +29,10 @@ The trip page, top to bottom: title and summary; planning progress (the last goo
 
 **Deviation**: items to buy are shown once, in the trip-level "Buy before you go" section; day cards show the uncovered notes instead of per-day to-buy cards.
 
-## 3. Tests
+## 3. Layout Fixes (2026-12-15, from Emma Dai's browser check)
+
+Day cards in a grid with small item tiles; checklist groups side by side; text inside checkbox and radio labels wrapped in a `span` so Pico's `input + small` rule doesn't pull point counts over the controls; luggage budgets inline; re-wear rules as small cards; review days as bordered cards with fields in columns; one `.trip-actions` row per page; the Jump-to chips kept together. CSS in the "U4 trip pages" section of `static/app.css`.
+
+## 4. Tests
 
 `tests/integration/test_u4_pages.py` (16): the main flow, refine with previous version and restore, settings re-plan with the progress partial, form errors, refresh weather, delete, PDF upload, new-trip errors, add/remove/save days and the 14-day cap, undated itinerary, typing days by hand, privacy notice first, escaping, security headers, unreadable trips, and speed (50 trips and a 14-day trip: list, trip, review and new pages under 1 s). Every full page passes `check_page`.

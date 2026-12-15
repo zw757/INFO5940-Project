@@ -39,7 +39,9 @@
 <p class="quiet" data-testid="trip-weather-as-of">Weather as of {{ plan.weather_as_of }}.</p>
 <section aria-labelledby="trip-days-heading" data-testid="trip-days">
   <h2 id="trip-days-heading">Day by day</h2>
+  <div class="trip-days">
   {% for day in plan.days %}{{ t.day_card(day, misfit_text) }}{% endfor %}
+  </div>
 </section>
 <section aria-labelledby="trip-packing-heading" data-testid="trip-packing">
   <h2 id="trip-packing-heading">Packing list</h2>
@@ -51,11 +53,12 @@
   </div>
   {% endif %}
   {% for conflict in plan.conflicts %}<p class="notice" data-testid="trip-rewear-conflict">Worn again sooner than your rule allows: {{ conflict }}</p>{% endfor %}
+  <div class="checklist">
   {% if plan.travel_group %}
   <fieldset data-testid="trip-checklist-travel">
     <legend>Wear on the travel day</legend>
     {% for line in plan.travel_group %}
-    <label for="trip-check-travel-{{ line.item.id }}"><input type="checkbox" id="trip-check-travel-{{ line.item.id }}" data-testid="trip-checklist-item">{{ line.item.description | sentence }}{% if line.item.removed %} <small class="badge">removed from closet</small>{% endif %}</label>
+    <label for="trip-check-travel-{{ line.item.id }}"><input type="checkbox" id="trip-check-travel-{{ line.item.id }}" data-testid="trip-checklist-item"><span>{{ line.item.description | sentence }}{% if line.item.removed %} <small class="badge">removed from closet</small>{% endif %}</span></label>
     {% endfor %}
   </fieldset>
   {% endif %}
@@ -63,10 +66,11 @@
   <fieldset data-testid="trip-checklist-{{ group.key }}">
     <legend>{{ group.label }}</legend>
     {% for line in group.lines %}
-    <label for="trip-check-{{ line.item.id }}"><input type="checkbox" id="trip-check-{{ line.item.id }}" data-testid="trip-checklist-item">{{ line.item.description | sentence }} <small class="quiet">({{ line.bulk }} pt)</small>{% if line.item.removed %} <small class="badge">removed from closet</small>{% endif %}</label>
+    <label for="trip-check-{{ line.item.id }}"><input type="checkbox" id="trip-check-{{ line.item.id }}" data-testid="trip-checklist-item"><span>{{ line.item.description | sentence }} <small class="quiet">{{ line.bulk }} pt</small>{% if line.item.removed %} <small class="badge">removed from closet</small>{% endif %}</span></label>
     {% endfor %}
   </fieldset>
   {% endfor %}
+  </div>
   <p class="quiet">Ticks aren't saved; they're for packing now.</p>
 </section>
 <section aria-labelledby="trip-matrix-heading" data-testid="trip-matrix">
@@ -96,6 +100,7 @@
   <h2 id="trip-settings-heading">Packing rules</h2>
   <form method="post" action="/trips/{{ trip.id }}/settings" class="panel" data-busy="Re-planning…" data-testid="trip-settings-form">
     {{ t.luggage_cards(luggage_choices, itinerary.luggage.value, "trip-settings") }}
+    <div class="rule-grid">
     {% for rule in rules %}
     <fieldset data-testid="trip-rule-{{ rule.category }}">
       <legend>{{ rule.label }}</legend>
@@ -107,6 +112,7 @@
       {{ u3.field_error(errors, "rewear-" ~ rule.category, "trip") }}
     </fieldset>
     {% endfor %}
+    </div>
     {{ u3.ai_submit("Save and re-plan", "trip-settings-button", ai_enabled) }}
   </form>
 </section>
@@ -118,13 +124,17 @@
     {{ u3.ai_submit("Update plan", "trip-refine-button", ai_enabled) }}
   </form>
 </details>
-<div class="tools">
+{% endif %}
+<div class="trip-actions">
+  {% if plan %}
   <form method="post" action="/trips/{{ trip.id }}/refresh-weather" data-busy="Checking the forecast…"><button type="submit" class="secondary" data-testid="trip-refresh-weather-button">Refresh weather</button></form>
   {% if has_previous %}<a href="/trips/{{ trip.id }}?version=previous" class="pill ghost" data-testid="trip-previous-link">See previous version</a>{% endif %}
   <a href="/trips/{{ trip.id }}/review" class="pill ghost" data-testid="trip-edit-days-link">Edit days</a>
+  {% endif %}
+  <a href="/trips" class="pill ghost" data-testid="trip-back-link">All trips</a>
+  <form method="post" action="/trips/{{ trip.id }}/delete" class="push-end"><button type="submit" class="secondary" data-testid="trip-delete-button">Delete trip</button></form>
 </div>
+{% else %}
+<div class="trip-actions"><a href="/trips" class="pill ghost" data-testid="trip-back-link">All trips</a></div>
 {% endif %}
-<form method="post" action="/trips/{{ trip.id }}/delete"><button type="submit" class="secondary" data-testid="trip-delete-button">Delete trip</button></form>
-{% endif %}
-<p><a href="/trips" class="pill ghost" data-testid="trip-back-link">All trips</a></p>
 {% endblock %}

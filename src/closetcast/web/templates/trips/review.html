@@ -3,10 +3,12 @@
 {% import "trips/macros.html" as t %}
 {% macro day_field(row, key, label, hint, required=False, max=100, type="text") %}
 {% set name = "day-" ~ row.number ~ "-" ~ key %}
+<div>
 <label for="review-{{ name }}">{{ label }}{% if not required %} (optional){% endif %}</label>
 <input type="{{ type }}" id="review-{{ name }}" name="{{ name }}"{% if type == "text" %} maxlength="{{ max }}"{% endif %} value="{{ row[key | replace('-', '_')] }}"{% if required %} required{% endif %} autocomplete="off"{{ u3.described(errors, name, "review") }} data-testid="review-{{ name }}-input">
 <small id="review-{{ name }}-hint">{{ hint }}</small>
 {{ u3.field_error(errors, name, "review") }}
+</div>
 {% endmacro %}
 {% block content %}
 <script src="/static/u3.js" defer></script>
@@ -26,16 +28,18 @@
   {% for row in rows %}
   <fieldset class="day-row" data-testid="review-day" data-day="{{ row.number }}">
     <legend>Day {{ row.number }}</legend>
+    <div class="day-fields">
     {{ day_field(row, "date", "Date", "Leave empty to follow the first day.", type="date") }}
     {{ day_field(row, "city-1", "City", "Where you are, or leave from on a travel day.", required=True) }}
     {{ day_field(row, "city-2", "Arriving in", "Only on a travel day: the city you arrive in.") }}
     {{ day_field(row, "places", "Places", "Venues or neighborhoods, separated by commas.", max=1000) }}
     {{ day_field(row, "activities", "Activities", "For example: hiking, museum, dinner. Separated by commas.", max=600) }}
-    <button type="submit" name="action" value="remove_day-{{ row.number }}" class="secondary" formnovalidate data-testid="review-remove-day-{{ row.number }}-button">Remove day {{ row.number }}</button>
+    </div>
+    <button type="submit" name="action" value="remove_day-{{ row.number }}" class="secondary small" formnovalidate data-testid="review-remove-day-{{ row.number }}-button">Remove day {{ row.number }}</button>
   </fieldset>
   {% endfor %}
   {{ u3.field_error(errors, "days", "review") }}
-  <div class="tools">
+  <div class="trip-actions">
     {% if rows | length < max_days %}<button type="submit" name="action" value="add_day" class="secondary" formnovalidate data-testid="review-add-day-button">Add a day</button>{% endif %}
     {% if not trip.plan %}<button type="submit" name="action" value="save" class="secondary" formnovalidate data-testid="review-save-button">Save for later</button>{% endif %}
   </div>
@@ -46,5 +50,5 @@
   {% endif %}
   <p role="status" aria-live="polite" class="quiet" data-busy-status data-testid="review-confirm-button-status"></p>
 </form>
-<p><a href="/trips" class="pill ghost" data-testid="review-back-link">All trips</a></p>
+<div class="trip-actions"><a href="/trips" class="pill ghost" data-testid="review-back-link">All trips</a></div>
 {% endblock %}

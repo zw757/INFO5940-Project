@@ -4,7 +4,7 @@
   <legend>Luggage</legend>
   <div class="chips">
     {% for value, label, budget in choices %}
-    <label class="chip" for="{{ prefix }}-luggage-{{ value }}"><input type="radio" id="{{ prefix }}-luggage-{{ value }}" name="luggage" value="{{ value }}"{% if selected == value %} checked{% endif %} data-testid="{{ prefix }}-luggage-{{ value }}-radio">{{ label }} <small>({{ budget }})</small></label>
+    <label class="chip" for="{{ prefix }}-luggage-{{ value }}"><input type="radio" id="{{ prefix }}-luggage-{{ value }}" name="luggage" value="{{ value }}"{% if selected == value %} checked{% endif %} data-testid="{{ prefix }}-luggage-{{ value }}-radio"><span>{{ label }}</span> <small>{{ budget }}</small></label>
     {% endfor %}
   </div>
 </fieldset>
