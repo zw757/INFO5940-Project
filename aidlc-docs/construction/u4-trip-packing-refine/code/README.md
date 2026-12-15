@@ -34,7 +34,7 @@ Test paths are under `tests/`. The route and page tests (`integration/test_u4_ap
 | **US-5.6** Day-by-day plan | `services/trip_planning.py`, `domain/trip_checks.py`, `trips/plan.html` (day cards) | `unit/domain/test_u4_validator.py`, `unit/services/test_u4_trips.py` (10 samples, job) | AI-judged explanations |
 | **US-5.7** Saved trips | `db/trips.py`, `trips/list.html` | `unit/db/test_u4_trips.py`, `property/test_u4_trips_stateful.py` | Browser |
 | **US-6.1** Packing checklist | `domain/capsule.py`, `domain/packing.py`, `domain/bulk.py` | `unit/domain/test_u4_capsule.py`, `unit/domain/test_u4_packing.py`, properties P1 to P6, P9 | Browser over-budget luggage |
-| **US-6.2** Wear matrix | `domain/packing.py` (matrix), `web/trip_views.py` (`MatrixView`) | `unit/domain/test_u4_packing.py`, property P5 | — |
+| **US-6.2** Items worn each day | `domain/packing.py` (matrix), day cards in `web/trip_views.py` (`DayView`) | `unit/domain/test_u4_packing.py`, property P5 | — |
 | **US-6.3** Re-wear rules | `domain/rewear.py`, `services/trips.py` (`update_settings`) | `unit/domain/test_u4_rules.py`, `unit/services/test_u4_trips.py::test_a_rewear_change_replans_without_fetching_weather` | Browser re-wear change |
 | **US-6.4** Over the luggage budget | `domain/packing.py` (overflow) | `unit/domain/test_u4_packing.py`, property P6 | Browser |
 | **US-6.5** What to buy | U2 `GapService` from the plan's needs; "Buy before you go" | `unit/services/test_u4_trips.py::test_missing_clothes_become_gaps_on_the_trip` (added in Step 22) | — |

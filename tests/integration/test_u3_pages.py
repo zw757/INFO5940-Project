@@ -6,6 +6,7 @@ checks, which Katherine runs with the port kept Private.
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
@@ -118,6 +119,10 @@ def test_j1_first_outfit_rate_and_wear(app: TestClient, llm: FakeLLMClient) -> N
         assert f'data-testid="{testid}"' in html
     assert "High 18 °C" in html and "Rain chance 10%" in html
     assert "Forecast from 9:40 pm today" in html
+    # Both outfits sit side by side, with their explanations one click away.
+    assert 'class="outfit-set pair-up"' in html
+    assert html.count("<summary>Why this outfit</summary>") == 2
+    assert html.count("Mild and dry, so no jacket.") == 2
     assert html.count('data-testid="rating-form"') == 2
     assert "I wore this" in html and "Regenerate" in html and "Change this outfit" in html
 
@@ -137,6 +142,24 @@ def test_j1_first_outfit_rate_and_wear(app: TestClient, llm: FakeLLMClient) -> N
     assert 'data-testid="today-primary-worn"' in html and "You liked this outfit." in html
     assert html.count("I wore this") == 1  # the alternative can still be marked
     assert ai_turns(llm) == 1
+
+
+def test_pieces_are_in_the_same_order_in_both_outfits(
+    app: TestClient, llm: FakeLLMClient, network: U3Network
+) -> None:
+    """Outerwear, top, bottom, shoes: whatever order the AI lists them in."""
+    network.high, network.low, network.rain = 16.0, 12.0, 80
+    first, second = ("tee", "jeans", "sneakers", "rain_jacket"), (
+        "loafers", "shirt", "rain_jacket", "chinos",
+    )  # fmt: skip
+    llm.script += [final(DailyOutput(primary=choice(*first), alternative=choice(*second)))]
+    post(app, "/today", {"target": "today"})
+    shown = [int(i) for i in re.findall(r'data-item-id="(\d+)"', page(app.get("/today")))]
+    assert shown == [
+        IDS[n]
+        for n in ("rain_jacket", "tee", "jeans", "sneakers")
+        + ("rain_jacket", "shirt", "chinos", "loafers")
+    ]
 
 
 def test_j2_plan_tomorrow_then_see_it_next_morning(

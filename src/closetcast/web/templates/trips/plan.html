@@ -59,11 +59,11 @@
 {% endif %}
 <section aria-labelledby="trip-packing-heading" data-testid="trip-packing">
   <h2 id="trip-packing-heading">Packing list</h2>
-  <p data-testid="trip-packed">{{ plan.packed_text }} · {{ plan.distinct_text }}</p>
+  <p data-testid="trip-packed">{% if plan.fit_text %}<strong data-testid="trip-fit">{{ plan.fit_text }}</strong> · {% endif %}{{ plan.count_text }} · {{ plan.distinct_text }}</p>
   {% if plan.over_budget %}
   <div class="notice stack" data-testid="trip-over-budget">
     <p>{{ plan.over_budget.message }}</p>
-    {% if plan.over_budget.items_over %}<p>Over the limit: {% for item in plan.over_budget.items_over %}{{ item.description }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+    {% if plan.over_budget.items_over %}<p>Bulkiest items: {% for item in plan.over_budget.items_over %}{{ item.description }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
   </div>
   {% endif %}
   {% if plan.conflicts %}
@@ -76,36 +76,21 @@
   {% if plan.travel_group %}
   <fieldset data-testid="trip-checklist-travel">
     <legend>Wear on the travel day</legend>
-    {% for line in plan.travel_group %}
-    <label for="trip-check-travel-{{ line.item.id }}"><input type="checkbox" id="trip-check-travel-{{ line.item.id }}" data-testid="trip-checklist-item"><span>{{ line.item.description | sentence }}{% if line.item.removed %} <small class="badge">removed from closet</small>{% endif %}</span></label>
+    {% for item in plan.travel_group %}
+    <label for="trip-check-travel-{{ item.id }}"><input type="checkbox" id="trip-check-travel-{{ item.id }}" data-testid="trip-checklist-item"><span>{{ item.description | sentence }}{% if item.removed %} <small class="badge">removed from closet</small>{% endif %}</span></label>
     {% endfor %}
   </fieldset>
   {% endif %}
   {% for group in plan.groups %}
   <fieldset data-testid="trip-checklist-{{ group.key }}">
     <legend>{{ group.label }}</legend>
-    {% for line in group.lines %}
-    <label for="trip-check-{{ line.item.id }}"><input type="checkbox" id="trip-check-{{ line.item.id }}" data-testid="trip-checklist-item"><span>{{ line.item.description | sentence }} <small class="quiet">{{ line.bulk }} pt</small>{% if line.item.removed %} <small class="badge">removed from closet</small>{% endif %}</span></label>
+    {% for item in group["items"] %}
+    <label for="trip-check-{{ item.id }}"><input type="checkbox" id="trip-check-{{ item.id }}" data-testid="trip-checklist-item"><span>{{ item.description | sentence }}{% if item.removed %} <small class="badge">removed from closet</small>{% endif %}</span></label>
     {% endfor %}
   </fieldset>
   {% endfor %}
   </div>
   <p class="quiet">Ticks aren't saved; they're for packing now.</p>
-</section>
-<section aria-labelledby="trip-matrix-heading" data-testid="trip-matrix">
-  <h2 id="trip-matrix-heading">What you wear each day</h2>
-  <div class="table-scroll">
-  <table>
-    <caption class="quiet">Each packed item and the days it's worn.</caption>
-    <thead><tr><th scope="col">Item</th>{% for n in plan.matrix.days %}<th scope="col">Day {{ n }}</th>{% endfor %}</tr></thead>
-    <tbody>
-      {% for item, worn, summary in plan.matrix.rows %}
-      <tr data-testid="trip-matrix-row"><th scope="row">{{ item.description | sentence }}</th>{% for w in worn %}<td>{% if w %}<span aria-hidden="true">●</span><span class="visually-hidden">worn</span>{% endif %}</td>{% endfor %}</tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  </div>
-  <details data-testid="trip-matrix-text"><summary>Show as text</summary><ul>{% for item, worn, summary in plan.matrix.rows %}<li>{{ summary }}</li>{% endfor %}</ul></details>
 </section>
 {% if plan.gaps %}
 <section aria-labelledby="trip-to-buy-heading" data-testid="trip-to-buy">
@@ -119,19 +104,21 @@
   <h2 id="trip-settings-heading">Packing rules</h2>
   <form method="post" action="/trips/{{ trip.id }}/settings" class="panel" data-busy="Re-planning…" data-testid="trip-settings-form">
     {{ t.luggage_cards(luggage_choices, itinerary.luggage.value, "trip-settings") }}
-    <div class="rule-grid">
-    {% for rule in rules %}
-    <fieldset data-testid="trip-rule-{{ rule.category }}">
-      <legend>{{ rule.label }}</legend>
-      {% for kind, words in (("free", "Wear again any day"), ("after_days", "Rest between wears"), ("never", "Wear once")) %}
-      <label for="trip-rule-{{ rule.category }}-{{ kind }}"><input type="radio" id="trip-rule-{{ rule.category }}-{{ kind }}" name="rewear-{{ rule.category }}-kind" value="{{ kind }}"{% if rule.kind == kind %} checked{% endif %} data-testid="trip-rule-{{ rule.category }}-{{ kind }}-radio">{{ words }}</label>
+    <fieldset data-testid="trip-rules">
+      <legend>When can you wear an item again?</legend>
+      <div class="rule-grid">
+      {% for rule in rules %}
+      {% set name = "rewear-" ~ rule.category %}
+      <div>
+        <label for="trip-rule-{{ rule.category }}">{{ rule.label }}</label>
+        <select id="trip-rule-{{ rule.category }}" name="{{ name }}"{% if errors.get(name) %}{{ u3.described(errors, name, "trip", hint=False) }}{% endif %} data-testid="trip-rule-{{ rule.category }}-select">
+          {% for value, words in rule_choices %}<option value="{{ value }}"{% if rule.value == value %} selected{% endif %}>{{ words }}</option>{% endfor %}
+        </select>
+        {{ u3.field_error(errors, name, "trip") }}
+      </div>
       {% endfor %}
-      <label for="trip-rule-{{ rule.category }}-days">Days of rest</label>
-      <input type="number" id="trip-rule-{{ rule.category }}-days" name="rewear-{{ rule.category }}-days" min="1" max="7" value="{{ rule.days }}" data-testid="trip-rule-{{ rule.category }}-days-input">
-      {{ u3.field_error(errors, "rewear-" ~ rule.category, "trip") }}
+      </div>
     </fieldset>
-    {% endfor %}
-    </div>
     {{ u3.ai_submit("Save and re-plan", "trip-settings-button", ai_enabled) }}
   </form>
 </section>

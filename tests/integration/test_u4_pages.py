@@ -19,9 +19,10 @@ from sqlmodel import select
 from starlette.testclient import TestClient
 
 from closetcast.db.tables import TripRow
+from closetcast.domain.bulk import BUDGETS
 from closetcast.domain.closet import tags_of
 from closetcast.domain.errors import CATALOG
-from closetcast.domain.models import Category
+from closetcast.domain.models import Category, LuggageSize
 from tests.integration.u2_support import HDR, container_of, finish_jobs
 from tests.integration.u4_support import build_u4_client
 from tests.support.a11y import check_page
@@ -95,7 +96,7 @@ def trip_id(url: str) -> int:
 
 
 def test_paste_review_plan_and_use_the_trip_page(app: TestClient, llm: SolvingLLM) -> None:
-    """US-5.1, US-5.3, US-6.1, US-6.2, US-6.4: the trip page shows days, packing, matrix."""
+    """US-5.1, US-5.3, US-6.1, US-6.2, US-6.4: the trip page shows days and packing."""
     assert 'data-testid="trips-empty"' in page(app.get("/trips"))
     assert 'data-testid="trip-new-form"' in page(app.get("/trips/new"))
     url = plan(app, llm)
@@ -105,12 +106,13 @@ def test_paste_review_plan_and_use_the_trip_page(app: TestClient, llm: SolvingLL
     # "City:" prefix; the explanation sits behind "Why this outfit".
     sources = re.findall(r'<small class="tag" data-testid="trip-day-weather-label">([^<]*)<', html)
     assert len(sources) >= 5 and not any(s.startswith(("Lisbon", "Porto")) for s in sources)
-    assert html.count('<details class="day-why">') == 5
+    assert html.count('<details class="why">') == 5
     assert html.count('data-testid="trip-day-explanation"') == 5
     assert 'data-testid="trip-jump-bar"' in html and 'href="#trip-day-5-heading"' in html
-    assert 'data-testid="trip-checklist-item"' in html and 'data-testid="trip-matrix-row"' in html
-    assert 'data-testid="trip-packed"' in html and "of 48 points" in html  # checked bag
-    assert 'data-testid="trip-matrix-text"' in html  # the matrix as text too
+    assert 'data-testid="trip-checklist-item"' in html
+    assert "What you wear each day" not in html  # the day cards show it (US-6.2)
+    assert 'data-testid="trip-packed"' in html and "Should fit your checked bag" in html
+    assert not re.search(r"\bpoints?\b|\bpt\b", html)  # bulk scores stay behind the scenes
     assert 'data-testid="trip-previous-link"' not in html  # no previous version yet
     listed = page(app.get("/trips"))
     assert "Lisbon · Porto" in listed and 'data-testid="trips-status">Ready<' in listed
@@ -258,8 +260,8 @@ def test_settings_replan_and_progress_partial(app: TestClient, llm: SolvingLLM) 
     container = container_of(app)
     assert app.portal is not None
     app.portal.call(container.runner.stop)  # keep the job queued while the page is checked
-    rules = {f"rewear-{c}-kind": "free" for c in CATEGORIES} | {"luggage": "carry_on"}
-    rules |= {"rewear-top-kind": "after_days", "rewear-top-days": "3"}
+    rules = {f"rewear-{c}": "free" for c in CATEGORIES} | {"luggage": "carry_on"}
+    rules |= {"rewear-top": "3", "rewear-shoes": "never"}
     assert post(app, f"{url}/settings", rules).status_code == 303
     html = page(app.get(url))
     assert 'data-testid="trip-progress"' in html and 'data-testid="trip-last-good-note"' in html
@@ -274,15 +276,31 @@ def test_settings_replan_and_progress_partial(app: TestClient, llm: SolvingLLM) 
     done = app.get(f"{url}/progress")
     assert done.headers.get("HX-Refresh") == "true"
     html = page(app.get(url))
-    assert "of 24 points" in html  # carry-on now
-    assert 'id="trip-rule-top-after_days" name="rewear-top-kind" value="after_days" checked' in html
+    assert "your carry-on" in html
+    chosen = re.findall(r'<option value="(\w+)" selected>', html)
+    assert chosen == ["3", "free", "free", "free", "never", "free"]
     assert 'data-testid="trip-previous-link"' in html
+
+
+def test_over_budget_in_plain_words(
+    app: TestClient, llm: SolvingLLM, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """US-6.4: too much for the luggage is said without bulk scores, with what would help."""
+    monkeypatch.setitem(BUDGETS, LuggageSize.PERSONAL_ITEM, 1.0)
+    url = plan(app, llm)
+    settings = {f"rewear-{c}": "free" for c in CATEGORIES} | {"luggage": "personal_item"}
+    assert post(app, f"{url}/settings", settings).status_code == 303
+    finish_jobs(app)
+    html = page(app.get(url))
+    assert 'data-testid="trip-over-budget"' in html and 'data-testid="trip-fit"' not in html
+    assert "This may not fit your personal item." in html and "A carry-on should fit." in html
+    assert "Bulkiest items:" in html
+    assert not re.search(r"\bpoints?\b|\bpt\b", html)
 
 
 def test_settings_and_refine_errors_keep_the_page(app: TestClient, llm: SolvingLLM) -> None:
     url = plan(app, llm)
-    bad = {f"rewear-{c}-kind": "free" for c in CATEGORIES}
-    bad |= {"rewear-top-kind": "after_days", "rewear-top-days": "9"}
+    bad = {f"rewear-{c}": "free" for c in CATEGORIES} | {"rewear-top": "9"}
     html = page(post(app, f"{url}/settings", bad), 422)
     assert 'data-testid="trip-rewear-top-error"' in html
     empty = page(post(app, f"{url}/refine", {"feedback": "   "}), 422)

@@ -64,3 +64,14 @@ Every response is checked with `tests/support/a11y.py` (one `h1`, landmarks, lab
 | Speed | `/today`, `/occasions`, a plan page and `/gaps` under 1 s with 500 items and 200 plans |
 
 The page-level K2, K3 and M tests don't replace the real-browser checks, which Katherine runs in Step 21.
+
+## Today Layout (2026-12-15, Katherine Yang's request)
+
+Measured with sample data on a 1440 x 800 screen: the page went from 3,107 px to 888 px, and the last clothing item now ends at 494 px instead of 2,612 px.
+
+- `outfit_card` and `weather_strip` take `compact=True`, used by `today.html` only. `.outfit-set.pair-up` places two outfits side by side; a single outfit keeps the normal card width.
+- `OutfitViews.card` sorts the pieces with `WEAR_ORDER`, so both outfits list them in the same order. This also applies to the Occasion page. The saved outfit and its rating key are unchanged.
+- The comment box in U2's `partials/rating.html` is behind "Add a comment (optional)" and opens by itself when a comment is saved. This applies to the Today and Occasion pages.
+- The selected Today or Tomorrow link is now highlighted (`.chip[aria-current]`).
+- When either outfit has five or more pieces, both use three photos per row (3 + 2) instead of four. At 1440 x 800 the last of five pieces ends at 784 px.
+- Test: `test_pieces_are_in_the_same_order_in_both_outfits` and new layout checks in `test_j1_first_outfit_rate_and_wear`.

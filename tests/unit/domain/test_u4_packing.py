@@ -116,10 +116,10 @@ def test_ten_day_winter_trip_in_a_personal_item() -> None:
     assert result.over_budget_by == result.bulk_packed - 12
     assert result.overflow.next_size is LuggageSize.CARRY_ON
     assert result.overflow.best_rule_change == "Let tops repeat after 2 days"
-    message = result.overflow.message
-    assert message.startswith(f"Over budget by {result.over_budget_by:g} points.")
-    assert "A carry-on would fit." in message
-    assert "Let tops repeat after 2 days to save" in message
+    assert result.overflow.message == (
+        "This may not fit your personal item. Every day still has its outfit. "
+        "A carry-on should fit. Let tops repeat after 2 days to free up space."
+    )
     # The listed items cover the excess and are never the travel-day items.
     bulky = {c.item_id: c.bulk for c in result.checklist}
     assert sum(bulky[i] for i in result.overflow.items_over) >= result.over_budget_by
@@ -139,7 +139,10 @@ def test_no_bigger_size_and_no_rule_help() -> None:
     big = pack(outfits, closet, LuggageSize.CHECKED, free, lambda _: 999.0)
     assert big.overflow is not None
     assert big.overflow.next_size is None and big.overflow.best_rule_change is None
-    assert big.overflow.message == "Over budget by 8 points. Every day still has its outfit."
+    assert big.overflow.over_by == 8
+    assert big.overflow.message == (
+        "This may not fit your checked bag. Every day still has its outfit."
+    )
     assert len(big.overflow.items_over) == 4
 
 
@@ -176,7 +179,7 @@ def test_saving_is_the_rules_own_effect() -> None:
     closet = [item(i, Category.TOP, warmth=5) for i in range(1, 9)]
     result = pack(outfits, closet, LuggageSize.PERSONAL_ITEM, rules, search)
     assert result.overflow is not None
-    assert "to save 2 points." in result.overflow.message
+    assert result.overflow.best_rule_change == "Let bottoms repeat after 2 days"
 
 
 def test_pack_and_validator_are_fast() -> None:

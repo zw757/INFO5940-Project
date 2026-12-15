@@ -15,6 +15,7 @@ from closetcast.container import AppContainer
 from closetcast.db.closet import ClosetRepository
 from closetcast.domain.closet import FORMALITY_LABELS
 from closetcast.domain.models import (
+    Category,
     ClosetItem,
     DailyWeather,
     DressCodeGuidance,
@@ -47,11 +48,27 @@ class ItemView:
     description: str
     photo_url: str | None
     removed: bool
+    category: Category | None = None
 
     @classmethod
     def from_closet_item(cls, item: ClosetItem) -> ItemView:
         photo = f"/closet/{item.id}/image" if item.photo_ref else None
-        return cls(item.id, item.description, photo, item.deleted)
+        return cls(item.id, item.description, photo, item.deleted, item.category)
+
+
+# Pieces are shown in the same order in every outfit, so two outfits are easy to compare.
+WEAR_ORDER = (
+    Category.OUTERWEAR,
+    Category.TOP,
+    Category.DRESS,
+    Category.BOTTOM,
+    Category.SHOES,
+    Category.ACCESSORY,
+)
+
+
+def _wear_order(item: ItemView) -> int:
+    return WEAR_ORDER.index(item.category) if item.category else len(WEAR_ORDER)
 
 
 @dataclass(frozen=True)
@@ -183,7 +200,7 @@ class OutfitViews:
             role=role,
             heading=HEADINGS[role],
             outfit=outfit,
-            items=[self.item(i) for i in outfit.item_ids],
+            items=sorted((self.item(i) for i in outfit.item_ids), key=_wear_order),
             rating=self._container.profile.rating_for(outfit.item_ids),
             reasons=reasons,
             incomplete_text=incomplete_text(outfit),
