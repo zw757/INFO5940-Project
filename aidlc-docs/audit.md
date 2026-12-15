@@ -1965,3 +1965,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 NFR Requirements, Steps 1 to 4
 
 ---
+
+## U4 NFR Requirements - Answer Method Chosen
+**Timestamp**: 2026-12-15T00:06:30Z
+**User Input**: "Answer In Chat"
+**AI Response**: "Listed the 11 NFR questions in chat in short form with their options; waiting for answers."
+**Context**: CONSTRUCTION - U4 NFR Requirements, Step 5 (waiting for answers)
+
+---
