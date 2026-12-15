@@ -2100,3 +2100,19 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Code Generation Part 2; Step 24 (Checkpoint 4) waits for the user's go-ahead on credits
 
 ---
+
+## U4 Code Generation - Step 24 Go-Ahead Given
+**Timestamp**: 2026-12-15T05:12:00Z
+**User Input**: "Run live tests here"
+**AI Response**: "Requested the OpenAI key through the environment's secure credential form (never in chat), then to run tests/live/test_u4_timing.py and tests/live/test_u4_scenarios.py (about 42 to 84 OpenAI calls)."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2; Step 24 (Checkpoint 4) live runs approved by Emma Dai
+
+---
+
+## U4 Code Generation - Step 24 Key Declined
+**Timestamp**: 2026-12-15T05:14:00Z
+**User Input**: "User declined to provide the secret" (credential form for api.openai.com declined)
+**AI Response**: "Did not run the live tests and did not ask for the key again. Step 24 stays open; offered the alternatives: add the key in the environment's settings, or run the two live commands in Codespaces with the key in .env."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2; Step 24 blocked on the OpenAI key
+
+---
