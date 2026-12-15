@@ -31,6 +31,7 @@ def test_every_vendored_file_is_recorded_and_matches() -> None:
 def test_base_template_uses_only_vendored_and_own_assets() -> None:
     base = (STATIC_DIR.parent / "templates" / "base.html").read_text(encoding="utf-8")
     sources = re.findall(r'(?:src|href)="(/static/[^"]+)"', base)
+    sources += ["/static/" + n for n in re.findall(r'\{\{ static\("([^"]+)"\) \}\}', base)]
     assert set(sources) == {
         "/static/vendor/pico.min.css",
         "/static/app.css",

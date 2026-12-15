@@ -11,8 +11,8 @@
 </div>
 {% endmacro %}
 {% block content %}
-<script src="/static/u3.js" defer></script>
-<script src="/static/trips.js" defer></script>
+<script src="{{ static("u3.js") }}" defer></script>
+<script src="{{ static("trips.js") }}" defer></script>
 <h1>Check your trip days</h1>
 <p class="lead">Correct anything that's wrong, then plan the trip. Nothing is planned until you confirm.</p>
 {% if setup_link %}<p><a href="{{ setup_link[0] }}" class="pill" data-testid="review-setup-link">{{ setup_link[1] }}</a></p>{% endif %}

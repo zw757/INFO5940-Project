@@ -259,7 +259,7 @@ def test_city_fields_ask_for_suggestions_while_typing(app: TestClient, llm: Solv
     """US-5.3: no fixed list; the city fields are wired to live suggestions (trips.js)."""
     html = page(app.get(parse(app, llm, LISBON_PORTO)))
     assert '<datalist id="trip-city-choices" data-testid="review-city-choices"></datalist>' in html
-    assert 'src="/static/trips.js"' in html
+    assert 'src="/static/trips.js?v=' in html
     for field in ("city-1", "city-2"):
         assert re.search(
             rf' data-city-suggest list="trip-city-choices" [^>]*'

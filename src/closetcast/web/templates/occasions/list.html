@@ -14,7 +14,7 @@
 </ul>
 {% endmacro %}
 {% block content %}
-<script src="/static/u3.js" defer></script>
+<script src="{{ static("u3.js") }}" defer></script>
 <h1>Occasions</h1>
 {% if setup_link %}<p><a href="{{ setup_link[0] }}" class="pill" data-testid="occasions-setup-link">{{ setup_link[1] }}</a></p>{% endif %}
 <section aria-labelledby="occasions-new-heading">

@@ -2597,3 +2597,11 @@ Model: gpt-6-luna (openai). Time: 10.9 s."
 **Context**: U4 change after Code Generation approval; Build and Test in progress
 
 ---
+
+## U4 Change Request - Day Cards Still in a Grid (Cached Stylesheet)
+**Timestamp**: 2026-12-15T20:50:00Z
+**User Input**: "make it look like this, no need for excessive checks"
+**AI Response**: "The user's screenshot showed the new day-card markup with the old app.css (three cards per row, list bullets, unstyled tags): the browser had cached the stylesheet, which is served without Cache-Control. Added a content-hash version to the app's own CSS and JS links (templating.static: /static/app.css?v=<hash>), so a changed file is fetched at once. Updated three tests that matched the exact link. Full suite: 1,132 passed; ruff and mypy pass."
+**Context**: U4 change after Code Generation approval; Build and Test in progress
+
+---

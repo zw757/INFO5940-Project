@@ -7,7 +7,7 @@
 {{ u3.field_error(errors, name, "review") }}
 {% endmacro %}
 {% block content %}
-<script src="/static/u3.js" defer></script>
+<script src="{{ static("u3.js") }}" defer></script>
 <h1>Check the event details</h1>
 <p class="lead">Correct anything that's wrong, then plan your outfit.</p>
 {% if setup_link %}<p><a href="{{ setup_link[0] }}" class="pill" data-testid="review-setup-link">{{ setup_link[1] }}</a></p>{% endif %}
