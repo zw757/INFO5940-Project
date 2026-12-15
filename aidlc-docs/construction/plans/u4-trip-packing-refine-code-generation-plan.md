@@ -66,9 +66,10 @@
   - `domain/trip_versions.py`: `save_new`, `restore`.
   - Tests: P10 (one previous version; restoring twice returns to the start).
   - Done 2026-12-15: `domain/trip_versions.py` (`save_new`, `restore`, and `used_item_ids` for BR-PV4). 5 example tests and property P10 (`tests/unit/domain/test_u4_versions.py`). Rule for Steps 12 and 13: `trip.itinerary` is always what the current plan was planned from, so a re-plan or refinement carries its new itinerary in the job payload and only `save_new` changes the trip; a failed attempt changes nothing.
-- [ ] **Step 7: Weather range method** (U4-P4; NFR design section 1)
+- [x] **Step 7: Weather range method** (U4-P4; NFR design section 1)
   - `tools/weather.py` (additive): `get_weather_range(location, days, today)`: one forecast call and one historical call per city and range, stored under U1's per-day cache keys, with U1's fallbacks and labels. Existing methods unchanged.
   - Tests: one call per range (mocked HTTP), cache reuse by the per-day methods, fallback across the 16-day boundary.
+  - Done 2026-12-15: `WeatherService.get_weather_range(location, days, today) -> dict[date, DailyWeather]` with private `_forecast_range` and `_typical_range`; existing methods unchanged. A day missing from the forecast falls back to typical weather on its own. The archive call spans all the days' 5-year windows in one request. 8 tests (`tests/unit/tools/test_weather_range.py`); U1's weather tests still pass.
 - [ ] **Step 8: Itinerary parsing** (BR-IT1 to IT7; U4-S3, S4)
   - `services/itinerary.py`, `agent/prompts/parse_itinerary.md`: fast model, structured output, no tools, delimited data; 14-day cut; travel days; PDF through `extract_pdf_text`.
   - Tests with the fake LLM: parse results, cut at 14, nothing found, start date rule, **injection layers 1 and 2**. Shared PDF test helper moved from `tests/unit/security/test_uploads.py` to `tests/support/pdf.py` (assumption 3).

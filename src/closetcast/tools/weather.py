@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import datetime as dt
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from datetime import date
 from typing import Any
 
@@ -244,6 +244,164 @@ class WeatherService:
         else:
             reason = TypicalWeatherReason.BEYOND_FORECAST_HORIZON
         return await self.get_typical_weather(latitude, longitude, day, reason)
+
+    # ------------------------------------------------------------------ range (U4)
+
+    async def get_weather_range(
+        self, location: GeoLocation, days: Sequence[date], today: date
+    ) -> dict[date, DailyWeather]:
+        """Weather for several days at one place, with one forecast call and one archive
+        call at most (U4-P4). Same per-day cache keys, fallbacks and labels as
+        ``weather_at``: forecast within 16 days, otherwise (or when the forecast is missing
+        for a day) typical weather, else stale typical weather, else WEATHER_UNAVAILABLE.
+        """
+        wanted = sorted(set(days))
+        for day in wanted:
+            check_target_day(day, today)
+        lat, lon = location.latitude, location.longitude
+        found: dict[date, DailyWeather] = {}
+        typical: dict[date, TypicalWeatherReason] = {}
+        missing: list[date] = []
+        for day in wanted:
+            if not in_forecast_horizon(day, today):
+                typical[day] = TypicalWeatherReason.BEYOND_FORECAST_HORIZON
+                continue
+            cached = self._cached(CacheKind.FORECAST, location_key(lat, lon, day))
+            if cached is not None:
+                found[day] = self._weather(day, *cached, reason=None)
+            else:
+                missing.append(day)
+        if missing:
+            fetched = await self._forecast_range(lat, lon, missing[0], missing[-1])
+            for day in missing:
+                values = fetched.get(day)
+                if values is None:
+                    typical[day] = TypicalWeatherReason.FORECAST_UNAVAILABLE
+                    continue
+                freshness = self._store(CacheKind.FORECAST, location_key(lat, lon, day), values)
+                found[day] = self._weather(day, values, freshness, reason=None)
+        if typical:
+            found.update(await self._typical_range(lat, lon, typical))
+        return {day: found[day] for day in wanted}
+
+    async def _forecast_range(
+        self, latitude: float, longitude: float, start: date, end: date
+    ) -> dict[date, _Values]:
+        """One forecast call; days without data are left out. {} when the call fails."""
+        try:
+            payload = await get_json(
+                self._client,
+                "forecast",
+                FORECAST_URL,
+                {
+                    "latitude": round(latitude, 4),
+                    "longitude": round(longitude, 4),
+                    "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+                    "timezone": "auto",
+                    "start_date": start.isoformat(),
+                    "end_date": end.isoformat(),
+                },
+                sleep=self._sleep,
+            )
+            daily = _daily(
+                payload,
+                "temperature_2m_max",
+                "temperature_2m_min",
+                "precipitation_probability_max",
+            )
+        except UpstreamError as exc:
+            logger.warning("forecast range failed", extra={"reason": exc.reason})
+            return {}
+        out: dict[date, _Values] = {}
+        for i, text in enumerate(daily["time"]):
+            try:
+                day = date.fromisoformat(str(text))
+            except ValueError:
+                continue
+            high = _number(daily["temperature_2m_max"][i])
+            low = _number(daily["temperature_2m_min"][i])
+            if high is None or low is None or not start <= day <= end:
+                continue
+            probability = _number(daily["precipitation_probability_max"][i])
+            try:
+                out[day] = _Values(
+                    temp_max_c=high,
+                    temp_min_c=low,
+                    precipitation_probability=None if probability is None else round(probability),
+                )
+            except ValidationError:
+                continue
+        return out
+
+    async def _typical_range(
+        self, latitude: float, longitude: float, days: dict[date, TypicalWeatherReason]
+    ) -> dict[date, DailyWeather]:
+        """Fresh cache per day; the rest from one archive call over all their windows."""
+        found: dict[date, DailyWeather] = {}
+        stale: dict[date, tuple[_Values, Freshness]] = {}
+        needed: list[date] = []
+        for day, reason in days.items():
+            cached = self._cached(CacheKind.HISTORICAL, location_key(latitude, longitude, day))
+            if cached is not None and not cached[1].stale:
+                found[day] = self._weather(day, *cached, reason=reason)
+                continue
+            if cached is not None:
+                stale[day] = cached
+            needed.append(day)
+        if not needed:
+            return found
+        windows = {day: typical_window_dates(day) for day in needed}
+        every = [d for window in windows.values() for d in window]
+        archive: dict[str, ArchiveDay] = {}
+        try:
+            payload = await get_json(
+                self._client,
+                "archive",
+                ARCHIVE_URL,
+                {
+                    "latitude": round(latitude, 4),
+                    "longitude": round(longitude, 4),
+                    "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum",
+                    "timezone": "auto",
+                    "start_date": min(every).isoformat(),
+                    "end_date": max(every).isoformat(),
+                },
+                sleep=self._sleep,
+            )
+            daily = _daily(payload, "temperature_2m_max", "temperature_2m_min", "precipitation_sum")
+            archive = {
+                str(t): ArchiveDay(
+                    _number(daily["temperature_2m_max"][i]),
+                    _number(daily["temperature_2m_min"][i]),
+                    _number(daily["precipitation_sum"][i]),
+                )
+                for i, t in enumerate(daily["time"])
+            }
+        except UpstreamError as exc:
+            logger.warning("archive range failed", extra={"reason": exc.reason})
+        for day in needed:
+            reason = days[day]
+            key = location_key(latitude, longitude, day)
+            values: _Values | None = None
+            window = [archive[d.isoformat()] for d in windows[day] if d.isoformat() in archive]
+            typical = aggregate_typical(window)
+            if typical is not None:
+                try:
+                    values = _Values(
+                        temp_max_c=typical.temp_max_c,
+                        temp_min_c=typical.temp_min_c,
+                        precipitation_probability=typical.precipitation_probability,
+                    )
+                except ValidationError:
+                    values = None
+            if values is not None:
+                freshness = self._store(CacheKind.HISTORICAL, key, values)
+                found[day] = self._weather(day, values, freshness, reason=reason)
+            elif day in stale:
+                found[day] = self._weather(day, *stale[day], reason=reason)  # BR-C3
+            else:
+                raise WeatherUnavailableError(internal="archive")
+        return found
 
 
 # ---------------------------------------------------------------------- agent tool
