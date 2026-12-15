@@ -1219,3 +1219,8 @@ input[type="file"]::file-selector-button {
     forced-color-adjust: none;
   }
 }
+
+/* U4 trip pages */
+.table-scroll { overflow-x: auto; }
+.day-card.misfit { border-left: 4px solid var(--pico-del-color, #c62828); }
+.day-row { margin-bottom: 1rem; }

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Trips</h1>
+<p><a href="/trips/new" class="pill" data-testid="trips-new-link">Plan a trip</a></p>
+{% if trips %}
+<ul class="plan-list" data-testid="trips-list">
+  {% for row in trips %}
+  <li data-testid="trips-row" data-trip-id="{{ row.summary.id }}"{% if row.summary.past %} class="quiet"{% endif %}>
+    <a href="/trips/{{ row.summary.id }}" data-testid="trips-link">{{ row.summary.title }}</a>
+    · <span data-testid="trips-dates">{{ row.dates }}</span>
+    · <span>{{ row.luggage }}</span>
+    · <span class="badge" data-testid="trips-status">{{ row.status }}</span>
+    {% if not row.summary.readable %}· <small>can't be read</small>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty" data-testid="trips-empty">No trips yet. Paste an itinerary to plan what to wear and pack.</p>
+{% endif %}
+{% endblock %}

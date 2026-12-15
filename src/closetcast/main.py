@@ -49,6 +49,7 @@ from closetcast.web.routes.occasions import build_occasions_router
 from closetcast.web.routes.pages import add_placeholders, build_router
 from closetcast.web.routes.profile import build_profile_router
 from closetcast.web.routes.today import build_today_router
+from closetcast.web.routes.trips import PAGE_PDF_PATH, build_trips_router
 from closetcast.web.templating import STATIC_DIR, TemplateErrorRenderer, build_templates
 
 logger = logging.getLogger("closetcast")
@@ -78,7 +79,9 @@ def add_daily_occasions(app: FastAPI, container: AppContainer) -> None:
 def add_trips(app: FastAPI, container: AppContainer) -> None:
     """U4 routes. The trip pages replace the ``/trips`` placeholder (Step 18)."""
     app.include_router(trips.router)
-    container.body_limits.set("POST", trips.PDF_PATH, PDF_BODY_LIMIT)
+    app.include_router(build_trips_router(app.state.templates))
+    for path in (trips.PDF_PATH, PAGE_PDF_PATH):
+        container.body_limits.set("POST", path, PDF_BODY_LIMIT)
 
 
 EXTENSIONS: list[Extension] = [add_closet_profile_gaps, add_daily_occasions, add_trips]

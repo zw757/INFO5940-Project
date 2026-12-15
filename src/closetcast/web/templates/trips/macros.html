@@ -1,0 +1,45 @@
+{# U4 components (FD frontend-components). No inline scripts or styles. #}
+{% macro luggage_cards(choices, selected, prefix) -%}
+<fieldset data-testid="{{ prefix }}-luggage-choices">
+  <legend>Luggage</legend>
+  <div class="chips">
+    {% for value, label, budget in choices %}
+    <label class="chip" for="{{ prefix }}-luggage-{{ value }}"><input type="radio" id="{{ prefix }}-luggage-{{ value }}" name="luggage" value="{{ value }}"{% if selected == value %} checked{% endif %} data-testid="{{ prefix }}-luggage-{{ value }}-radio">{{ label }} <small>({{ budget }})</small></label>
+    {% endfor %}
+  </div>
+</fieldset>
+{%- endmacro %}
+
+{% macro progress(job, progress_url, poll_seconds) -%}
+<div class="job-status" role="status" aria-live="polite" data-testid="trip-progress" hx-get="{{ progress_url }}" hx-trigger="every {{ poll_seconds }}s" hx-swap="outerHTML">
+  <p>Planning your trip: <strong data-testid="trip-progress-text">{{ job.display_status if job else "Queued" }}</strong></p>
+  <progress max="100" value="{{ job.progress if job else 0 }}" aria-label="Trip planning progress" data-testid="trip-progress-bar">{{ job.progress if job else 0 }}%</progress>
+</div>
+{%- endmacro %}
+
+{% macro day_card(day, misfit_text) -%}
+<article class="panel day-card{% if day.misfit %} misfit{% endif %}" aria-labelledby="trip-day-{{ day.number }}-heading" data-testid="trip-day" data-day="{{ day.number }}">
+  <h3 id="trip-day-{{ day.number }}-heading">Day {{ day.number }} · {{ day.date_text }}</h3>
+  <p class="quiet" data-testid="trip-day-route">{{ day.route }}{% if day.travel_day %} <span class="badge" data-testid="trip-day-travel">Travel day</span>{% endif %}</p>
+  {% if day.misfit %}<p class="notice" data-testid="trip-day-misfit">{{ misfit_text }}</p>{% endif %}
+  {% if day.changed_reason %}<p class="badge" data-testid="trip-day-changed">Changed: {{ day.changed_reason }}</p>{% endif %}
+  {% for w in day.weather %}
+  <p data-testid="trip-day-weather">{{ w.city }}: High {{ w.high }} · Low {{ w.low }} · {{ w.rain }}{% if w.this_time_only %} <small>(typical for this time of year)</small>{% endif %}</p>
+  {% endfor %}
+  {% for label in day.labels %}<p class="weather-label" data-testid="trip-day-weather-label">{{ label }}</p>{% endfor %}
+  {% if day.activities %}<p data-testid="trip-day-activities">Plans: {{ day.activities | join(", ") }}</p>{% endif %}
+  {% for place in day.places %}
+  <p data-testid="trip-day-place">{% if place.venue %}{{ place.venue }}: {% endif %}<span class="badge">{{ place.label }}</span> {{ place.recommendation }}</p>
+  {% endfor %}
+  <ul class="item-grid" data-testid="trip-day-items">
+    {% for item in day.items %}
+    <li class="item-card" data-testid="trip-day-item" data-item-id="{{ item.id }}">
+      <span class="cutout"><img src="{{ item.photo_url or '/static/placeholder.svg' }}" alt="{{ item.description }}" loading="lazy"></span>
+      <p>{{ item.description | sentence }}{% if item.removed %} <small class="badge" data-testid="trip-item-removed">removed from closet</small>{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  <p data-testid="trip-day-explanation">{{ day.explanation }}</p>
+  {% for note in day.uncovered %}<p class="quiet" data-testid="trip-day-uncovered">Not covered by your closet: {{ note }}</p>{% endfor %}
+</article>
+{%- endmacro %}
