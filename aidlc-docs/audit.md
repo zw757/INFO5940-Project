@@ -2506,3 +2506,11 @@ results written to /workspaces/INFO5940-Project/data/live-smoke-results.json
 **Context**: CONSTRUCTION - Build and Test (NFR-Q.1)
 
 ---
+
+## U4 - Merge to Main
+**Timestamp**: 2026-12-15T12:20:00Z
+**User Input**: "for now can i make u4 as done and push and merge it to the github"
+**AI Response**: "Checked PR zw757/INFO5940-Project#6: marked ready for review by emma00701, mergeable, 0 GitHub reviews, CI still running on the head. Asked how to merge, noting that the README and the U4 plan call for a teammate's review first. Answer: 'Merge now, skip CI'. The last completed CI run (33e9bb8) passed; the one code change since (BR-OV2 b saving, 177067f) passed ruff, mypy strict and 180 U4 and property tests locally. Merging PR #6 into main with a merge commit, as for earlier unit PRs, at the user's explicit request without a GitHub review."
+**Context**: CONSTRUCTION - U4 complete; PR #6 merged to main at the user's request
+
+---
