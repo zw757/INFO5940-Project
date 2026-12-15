@@ -2196,3 +2196,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs
 
 ---
+
+## U4 Step 24 - Live Tests Deselected
+**Timestamp**: 2026-12-15T07:55:00Z
+**User Input**: (terminal output pasted) "git pull origin u4-trip-packing-refine ... Fast-forward aidlc-docs/audit.md ... RUN_LIVE_TESTS=1 uv run pytest tests/live/test_u4_timing.py -s -v ... collected 1 item / 1 deselected / 0 selected ... 1 deselected in 0.04s ... RUN_LIVE_TESTS=1 uv run pytest tests/live/test_u4_scenarios.py -s -v ... collected 3 items / 3 deselected / 0 selected ... 3 deselected in 0.03s"
+**AI Response**: "My earlier commands left out `-m live`; pyproject's addopts `-m 'not live'` deselects every live test, so nothing ran and no AI calls were made. Gave the corrected commands (as in the README): RUN_LIVE_TESTS=1 uv run pytest -m live tests/live/test_u4_timing.py -s -v, and the same for test_u4_scenarios.py."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs (command correction)
+
+---
