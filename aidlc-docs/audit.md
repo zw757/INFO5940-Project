@@ -2936,3 +2936,13 @@ I want to complete my 20-image evaluation efficiently and consistently with my t
 **Context**: CONSTRUCTION - Build and Test in progress; reply to the question whether to commit the audit note, push, open a pull request and merge after checks pass.
 
 ---
+
+## Final Submission - README Setup and Outfit Context
+**Timestamp**: 2026-12-15T23:04:47Z
+**User Input**: "fix readme, obtained an open ai key on open ai platform, created key and capped the usage
+
+add for me how to gather context for outfit planning"
+**AI Response**: "Updated the README with OpenAI Platform key creation, local configuration, and the spending cap reported by the user. Described how the application gathers structured context for Today, Occasions, and Trips, and distinguished that from the model's planning role. Listed Claude Code and Codex, and reconciled the README metric descriptions with the recorded partial tagging run and reported outfit rating. Verified the heading, anchor, and source links."
+**Context**: Final-submission README follow-up during Build and Test.
+
+---

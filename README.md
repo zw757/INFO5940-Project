@@ -12,9 +12,9 @@
 
 ## Tools
 
-- **AI coding agent:** Claude Code
-- **Methodology:** **AI-DLC v1.0.1** ([release](https://github.com/awslabs/aidlc-workflows/releases/tag/v1.0.1)), installed at `CLAUDE.md` and `.aidlc-rule-details/`
-- **LLM in the product:** OpenAI API with two models: **`gpt-6-luna`** (`OPENAI_MODEL_FAST`) for photo tagging and itinerary/event parsing, and **`gpt-6.2-sol`** (`OPENAI_MODEL_AGENT`) for the agent's tool calling and reasoning. Both support image input, function calling and structured output; model names are config settings, so they can change without code changes. Changed from Google Gemini on 2026-11-19 during AI-DLC Requirements Analysis.
+- **AI coding agents:** Claude Code and OpenAI Codex
+- **Methodology:** **AI-DLC v1.0.1**, with `CLAUDE.md` for Claude Code, `AGENTS.md` for Codex, and shared stage rules in `.aidlc-rule-details/`. [Release](https://github.com/awslabs/aidlc-workflows/releases/tag/v1.0.1)
+- **LLM in the product:** The OpenAI API uses **`gpt-6-luna`** (`OPENAI_MODEL_FAST`) for photo tagging and itinerary or event parsing, and **`gpt-6.2-sol`** (`OPENAI_MODEL_AGENT`) for outfit planning and refinement. Both model names are configurable. The team switched from Google Gemini to OpenAI during Requirements Analysis on November 19.
 - **Other services:** Open-Meteo (weather, geocoding), OpenStreetMap Nominatim (places)
 
 ## Problem and why an LLM fits
@@ -23,17 +23,25 @@ Getting dressed means weighing several things at once: the weather, the day's ac
 
 An LLM fits because almost every input is unstructured and needs judgment. Clothing arrives as photos, which a vision model turns into structured attributes far faster than typing. Itineraries arrive as free text or PDFs ("Day 2: Sagrada Família, tapas, then a rooftop bar") that must be split into days, places and activities. Dress codes and cultural norms ("covered shoulders at churches") need interpretation, not lookup. Picking an outfit trades off weather, activity, formality and taste at once, and the user needs an explanation they can trust. Existing closet apps match outfits to temperature with fixed rules; they can't read an itinerary, interpret a dress code or explain a choice.
 
-## Planned LLM integration
+## LLM integration
 
-ClosetCast is an **LLM agent with tools**, built as a small custom function-calling loop on the **OpenAI API** (`gpt-6-luna` for tagging and parsing, `gpt-6.2-sol` for the agent) via the official `openai` Python SDK. LLM capabilities appear in four places: **vision tagging** turns each closet photo into an editable item record; **parsing** turns itineraries and event descriptions into structured days and occasions; the **agent loop** chooses which tools to call (`get_weather`, `geocode`, `lookup_place`, `get_dress_code_guidance`, `search_closet`, `get_style_profile`, `optimize_packing`) and combines the results into outfits with explanations; and **refinement** revises a plan from plain-language feedback ("no skirts this trip"). Features that depend on the LLM: closet tagging, daily outfits, the occasion planner, the trip planner and refinement.
+ClosetCast uses the OpenAI Responses API through the `openai` Python SDK. The model turns closet photos into editable tags, parses itinerary and event text into structured records, and recommends or revises outfits with explanations. For outfit planning, the application gathers the facts first and passes them to the model in a structured request.
 
-We deliberately keep some work out of the LLM. The packing optimizer is deterministic Python, because LLMs are unreliable at counting. The gap finder is also plain code: it compares saved plans with the closet, so its suggestions are predictable and work without a key. Every proposed outfit is checked in code against the closet database, so the app never recommends clothes the user doesn't own, and all LLM output is parsed into validated Pydantic schemas. We chose a hosted model over a local Ollama model because we need reliable image understanding and tool calling together, which small local models handle inconsistently on student laptops.
+### How ClosetCast gathers context for outfit planning
+
+Add your clothes in **Closet** and set your home city, temperature sensitivity, and preferences in **Profile**. ClosetCast ranks owned items using preferences and outfit ratings, then sends item IDs, descriptions, and relevant attributes such as warmth, formality, and rain suitability.
+
+- **Today and Tomorrow:** Use the profile's home city or a city the user selects for this request. Fetch weather for the chosen day, account for the user's temperature sensitivity, and include recent wears and any plans the user enters. [Daily planning](src/closetcast/services/daily.py)
+- **Occasions:** Start with the confirmed event date, location, dress code, and indoor or outdoor setting. Add the forecast, dress-code guidance, and any place norms available from a venue lookup. [Occasion planning](src/closetcast/services/occasion.py)
+- **Trips:** Start with the reviewed itinerary. Resolve each day's city or cities, look up weather and place norms, and include planned activities. A deterministic optimizer chooses candidate clothes using the trip's re-wear rules before the model proposes an outfit for each day. [Trip context](src/closetcast/services/trip_context.py) · [Trip planning](src/closetcast/services/trip_planning.py)
+
+The model returns outfit item IDs and explanations. The application checks the structured output against the closet and applicable outfit rules before saving it. Python builds the packing checklist and calculates gaps by comparing the plan's needs with the closet.
 
 ## Scope and feasibility
 
-By December 16, ClosetCast will be a locally running web app (FastAPI with server-rendered pages) with eight MVP features: (1) a digital closet with AI photo tagging, (2) a style profile with outfit ratings, (3) daily outfits from live weather, (4) an occasion planner that interprets dress codes, (5) a trip planner that reads an itinerary and plans each day, (6) a packing optimizer that fits the plan into the chosen luggage, (7) a gap finder that explains what to buy with search links, and (8) plain-language refinement. This combines vision, document parsing, multi-step tool use and optimization, well beyond a single feature.
+ClosetCast runs locally as a FastAPI web app with server-rendered pages. Its eight MVP features are (1) a digital closet with AI photo tagging, (2) a style profile with outfit ratings, (3) daily outfits from live weather, (4) an occasion planner that interprets dress codes, (5) a trip planner that reads an itinerary and plans each day, (6) a packing optimizer that accounts for luggage capacity, (7) a gap finder that explains what to buy with search links, and (8) plain-language refinement.
 
-It stays achievable because it runs locally for one user and uses free data sources (only OpenAI needs a key; each team member uses their own key with a monthly budget). The riskiest ideas are out of scope: price comparison and scraping, checkout, virtual try-on, a mobile app, email or calendar import, and accounts. The critical path is features 1 → 3 → 5 → 6; features 7 and 8 can be simplified if time runs short. Details: [`docs/vision.md`](docs/vision.md) and [`docs/technical-environment.md`](docs/technical-environment.md).
+The app serves one local user and uses free weather and place data sources. OpenAI is the paid service used for AI features. The MVP excludes price comparison and scraping, checkout, virtual try-on, a mobile app, email or calendar import, and user accounts. [Product vision](docs/vision.md) · [Technical environment](docs/technical-environment.md)
 
 AI-DLC Inception split the work into four units of work, built in order during Construction ([`unit-of-work.md`](aidlc-docs/inception/application-design/unit-of-work.md)):
 
@@ -50,7 +58,7 @@ Exact stage dates and approvals are in [`aidlc-state.md`](aidlc-docs/aidlc-state
 ## Collaboration plan
 
 - **Meetings:** twice a week, ~90 minutes, on Tuesdays and Thursdays during and after class, with Zoom as backup. The first meeting is dedicated to the problem, users and why an LLM fits.
-- **AI-DLC sessions:** run together. One member drives Claude Code with screen shared; the team agrees on every answer and approval, which AI-DLC records in `aidlc-docs/audit.md`.
+- **AI-DLC sessions:** one member drives the coding agent with the screen shared. Design decisions and approvals are recorded in `aidlc-docs/audit.md`.
 - **Between meetings:** an iMessage group chat for quick questions; GitHub Issues for tasks. Everyone reads newly generated AI-DLC documents before the next session.
 - **Construction:** each member owns AI-DLC units of work: **U1** Foundation & Agent Core (whole team), **U2** Closet, Profile & Gaps (May Wu), **U3** Daily, Occasion & Refine (Katherine Yang), and **U4** Trip, Packing & Trip Refinement (Emma Dai). The unit owner drives that unit's AI-DLC session, works on a feature branch, and gets PRs reviewed by a teammate before merging to `main` (exception: the U4 PR was merged on Dec 15 at the owner's request before a GitHub review; teammates judged its live scenarios). Everyone shares testing, the demo video and the presentation.
 
@@ -68,7 +76,7 @@ All four units are built, approved and merged to `main`. AI-DLC is in **Build an
   | Trip refinement | 3.4 s | 30 s |
 
   10 of 10 sample itineraries planned without problems; the adversarial itinerary was handled safely; the judged trip scenarios were passed by May Wu and Katherine Yang. U3 results are in [`u3-daily-occasion-refine/code/`](aidlc-docs/construction/u3-daily-occasion-refine/code/).
-- **Still being measured:** tagging accuracy on 60 photos (target 85%) and "would wear this" ratings (target: average 4 or more out of 5). Method: [`success-metrics-plan.md`](aidlc-docs/construction/build-and-test/success-metrics-plan.md).
+- **Success metrics:** the 60-photo tagging evaluation is open. A setup check scored 13 of 14, and the team reported a 4.5/5 average for "would wear this." [Measurement plan and results](aidlc-docs/construction/build-and-test/success-metrics-plan.md)
 - **Known limit:** dates use the computer's timezone; in Codespaces start the app with `TZ=` (see [Dates and timezone](#dates-and-timezone)).
 
 ## Running ClosetCast
@@ -80,9 +88,17 @@ ClosetCast is a local web app for one user. The server always binds to `127.0.0.
 1. Install [uv](https://docs.astral.sh/uv/) (Python 3.12 is installed by uv from `.python-version`).
 2. Install the locked dependencies: `uv sync --locked`
 3. Copy the settings file: `cp .env.example .env`. `.env` is gitignored; never commit it or paste its contents anywhere.
-4. Optional: put **your own** OpenAI API key in `OPENAI_API_KEY` (set a monthly budget in the OpenAI dashboard). Without a key the app still runs, and AI features show "AI features are not configured".
+4. To enable AI features, follow the [OpenAI API setup](#openai-api-setup). You can open the app and browse saved plans with AI features disabled.
    - Optional, for development without a key: `OPENAI_BASE_URL` can point to an AI server on this computer, for example [Ollama](https://ollama.com) at `http://127.0.0.1:11434/v1`, with `OPENAI_MODEL_FAST` set to a local vision model. Only OpenAI and this computer are accepted, and your OpenAI key is never sent to a local address.
 5. **Laptops:** check that full-disk encryption is on (FileVault on macOS, BitLocker or Device Encryption on Windows, LUKS on Linux). `data/` holds your closet photos and plans.
+
+### OpenAI API setup
+
+For ClosetCast, we created an API key on OpenAI Platform and set a spending cap for development and testing.
+
+1. Sign in to OpenAI Platform and enable API billing. Select your project, then choose **Create new secret key**. [OpenAI Platform API keys](https://platform.openai.com/api-keys)
+2. Copy the key when it appears and set `OPENAI_API_KEY` in your local `.env`.
+3. In the project's **Limits** settings, set the monthly spend limit and enable hard enforcement to stop requests once the tracked limit is reached. OpenAI notes that enforcement can take time to apply. [OpenAI project spend controls](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform#set-spend-limits-and-alerts)
 
 ### Run
 
@@ -239,7 +255,7 @@ It prints the score, every mistake and the model name, and writes the totals to 
 
 ```text
 README.md                  # This file
-CLAUDE.md                  # AI-DLC v1.0.1 core workflow (copy of core-workflow.md)
+CLAUDE.md, AGENTS.md       # AI-DLC v1.0.1 core workflow for Claude Code and Codex
 .aidlc-rule-details/       # AI-DLC v1.0.1 stage rules (unmodified release files)
 .env.example               # Placeholder settings; real keys go in a gitignored .env
 pyproject.toml, uv.lock    # Project metadata and locked dependencies
