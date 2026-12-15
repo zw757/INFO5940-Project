@@ -156,8 +156,27 @@ def test_best_rule_change_prefers_the_biggest_saving() -> None:
             return 20.0 - saved["bottom"]
         return 20.0
 
-    assert best_rule_change(rules, 20.0, fake) == ("Let bottoms repeat after 2 days", 6.0)
-    assert best_rule_change(rules, 20.0, lambda _: 20.0) is None
+    assert best_rule_change(rules, fake) == ("Let bottoms repeat after 2 days", 6.0)
+    assert best_rule_change(rules, lambda _: 20.0) is None
+
+
+def test_saving_is_the_rules_own_effect() -> None:
+    """BR-OV2 b: the search under the current rules is the baseline, not the planned outfits.
+
+    Browser check 2026-12-15: the plan packed 14 points; the search found 10 under the
+    current rules and 8 with bottoms loosened. The rule saves 2 points, not 14 - 8 = 6.
+    """
+    rules = RewearRules(bottom=RewearRule(kind=RewearKind.NEVER))
+
+    def search(r: RewearRules) -> float:
+        return 10.0 if r.bottom == rules.bottom else 8.0
+
+    assert best_rule_change(rules, search) == ("Let bottoms repeat after 2 days", 2.0)
+    outfits = [outfit(n, 2 * n - 1, 2 * n) for n in range(1, 5)]  # 8 items, 2 points each
+    closet = [item(i, Category.TOP, warmth=5) for i in range(1, 9)]
+    result = pack(outfits, closet, LuggageSize.PERSONAL_ITEM, rules, search)
+    assert result.overflow is not None
+    assert "to save 2 points." in result.overflow.message
 
 
 def test_pack_and_validator_are_fast() -> None:

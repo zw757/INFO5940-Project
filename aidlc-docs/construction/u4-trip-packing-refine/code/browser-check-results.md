@@ -21,7 +21,7 @@ Results are recorded only as Emma Dai confirms them. A check that can't be run s
 
 ## Summary
 
-All 7 checks **passed** (Emma Dai, 2026-12-15), plus the standard-city suggestions on the review page ("Dropdown works"). Fixes made during the checks: trip-page layout (day-card grid, checklist and luggage text, buttons), city suggestions, one re-wear warning per item, stacked notice lines. Open question for Emma Dai: the wording of the over-budget saving figure (BR-OV2 b).
+All 7 checks **passed** (Emma Dai, 2026-12-15), plus the standard-city suggestions on the review page ("Dropdown works"). Fixes made during the checks: trip-page layout (day-card grid, checklist and luggage text, buttons), city suggestions, one re-wear warning per item, stacked notice lines. The over-budget saving figure (BR-OV2 b) now shows the re-wear rule's own effect (fixed 2026-12-15 at Emma Dai's request; `test_saving_is_the_rules_own_effect`).
 
 ## OpenAI requests used
 

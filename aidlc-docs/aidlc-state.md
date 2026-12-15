@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T16:50:52Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: U4 Trip, Packing & Trip Refinement (owner: Emma Dai) - (An earlier, unanswered start of Functional Design on `u4-trip-packing-refinement`, merged to main as PR #4 with its plan `construction/plans/u4-trip-packing-refinement-functional-design-plan.md` and `AGENTS.md`, is superseded by this branch's approved Functional Design; kept for the record.) Functional Design APPROVED (2026-12-14T23:57:43Z); NFR Requirements APPROVED (2026-12-15T00:15:42Z); NFR Design APPROVED (2026-12-15T00:24:49Z; D16 and FR-8.2 carried back); Code Generation Part 1 IN PROGRESS on branch `u4-trip-packing-refine`: plan in construction/plans/u4-trip-packing-refine-code-generation-plan.md, awaiting approval. Timezone: U4 builds Katherine Yang's design as a separate cross-unit PR once May Wu's sign-off is recorded. U1, U2 and U3 COMPLETE (U3 approved by Katherine Yang 2026-12-13T05:36:37Z). Timezone proposal (construction/u3-daily-occasion-refine/timezone-proposal.md) approved for U4 by Emma Dai (U4 FD Question 20 = A). The product provider stays OpenAI (D19)
+- **Current Stage**: Build and Test (all units). U1, U2, U3 and U4 Code Generation COMPLETE (U4 approved by Emma Dai 2026-12-15T12:00:00Z; draft PR zw757/INFO5940-Project#6 awaits a teammate's review before merging to main). Build and Test documents drafted in construction/build-and-test/; open: NFR-Q.1 and NFR-Q.6 measurements (success-metrics-plan.md). U4 plan Step 1 (timezone, Katherine Yang's design) deferred until May Wu's and Emma Dai's sign-offs in timezone-proposal.md; the `TZ=` start command is the workaround. The product provider stays OpenAI (D19). Earlier history of this line is in audit.md.
 
 ## Workspace State
 - **Existing Code**: Yes (U1 code generated 2026-12-11; uncommitted at pause)
@@ -68,7 +68,7 @@ Per-unit loop (sequential: U1 -> U2 -> U3 -> U4); Infrastructure Design SKIP for
 - [x] Functional Design (approved by Emma Dai 2026-12-14T23:57:43Z)
 - [x] NFR Requirements (approved by Emma Dai 2026-12-15T00:15:42Z)
 - [x] NFR Design (approved by Emma Dai 2026-12-15T00:24:49Z)
-- [ ] Code Generation (Part 1 plan approved 2026-12-15; Part 2: Steps 2-24 done 2026-12-15, Step 1 timezone deferred pending sign-offs; live runs and 7 browser checks passed; awaiting approval by Emma Dai)
+- [x] Code Generation (approved by Emma Dai 2026-12-15T12:00:00Z, after the BR-OV2 b saving fix; Steps 2-24 done; Step 1 timezone deferred pending sign-offs; live runs and 7 browser checks passed)
 
 - [ ] Build and Test - EXECUTE (IN PROGRESS: started early on 2026-12-15 at Emma Dai's request, in parallel with U4 Step 24; instructions and summary drafted in construction/build-and-test/; full suite 1,113 passed, coverage 96.9%; U4 live and browser rows pending; NFR-Q.1 and NFR-Q.6 not measured; awaiting U4 Code Generation approval, then team approval)
 

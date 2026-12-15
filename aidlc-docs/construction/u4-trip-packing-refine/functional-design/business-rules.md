@@ -80,7 +80,7 @@
 | BR-PK3 | "Distinct outfits" counts days with different bases (BR-CA5) [FQ2 = C] |
 | BR-PK4 | Packing is plain code and deterministic, and re-runs after every refinement, re-wear change and re-plan |
 | BR-OV1 | If packed bulk exceeds the budget, every day keeps its outfit. The page shows "Over budget by X points" and lists the bulkiest packed items that make up the excess |
-| BR-OV2 | Code suggests (a) the smallest larger luggage size that fits, if any, and (b) the one-step re-wear loosening that saves the most bulk (never → after 2 days → after 1 day → freely, tried per category). The AI writes none of this |
+| BR-OV2 | Code suggests (a) the smallest larger luggage size that fits, if any, and (b) the one-step re-wear loosening that saves the most bulk (never → after 2 days → after 1 day → freely, tried per category). The saving is the capsule search under the current rules minus the same search under the looser rule, so it is the rule's own effect (clarified 2026-12-15 after Emma Dai's browser check: comparing the planned outfits with the search overstated it). The AI writes none of this |
 
 ## Trip refinement [Q15 = A, Q16 = A]
 

@@ -76,19 +76,22 @@ def _items_over(packed: Sequence[ClosetItem], worn: frozenset[int], over_by: flo
     return sorted(chosen)
 
 
-def best_rule_change(
-    rules: RewearRules, packed_now: float, capsule_bulk: CapsuleBulk
-) -> tuple[str, float] | None:
+def best_rule_change(rules: RewearRules, capsule_bulk: CapsuleBulk) -> tuple[str, float] | None:
     """The one-step loosening that saves the most bulk, and the bulk saved (BR-OV2 b).
 
+    The saving compares the capsule search under the current rules with the same search
+    under the looser rule, so it is the rule's own effect. Comparing the planned outfits
+    with the search would also credit the rule with lighter items the search picks under
+    the current rules (found in Emma Dai's browser check, 2026-12-15).
     Tried per category in a fixed order; ties keep the earlier category.
     """
+    baseline = capsule_bulk(rules)
     best: tuple[str, float] | None = None
     for category in LOOSEN_ORDER:
         looser = loosen(rules.rule(category))
         if looser is None:
             continue
-        saved = packed_now - capsule_bulk(with_rule(rules, category, looser))
+        saved = baseline - capsule_bulk(with_rule(rules, category, looser))
         if saved > 0 and (best is None or saved > best[1]):
             best = (f"Let {_PLURAL[category]} {looser.label}", saved)
     return best
@@ -107,7 +110,7 @@ def overflow(
         return None
     over_by = packed_now - budget
     next_size = next_size_that_fits(luggage, packed_now)
-    change = best_rule_change(rules, packed_now, capsule_bulk) if capsule_bulk else None
+    change = best_rule_change(rules, capsule_bulk) if capsule_bulk else None
     parts = [f"Over budget by {_points(over_by)}. Every day still has its outfit."]
     if next_size is not None:
         parts.append(f"A {LUGGAGE_LABELS[next_size].lower()} would fit.")

@@ -2490,3 +2490,11 @@ results written to /workspaces/INFO5940-Project/data/live-smoke-results.json
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 complete; completion message presented
 
 ---
+
+## U4 Code Generation - Saving Fix and Approval
+**Timestamp**: 2026-12-15T12:00:00Z
+**User Input**: "Fix saving then approve"
+**AI Response**: "Fixed BR-OV2 b: best_rule_change now compares the capsule search under the current rules with the same search under the looser rule (the rule's own effect), instead of the planned outfits' packed bulk minus the search under the looser rule. Signature changed to best_rule_change(rules, capsule_bulk). New test test_saving_is_the_rules_own_effect; existing tests unchanged in meaning. ruff, mypy strict and 180 U4 and property tests pass. Clarified BR-OV2 in functional-design/business-rules.md (dated). Recorded U4 Code Generation as APPROVED by Emma Dai, conditional on this fix, which is done. Next stage: Build and Test (documents drafted; NFR-Q.1 and NFR-Q.6 still to measure). PR #6 still needs a teammate's review before merging."
+**Context**: CONSTRUCTION - U4 Code Generation APPROVED; moving to Build and Test
+
+---
