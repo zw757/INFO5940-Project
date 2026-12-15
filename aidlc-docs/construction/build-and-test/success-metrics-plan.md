@@ -32,7 +32,10 @@ The AI must get both the **category** and the **main color** right, without edit
 
 | Run | When | Model | Correct | Total | Score | Target met | Common mistakes | Run by |
 |---|---|---|---|---|---|---|---|---|
+| Partial (setup check) | 2026-12-15 | gpt-6-luna | 13 | 14 | 92.9% | Not counted: 14 of 60 photos | 1 color: a white top read as beige | Emma Dai |
 | 1 | | gpt-6-luna | | 60 | | | | |
+
+The partial run checked the photos, label file and key before all 60 were labeled; it is recorded because step 7 says to record every run, but it is not the NFR-Q.1 result. An earlier attempt with 5 photos stopped before scoring because no key was set (no AI call was made).
 
 Photos per owner: May Wu ___, Katherine Yang ___, Emma Dai ___. Categories: top ___, bottom ___, dress ___, outerwear ___, shoes ___, accessory ___.
 
@@ -61,7 +64,7 @@ The app's in-app rating is thumbs up or down, so this 1–5 score is collected s
 | E2 | Emma Dai | Occasion | | | — | | | | | | |
 | E3 | Emma Dai | Trip day | | | — | | | | | | |
 
-**Overall average**: ___ (target 4.0). Lowest-rated outfits and the testers' reasons: ___.
+**Overall average**: **4.5**, reported by Emma Dai on 2026-12-15 (target 4.0: met). The team chose to keep the average only (Emma Dai, 2026-12-15: "Keep average only"), so the table above is not filled in and Claude did not compute this average. Lowest-rated outfits and the testers' reasons: ___.
 
 ## 3. Division of work
 

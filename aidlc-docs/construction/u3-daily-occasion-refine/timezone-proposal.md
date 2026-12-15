@@ -55,6 +55,10 @@ No interface changes. The `Clock` protocol (`now()`, `today()`) stays as it is; 
 
 **Testing (PBT)**: a property test that, for any UTC instant in the effective timezone (including the days around daylight-saving changes), `today()` equals that instant's local calendar date, and that consecutive days never skip or repeat. Example tests cover the startup validation and the UTC warning.
 
+## Status (2026-12-15)
+
+Recorded as **future work** for the final submission (Emma Dai: "recording the timezone as future work"). Not implemented; the `TZ=` start command in the README is the workaround. The sign-offs below were not completed and are left as they are.
+
 ## 4. Sign-Off (each reviewer ticks their own box; nobody ticks for someone else)
 
 - [ ] Katherine Yang (U3): proposal approved for NFR Requirements on 2026-12-12; implementation review pending

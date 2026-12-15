@@ -83,7 +83,7 @@ The coat limit may move down but **never above 27 °C** (CQ1), so NFR-Q.2 always
 | --- | --- |
 | BR-G1 | Input: trimmed, 1–100 characters; letters (any language), spaces, commas, periods, hyphens and apostrophes only; otherwise `VALIDATION_ERROR` |
 | BR-G2 | The text before the first comma is the search name. Any text after it ("Portland, Maine") is a qualifier |
-| BR-G3 | Without a qualifier, the top-ranked result is used. With a qualifier, the first result whose region or country starts with the qualifier (case-insensitive) is used |
+| BR-G3 | Without a qualifier, the top-ranked result is used. With a qualifier, the first result whose region or country starts with the qualifier (case-insensitive) is used. Clarified 2026-12-15 (U4 Code Generation, cross-unit, additive): a US state code, `US`/`USA`, `UK`, `UAE` or `Turkey` as the qualifier also matches its full name ("Ithaca, NY"; `QUALIFIER_ABBREVIATIONS`) |
 | BR-G4 | No result (or no result matching the qualifier): `CITY_NOT_FOUND`. Service failure with no usable cache: `GEOCODING_UNAVAILABLE` |
 | BR-G5 | The resolved `display_name` is always shown, so the user can correct it by adding a qualifier |
 

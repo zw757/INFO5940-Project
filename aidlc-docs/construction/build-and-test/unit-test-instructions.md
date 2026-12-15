@@ -6,7 +6,7 @@ Unit tests live in `tests/unit/` and need no network, no API key and no running 
 
 | Folder | What it covers | Units |
 |---|---|---|
-| `tests/unit/domain/` | Pure business rules: weather fit, formality, closet, gaps, outfits, capsule, packing budget, re-wear, trip validator, versions, standard cities | U1–U4 |
+| `tests/unit/domain/` | Pure business rules: weather fit, formality, closet, gaps, outfits, capsule, packing budget, re-wear, trip validator, versions | U1–U4 |
 | `tests/unit/services/` | Services with fakes: tagging, closet, gaps, daily and occasion plans, itinerary parsing, trip context, trips | U2–U4 |
 | `tests/unit/agent/` | Agent engine, LLM adapter, tool registry, use cases (prompts and tool loops) | U1, U3, U4 |
 | `tests/unit/tools/` | Weather (forecast and date ranges), geocoding, places, closet tools, event parsing, the HTTP client | U1–U4 |

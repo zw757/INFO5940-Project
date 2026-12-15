@@ -54,13 +54,84 @@ class GeoCandidate:
     longitude: float
 
 
+# Common abbreviations people type as the qualifier ("Ithaca, NY"). The geocoder returns
+# full region and country names, so each is also tried in full (BR-G3, 2026-12-15).
+QUALIFIER_ABBREVIATIONS: dict[str, str] = {
+    "AL": "Alabama",
+    "AK": "Alaska",
+    "AZ": "Arizona",
+    "AR": "Arkansas",
+    "CA": "California",
+    "CO": "Colorado",
+    "CT": "Connecticut",
+    "DE": "Delaware",
+    "DC": "District of Columbia",
+    "FL": "Florida",
+    "GA": "Georgia",
+    "HI": "Hawaii",
+    "ID": "Idaho",
+    "IL": "Illinois",
+    "IN": "Indiana",
+    "IA": "Iowa",
+    "KS": "Kansas",
+    "KY": "Kentucky",
+    "LA": "Louisiana",
+    "ME": "Maine",
+    "MD": "Maryland",
+    "MA": "Massachusetts",
+    "MI": "Michigan",
+    "MN": "Minnesota",
+    "MS": "Mississippi",
+    "MO": "Missouri",
+    "MT": "Montana",
+    "NE": "Nebraska",
+    "NV": "Nevada",
+    "NH": "New Hampshire",
+    "NJ": "New Jersey",
+    "NM": "New Mexico",
+    "NY": "New York",
+    "NC": "North Carolina",
+    "ND": "North Dakota",
+    "OH": "Ohio",
+    "OK": "Oklahoma",
+    "OR": "Oregon",
+    "PA": "Pennsylvania",
+    "PR": "Puerto Rico",
+    "RI": "Rhode Island",
+    "SC": "South Carolina",
+    "SD": "South Dakota",
+    "TN": "Tennessee",
+    "TX": "Texas",
+    "UT": "Utah",
+    "VT": "Vermont",
+    "VA": "Virginia",
+    "WA": "Washington",
+    "WV": "West Virginia",
+    "WI": "Wisconsin",
+    "WY": "Wyoming",
+    "US": "United States",
+    "USA": "United States",
+    "UK": "United Kingdom",
+    "UAE": "United Arab Emirates",
+    "TURKEY": "Republic of Türkiye",  # the geocoder's English name
+}
+
+
+def qualifier_forms(qualifier: str) -> tuple[str, ...]:
+    """The qualifier itself and, for a known abbreviation, its full name (casefolded)."""
+    wanted = qualifier.casefold()
+    full = QUALIFIER_ABBREVIATIONS.get(qualifier.replace(".", "").strip().upper())
+    return (wanted, full.casefold()) if full else (wanted,)
+
+
 def select_result(candidates: Sequence[GeoCandidate], qualifier: str | None) -> GeoCandidate | None:
-    """Top result, or the first whose region or country starts with the qualifier (BR-G3)."""
+    """Top result, or the first whose region or country starts with the qualifier or the
+    qualifier's full name when it is a known abbreviation (BR-G3)."""
     if qualifier is None:
         return candidates[0] if candidates else None
-    wanted = qualifier.casefold()
+    forms = qualifier_forms(qualifier)
     for candidate in candidates:
         for field in (candidate.region, candidate.country):
-            if field and field.casefold().startswith(wanted):
+            if field and field.casefold().startswith(forms):
                 return candidate
     return None

@@ -2514,3 +2514,78 @@ results written to /workspaces/INFO5940-Project/data/live-smoke-results.json
 **Context**: CONSTRUCTION - U4 complete; PR #6 merged to main at the user's request
 
 ---
+
+## Submission Checklist Question
+**Timestamp**: 2026-12-15T12:30:00Z
+**User Input**: "what else it left for submission"
+**AI Response**: "Listed what remains after U4 merged to main (2b433c7): Build and Test approval, which needs the NFR-Q.1 tagging run and the NFR-Q.6 ratings; the timezone change decision; carrying Construction changes back to the Inception documents; a final README pass; the 10-14 minute video; peer evaluations. CI on main was still running. Remaining documentation work continues on branch claude/happy-allen-5vhv79 from main."
+**Context**: Post-U4; Build and Test in progress
+
+---
+
+## Documentation Update - Inception Carry-Back and README
+**Timestamp**: 2026-12-15T13:00:00Z
+**User Input**: "Update docs now"
+**AI Response**: "Carried Construction changes back to the Inception documents: requirements.md FR-5.2 (standard-city suggestions) and FR-6.6 (overflow explanation and the rule's own saving), plus 5 change-log rows; stories.md new acceptance criteria on US-5.3 and US-6.4; unit-of-work.md U4 as built; services.md PackingService and RefinementService as built. Then a README pass: actual U4 dates, team roles, Build and Test results and links. CI on main 2b433c7 passed."
+**Context**: CONSTRUCTION - Build and Test in progress; documentation update
+
+---
+
+## Build and Test - NFR-Q.1 Partial Run
+**Timestamp**: 2026-12-15T14:00:00Z
+**User Input**: "Sending 14 photos to gpt-6-luna (openai).
+Correct: 13 of 14 (92.9%). Target of 85% met.
+  top-10.png: expected white top, got beige top
+Model: gpt-6-luna (openai). Time: 10.9 s."
+**AI Response**: "Recorded as a partial setup-check run in success-metrics-plan.md (13 of 14, 92.9%, one color mistake), not as the NFR-Q.1 result, which needs all 60 labeled photos. Earlier in this exchange the user hit 'uv: command not found' (gave install steps) and LLM_NOT_CONFIGURED on 5 photos (gave .env steps without asking for the key)."
+**Context**: CONSTRUCTION - Build and Test (NFR-Q.1)
+
+---
+
+## Build and Test - NFR-Q.6 Result Reported
+**Timestamp**: 2026-12-15T15:00:00Z
+**User Input**: "we have an average score of 4.5"
+**AI Response**: "Recorded NFR-Q.6 overall average 4.5 (target 4.0, met) in success-metrics-plan.md as reported by the user; per-outfit scores and rater count not provided, so the table stays empty and the average was not computed by Claude. Asked for the breakdown. Earlier user input: 'label that later and now what else should i do' (NFR-Q.1 60-photo run deferred; listed remaining work)."
+**Context**: CONSTRUCTION - Build and Test (NFR-Q.6)
+
+---
+
+## Build and Test - NFR-Q.6 Breakdown Decision
+**Timestamp**: 2026-12-15T15:10:00Z
+**User Input**: "Keep average only"
+**AI Response**: "Kept NFR-Q.6 as the reported average 4.5 only; noted the decision in success-metrics-plan.md. Per-outfit table left empty."
+**Context**: CONSTRUCTION - Build and Test (NFR-Q.6)
+
+---
+
+## Build and Test - Timezone Decision
+**Timestamp**: 2026-12-15T15:20:00Z
+**User Input**: "recording the timezone as future work"
+**AI Response**: "Recorded the timezone change (U3 timezone-proposal.md, U4 plan Step 1) as future work: status notes in the proposal (sign-off boxes left untouched) and the U4 plan (Step 1 left unticked, not done), build-and-test-summary.md, aidlc-state.md, requirements change log, and README (the TZ= start command is the documented way, no longer labeled interim)."
+**Context**: CONSTRUCTION - Build and Test; timezone decision
+
+---
+
+## U4 Change Request - City Suggestions
+**Timestamp**: 2026-12-15T19:00:00Z
+**User Input**: "for the city-drop down menu, could you either expand it to a more global scale? ithaca, ny is not included"
+**AI Response**: "Found 'Ithaca, New York' was already in the list, but 'Ithaca, NY' did not match it and also failed geocoding (BR-G3 compared the qualifier with full region names). Started an expanded global list and a state/country abbreviation rule."
+**Context**: U4 change after Code Generation approval; Build and Test in progress
+
+---
+
+## U4 Change Request - Live City Suggestions
+**Timestamp**: 2026-12-15T19:05:00Z
+**User Input**: "or just get rid of the dropdown city completely, only suggest a valid city once typed. if no city name is found just keep it as it is"
+**AI Response**: "Removed the fixed city list. Added live suggestions: Geocoder.suggest and GET /trips/city-suggestions, filled into the datalist by static/trips.js after 3 letters; no match leaves the text as typed. Kept the abbreviation rule (US states, US/USA, UK, UAE, Turkey) as a BR-G3 clarification. Checked against real Open-Meteo in headless Chromium; fixed a missing attribute space the browser check found. Updated FR-5.2, US-5.3, unit-of-work, U1 BR-G3 and frontend.md. Full suite before the change: 1,116 passed, 96.69% coverage."
+**Context**: U4 change after Code Generation approval; Build and Test in progress
+
+---
+
+## Merge to Main - PR #7
+**Timestamp**: 2026-12-15T19:30:00Z
+**User Input**: "could you pull and merge this change so my teammates can see"
+**AI Response**: "Checked PR zw757/INFO5940-Project#7: mergeable (clean), main has no newer commits, CI passed on 5f45f33 (city suggestions). Marked ready for review and merged into main with a merge commit at the user's explicit request, without a GitHub review. The only commit after the CI run is this audit entry. Build and Test is not yet approved: NFR-Q.1 (60-photo run) is still open."
+**Context**: CONSTRUCTION - Build and Test in progress; PR #7 merged at the user's request
+
+---

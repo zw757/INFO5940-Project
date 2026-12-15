@@ -37,20 +37,39 @@ It stays achievable because it runs locally for one user and uses free data sour
 
 AI-DLC Inception split the work into four units of work, built in order during Construction ([`unit-of-work.md`](aidlc-docs/inception/application-design/unit-of-work.md)):
 
-| Dates | Work |
-| --- | --- |
-| Nov 17 – Nov 24 | AI-DLC Inception as a team (this milestone) |
-| Nov 25 – Nov 30 | **U1 Foundation & Agent Core**: app skeleton, database, LLM client, agent loop, weather/geocoding tools |
-| Dec 1 – Dec 5 | **U2 Closet, Profile & Gaps** and **U3 Daily, Occasion & Refine** |
-| Dec 6 – Dec 11 | **U4 Trip, Packing & Trip Refinement** |
-| Dec 12 – Dec 16 | Build and test, evaluation against our success metrics, demo video and presentation |
+| Planned | Actual | Work |
+| --- | --- | --- |
+| Nov 17 – Nov 24 | Nov 17 – Nov 23 | AI-DLC Inception as a team |
+| Nov 25 – Nov 30 | Dec 11 – Dec 12 | **U1 Foundation & Agent Core**: app skeleton, database, LLM client, agent loop, weather/geocoding tools |
+| Dec 1 – Dec 5 | Dec 12 – Dec 13 | **U2 Closet, Profile & Gaps** and **U3 Daily, Occasion & Refine** |
+| Dec 6 – Dec 11 | Dec 14 – Dec 15 | **U4 Trip, Packing & Trip Refinement** |
+| Dec 12 – Dec 16 | Dec 15 – Dec 16 | Build and Test, evaluation against our success metrics, demo video and presentation |
+
+Exact stage dates and approvals are in [`aidlc-state.md`](aidlc-docs/aidlc-state.md).
 
 ## Collaboration plan
 
 - **Meetings:** twice a week, ~90 minutes, on Tuesdays and Thursdays during and after class, with Zoom as backup. The first meeting is dedicated to the problem, users and why an LLM fits.
 - **AI-DLC sessions:** run together. One member drives Claude Code with screen shared; the team agrees on every answer and approval, which AI-DLC records in `aidlc-docs/audit.md`.
 - **Between meetings:** an iMessage group chat for quick questions; GitHub Issues for tasks. Everyone reads newly generated AI-DLC documents before the next session.
-- **Construction:** each member owns AI-DLC units of work: **U1** Foundation & Agent Core (whole team), **U2** Closet, Profile & Gaps (May Wu), **U3** Daily, Occasion & Refine (Katherine Yang), and **U4** Trip, Packing & Trip Refinement (Emma Dai). The unit owner drives that unit's AI-DLC session, works on a feature branch, and gets PRs reviewed by a teammate before merging to `main`. Everyone shares testing, the demo video and the presentation.
+- **Construction:** each member owns AI-DLC units of work: **U1** Foundation & Agent Core (whole team), **U2** Closet, Profile & Gaps (May Wu), **U3** Daily, Occasion & Refine (Katherine Yang), and **U4** Trip, Packing & Trip Refinement (Emma Dai). The unit owner drives that unit's AI-DLC session, works on a feature branch, and gets PRs reviewed by a teammate before merging to `main` (exception: the U4 PR was merged on Dec 15 at the owner's request before a GitHub review; teammates judged its live scenarios). Everyone shares testing, the demo video and the presentation.
+
+## Project status (Dec 15, 2026)
+
+All four units are built, approved and merged to `main`. AI-DLC is in **Build and Test**; the instructions and results are in [`aidlc-docs/construction/build-and-test/`](aidlc-docs/construction/build-and-test/build-and-test-summary.md).
+
+- **Tests:** 1,132 passed (unit, integration and property-based), with 96.9% coverage (98.3% for `domain/`, 95.3% for `tools/`); ruff and mypy strict pass; `pip-audit` finds no known vulnerabilities. CI runs the same quality gate on every push.
+- **Live checks with real OpenAI calls** (run by hand, medians of 5 runs):
+
+  | Request | Median | Target |
+  | --- | --- | --- |
+  | Trip itinerary parse (7 days) | 5.9 s | 10 s |
+  | Trip plan (7 days, 2 cities) | 54.6 s | 90 s |
+  | Trip refinement | 3.4 s | 30 s |
+
+  10 of 10 sample itineraries planned without problems; the adversarial itinerary was handled safely; the judged trip scenarios were passed by May Wu and Katherine Yang. U3 results are in [`u3-daily-occasion-refine/code/`](aidlc-docs/construction/u3-daily-occasion-refine/code/).
+- **Still being measured:** tagging accuracy on 60 photos (target 85%) and "would wear this" ratings (target: average 4 or more out of 5). Method: [`success-metrics-plan.md`](aidlc-docs/construction/build-and-test/success-metrics-plan.md).
+- **Known limit:** dates use the computer's timezone; in Codespaces start the app with `TZ=` (see [Dates and timezone](#dates-and-timezone)).
 
 ## Running ClosetCast
 
@@ -98,9 +117,9 @@ Before the first AI request, the app shows what is sent to OpenAI and other serv
 
 If Nominatim is unavailable, the plan still goes ahead with general guidance labeled "General guidance (place not identified)".
 
-### Dates and timezone (interim)
+### Dates and timezone
 
-"Today" is the date on the computer running ClosetCast. GitHub Codespaces runs in UTC, so in a codespace start the app with your timezone until the reviewed timezone setting is merged:
+"Today" is the date on the computer running ClosetCast. GitHub Codespaces runs in UTC, so in a codespace start the app with your timezone. A timezone setting (`CLOSETCAST_TIMEZONE`) was designed but is left as future work:
 
 ```bash
 TZ=America/New_York uv run closetcast
@@ -185,7 +204,7 @@ Real OpenAI calls with the key in your `.env`; the closet (40 invented items) an
 | `RUN_LIVE_TESTS=1 uv run pytest -m live tests/live/test_u4_timing.py -s` | 5 runs of an invented 7-day Barcelona and Valencia trip with the **real** weather, geocoding and Nominatim: parse, plan and refine medians, token, day and place counts | About 15 to 30 |
 | `RUN_LIVE_TESTS=1 uv run pytest -m live tests/live/test_u4_scenarios.py -s` | The 10 sample itineraries once each, 5 scenarios for a teammate to judge, and the adversarial itinerary; weather and places faked | About 27 to 54 |
 
-They print item IDs, item tags, flags, counts and timings only, never prompts or response text.
+They print item IDs, item tags, flags, counts and timings only, never prompts or response text. Results from Dec 15, 2026: [`live-results.md`](aidlc-docs/construction/u4-trip-packing-refine/code/live-results.md).
 
 ### Tagging accuracy check
 
@@ -247,7 +266,7 @@ aidlc-docs/                # Generated by AI-DLC
   audit.md                 # Every question, answer and approval, with timestamps
   aidlc-state.md           # Stage progress (completed / skipped / in progress)
   inception/               # Requirements, user stories, plans, application design
-  construction/            # Per-unit design, code summaries and plans
+  construction/            # Per-unit design, code summaries and plans; build-and-test/ instructions and results
 ```
 
 Application code lives at the repo root (`src/`, `tests/`), never inside `aidlc-docs/`. There are no database migration scripts: tables are created at startup.
