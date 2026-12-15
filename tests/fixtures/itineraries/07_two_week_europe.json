@@ -1,0 +1,153 @@
+{
+ "note": "Invented sample itinerary for U4 tests (U4-Q1). Not real travel plans.",
+ "pdf": true,
+ "text": "Tue Jun 01: Paris - museum\nWed Jun 02: Paris\nThu Jun 03: Paris - dinner\nFri Jun 04: Paris\nSat Jun 05: Paris to Madrid - flight\nSun Jun 06: Madrid - museum\nMon Jun 07: Madrid\nTue Jun 08: Madrid - dinner\nWed Jun 09: Madrid\nThu Jun 10: Madrid to Lisbon - train\nFri Jun 11: Lisbon - walking tour\nSat Jun 12: Lisbon\nSun Jun 13: Lisbon - beach\nMon Jun 14: Lisbon",
+ "parsed": {
+  "days": [
+   {
+    "day": "2027-06-01",
+    "cities": [
+     "Paris"
+    ],
+    "places": [],
+    "activities": [
+     "museum"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-06-02",
+    "cities": [
+     "Paris"
+    ],
+    "places": [],
+    "activities": [],
+    "travel_day": false
+   },
+   {
+    "day": "2027-06-03",
+    "cities": [
+     "Paris"
+    ],
+    "places": [],
+    "activities": [
+     "dinner"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-06-04",
+    "cities": [
+     "Paris"
+    ],
+    "places": [],
+    "activities": [],
+    "travel_day": false
+   },
+   {
+    "day": "2027-06-05",
+    "cities": [
+     "Paris",
+     "Madrid"
+    ],
+    "places": [],
+    "activities": [
+     "flight"
+    ],
+    "travel_day": true
+   },
+   {
+    "day": "2027-06-06",
+    "cities": [
+     "Madrid"
+    ],
+    "places": [],
+    "activities": [
+     "museum"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-06-07",
+    "cities": [
+     "Madrid"
+    ],
+    "places": [],
+    "activities": [],
+    "travel_day": false
+   },
+   {
+    "day": "2027-06-08",
+    "cities": [
+     "Madrid"
+    ],
+    "places": [],
+    "activities": [
+     "dinner"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-06-09",
+    "cities": [
+     "Madrid"
+    ],
+    "places": [],
+    "activities": [],
+    "travel_day": false
+   },
+   {
+    "day": "2027-06-10",
+    "cities": [
+     "Madrid",
+     "Lisbon"
+    ],
+    "places": [],
+    "activities": [
+     "train"
+    ],
+    "travel_day": true
+   },
+   {
+    "day": "2027-06-11",
+    "cities": [
+     "Lisbon"
+    ],
+    "places": [],
+    "activities": [
+     "walking tour"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-06-12",
+    "cities": [
+     "Lisbon"
+    ],
+    "places": [],
+    "activities": [],
+    "travel_day": false
+   },
+   {
+    "day": "2027-06-13",
+    "cities": [
+     "Lisbon"
+    ],
+    "places": [],
+    "activities": [
+     "beach"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-06-14",
+    "cities": [
+     "Lisbon"
+    ],
+    "places": [],
+    "activities": [],
+    "travel_day": false
+   }
+  ]
+ }
+}

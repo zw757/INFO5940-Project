@@ -32,6 +32,7 @@ from closetcast.domain.models import (
     Capsule,
     Category,
     ClosetItem,
+    RewearKind,
     RewearRules,
     TripDayContext,
     WeatherNeeds,
@@ -43,7 +44,12 @@ logger = logging.getLogger(__name__)
 
 CANDIDATES_PER_CATEGORY = 10
 DEFAULT_LIMIT = 200_000
-NODE_LIMIT = 50_000  # backtracking steps in one feasibility check
+NODE_LIMIT = 5_000  # backtracking steps in one feasibility check
+# Backtracking steps in one whole selection. A set that looks possible but is not (the
+# cheap bounds can't see every clash of re-wear gaps) costs a full check, so many of them
+# could take seconds; past this budget the best set found so far is used, or every
+# candidate. Either way the plan stays valid: the AI's answer is still validated.
+TOTAL_NODE_LIMIT = 300_000
 SLOT_CATEGORIES = (
     Category.TOP,
     Category.BOTTOM,
@@ -236,13 +242,20 @@ def candidates(
 
 
 def enough(
-    counts: Mapping[Category, int], days: Sequence[DaySlots], rules: RewearRules, owned: _Owned
+    counts: Mapping[Category, int],
+    days: Sequence[DaySlots],
+    rules: RewearRules,
+    owned: _Owned,
+    target: int = 0,
 ) -> bool:
-    """A cheap upper bound: can ``counts`` items per category cover every slot at all?
+    """A cheap upper bound: can ``counts`` items per category cover every slot at all,
+    with at least ``target`` different bases?
 
     Each item can be worn at most ``max_wears`` times under its category's rule, so a
     category's slots need at least that much capacity. Tops and bottoms pair up, and a
-    dress covers a day on its own.
+    dress covers a day on its own. Different separates bases are at most the pairs that
+    exist and at most the wears either side allows; different dress bases are at most
+    the dresses.
     """
 
     def capacity(category: Category, slot_days: list[int]) -> int:
@@ -254,8 +267,17 @@ def enough(
         tops = capacity(Category.TOP, base_days) if owned.tops else unlimited
         bottoms = capacity(Category.BOTTOM, base_days) if owned.bottoms else unlimited
         separates = min(tops, bottoms) if (owned.tops or owned.bottoms) else 0
-        if separates + capacity(Category.DRESS, base_days) < len(base_days):
+        dresses = capacity(Category.DRESS, base_days)
+        if separates + dresses < len(base_days):
             return False
+        pairs = (counts.get(Category.TOP, 0) if owned.tops else 1) * (
+            counts.get(Category.BOTTOM, 0) if owned.bottoms else 1
+        )
+        distinct_separates = min(pairs, separates) if (owned.tops or owned.bottoms) else 0
+        if distinct_separates + min(counts.get(Category.DRESS, 0), dresses) < target:
+            return False
+    elif target > 0:
+        return False
     for category, needed in (
         (Category.SHOES, [d.day_number for d in days if d.need_shoes]),
         (Category.OUTERWEAR, [d.day_number for d in days if d.need_outerwear]),
@@ -269,21 +291,30 @@ def enough(
 class _Budget:
     nodes: int = 0
 
+    @property
+    def spent(self) -> bool:
+        return self.nodes > TOTAL_NODE_LIMIT
+
 
 def _day_options(
     day: DaySlots, chosen: Sequence[ClosetItem], owned: _Owned
 ) -> tuple[list[tuple[int, ...]], list[int | None], list[int | None]] | None:
     """(bases, shoes, outerwear) the day can use from ``chosen``; None if a slot is empty."""
-    fit = [i for i in chosen if fits_slot(i, day)]
+    fit: dict[Category, list[int]] = {c: [] for c in SLOT_CATEGORIES}
+    for item in chosen:
+        if item.category in fit and fits_slot(item, day):
+            fit[item.category].append(item.id)
+    return _slot_options(day, fit, owned)
+
+
+def _slot_options(
+    day: DaySlots, fit: Mapping[Category, Sequence[int]], owned: _Owned
+) -> tuple[list[tuple[int, ...]], list[int | None], list[int | None]] | None:
     bases: list[tuple[int, ...]] = []
     if day.need_base:
-        bases = [(i.id,) for i in fit if i.category is Category.DRESS]
-        tops: list[int | None] = [i.id for i in fit if i.category is Category.TOP]
-        bottoms: list[int | None] = [i.id for i in fit if i.category is Category.BOTTOM]
-        if not owned.tops:
-            tops = [None]
-        if not owned.bottoms:
-            bottoms = [None]
+        bases = [(i,) for i in fit[Category.DRESS]]
+        tops: list[int | None] = list(fit[Category.TOP]) if owned.tops else [None]
+        bottoms: list[int | None] = list(fit[Category.BOTTOM]) if owned.bottoms else [None]
         for top, bottom in itertools.product(tops, bottoms):
             base = tuple(i for i in (top, bottom) if i is not None)
             if base:
@@ -294,45 +325,35 @@ def _day_options(
         bases = [()]
     shoes: list[int | None] = [None]
     if day.need_shoes:
-        shoes = [i.id for i in fit if i.category is Category.SHOES]
+        shoes = list(fit[Category.SHOES])
         if not shoes:
             return None
     outer: list[int | None] = [None]
     if day.need_outerwear:
-        outer = [i.id for i in fit if i.category is Category.OUTERWEAR]
+        outer = list(fit[Category.OUTERWEAR])
         if not outer:
             return None
     return bases, shoes, outer
 
 
-def feasible(
-    chosen: Sequence[ClosetItem],
-    days: Sequence[DaySlots],
+_Options = list[tuple[int, list[tuple[int, ...]], list[int | None], list[int | None]]]
+
+
+def _search(
+    options: _Options,
+    category: Mapping[int, Category],
     rules: RewearRules,
     target: int,
-    owned: _Owned,
-    budget: _Budget | None = None,
-) -> bool:
-    """Is there an assignment of ``chosen`` to every day's slots that keeps the re-wear
-    rules and gives at least ``target`` different bases?"""
-    counts: dict[Category, int] = {}
-    for item in chosen:
-        counts[item.category] = counts.get(item.category, 0) + 1
-    if not enough(counts, days, rules, owned):
-        return False
-    options = []
-    for day in sorted(days, key=lambda d: d.day_number):
-        found = _day_options(day, chosen, owned)
-        if found is None:
-            return False
-        options.append((day.day_number, *found))
+    total: _Budget,
+) -> bool | None:
+    """Backtracking over the days' options: True, False, or None when the step limit
+    stopped it before an answer."""
     if target > len({b for _, bases, _, _ in options for b in bases if b}):
         return False
-    category = {item.id: item.category for item in chosen}
     base_days_after = [0] * (len(options) + 1)
     for i in range(len(options) - 1, -1, -1):
         base_days_after[i] = base_days_after[i + 1] + (1 if options[i][1] != [()] else 0)
-    steps = budget or _Budget()
+    local = _Budget()
     last: dict[int, int] = {}
     used: set[tuple[int, ...]] = set()
 
@@ -346,8 +367,9 @@ def feasible(
             return False
         if index == len(options):
             return True
-        steps.nodes += 1
-        if steps.nodes > NODE_LIMIT:
+        local.nodes += 1
+        total.nodes += 1
+        if local.nodes > NODE_LIMIT or total.spent:
             return False
         day, bases, shoes, outer = options[index]
         ordered = sorted(bases, key=lambda b: (b in used, b))  # new bases first
@@ -378,7 +400,77 @@ def feasible(
                             last[i] = previous
         return False
 
-    return go(0)
+    found = go(0)
+    if found:
+        return True
+    return None if local.nodes > NODE_LIMIT or total.spent else False
+
+
+_DayOptions = tuple[list[tuple[int, ...]], list[int | None], list[int | None]]
+
+
+def _trimmed(rules: RewearRules, options: Sequence[tuple[int, _DayOptions]]) -> _Options:
+    # An item that may repeat freely never blocks a later day, so any one fitting choice
+    # is as good as another: trying them all only multiplies dead ends.
+    free_shoes = rules.rule(Category.SHOES).kind is RewearKind.FREE
+    free_outer = rules.rule(Category.OUTERWEAR).kind is RewearKind.FREE
+    return [
+        (n, bases, shoes[:1] if free_shoes else shoes, outer[:1] if free_outer else outer)
+        for n, (bases, shoes, outer) in options
+    ]
+
+
+def feasible(
+    chosen: Sequence[ClosetItem],
+    days: Sequence[DaySlots],
+    rules: RewearRules,
+    target: int,
+    owned: _Owned,
+    budget: _Budget | None = None,
+) -> bool:
+    """Is there an assignment of ``chosen`` to every day's slots that keeps the re-wear
+    rules and gives at least ``target`` different bases?"""
+    counts: dict[Category, int] = {}
+    for item in chosen:
+        counts[item.category] = counts.get(item.category, 0) + 1
+    if not enough(counts, days, rules, owned, target):
+        return False
+    found: list[tuple[int, _DayOptions]] = []
+    for day in sorted(days, key=lambda d: d.day_number):
+        day_options = _day_options(day, chosen, owned)
+        if day_options is None:
+            return False
+        found.append((day.day_number, day_options))
+    options = _trimmed(rules, found)
+    category = {item.id: item.category for item in chosen}
+    return _search(options, category, rules, target, budget or _Budget()) is True
+
+
+def split_possible(
+    counts: Mapping[Category, int],
+    days: Sequence[DaySlots],
+    rules: RewearRules,
+    target: int,
+    owned: _Owned,
+    budget: _Budget,
+) -> bool:
+    """Could any set with these counts per category work? Checked once per split with
+    idealized items that fit every day: real items have fewer options, so if these can't
+    cover the trip, no real set of these counts can. Unknown (step limit) counts as yes."""
+    fit: dict[Category, list[int]] = {}
+    category: dict[int, Category] = {}
+    next_id = 1
+    for c in SLOT_CATEGORIES:
+        fit[c] = list(range(next_id, next_id + counts.get(c, 0)))
+        category.update({i: c for i in fit[c]})
+        next_id += counts.get(c, 0)
+    found: list[tuple[int, _DayOptions]] = []
+    for day in sorted(days, key=lambda d: d.day_number):
+        day_options = _slot_options(day, fit, owned)
+        if day_options is None:
+            return False
+        found.append((day.day_number, day_options))
+    return _search(_trimmed(rules, found), category, rules, target, budget) is not False
 
 
 # --------------------------------------------------------------------------- search
@@ -536,6 +628,7 @@ def select_capsule_for(
         minimum[4] = 1
 
     checks = 0
+    spent = _Budget()
     best: tuple[float, int, tuple[int, ...]] | None = None
     best_items: list[ClosetItem] | None = None
     limit_reached = False
@@ -552,7 +645,10 @@ def select_capsule_for(
                 base_count = 0
             if base_count + dresses < target:
                 continue
-            if not enough(dict(zip(SLOT_CATEGORIES, split, strict=True)), slots, used_rules, owned):
+            counts = dict(zip(SLOT_CATEGORIES, split, strict=True))
+            if not enough(counts, slots, used_rules, owned, target):
+                continue
+            if not split_possible(counts, slots, used_rules, target, owned, spent):
                 continue
             groups = [
                 _combos(c, pool[c], n, rank) if n else [_Combo((), 0.0, 0)]
@@ -566,8 +662,11 @@ def select_capsule_for(
                 key = _key(chosen, rank)
                 if best is not None and key >= best:
                     continue
-                if feasible(chosen, slots, used_rules, target, owned):
+                if feasible(chosen, slots, used_rules, target, owned, spent):
                     best, best_items = key, chosen
+                if spent.spent:
+                    limit_reached = True
+                    break
             if limit_reached:
                 break
         if best is not None or limit_reached:

@@ -1,0 +1,61 @@
+{
+ "note": "Invented sample itinerary for U4 tests (U4-Q1). Not real travel plans.",
+ "pdf": false,
+ "text": "Sun Dec 20: Lisbon - walking tour\nMon Dec 21: Lisbon\nTue Dec 22: Lisbon to Porto - train\nWed Dec 23: Porto - wine tasting\nThu Dec 24: Porto",
+ "parsed": {
+  "days": [
+   {
+    "day": "2026-12-20",
+    "cities": [
+     "Lisbon"
+    ],
+    "places": [],
+    "activities": [
+     "walking tour"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2026-12-21",
+    "cities": [
+     "Lisbon"
+    ],
+    "places": [],
+    "activities": [],
+    "travel_day": false
+   },
+   {
+    "day": "2026-12-22",
+    "cities": [
+     "Lisbon",
+     "Porto"
+    ],
+    "places": [],
+    "activities": [
+     "train"
+    ],
+    "travel_day": true
+   },
+   {
+    "day": "2026-12-23",
+    "cities": [
+     "Porto"
+    ],
+    "places": [],
+    "activities": [
+     "wine tasting"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2026-12-24",
+    "cities": [
+     "Porto"
+    ],
+    "places": [],
+    "activities": [],
+    "travel_day": false
+   }
+  ]
+ }
+}

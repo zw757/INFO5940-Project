@@ -1,0 +1,91 @@
+{
+ "note": "Invented sample itinerary for U4 tests (U4-Q1). Not real travel plans.",
+ "pdf": false,
+ "text": "Mon May 10: Rome - sightseeing\nTue May 11: Rome\nWed May 12: Rome - dinner\nThu May 13: Florence - museum\nFri May 14: Florence\nSat May 15: Florence - wine tasting\nSun May 16: Rome - shopping\nMon May 17: Rome",
+ "parsed": {
+  "days": [
+   {
+    "day": "2027-05-10",
+    "cities": [
+     "Rome"
+    ],
+    "places": [],
+    "activities": [
+     "sightseeing"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-05-11",
+    "cities": [
+     "Rome"
+    ],
+    "places": [],
+    "activities": [],
+    "travel_day": false
+   },
+   {
+    "day": "2027-05-12",
+    "cities": [
+     "Rome"
+    ],
+    "places": [],
+    "activities": [
+     "dinner"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-05-13",
+    "cities": [
+     "Florence"
+    ],
+    "places": [],
+    "activities": [
+     "museum"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-05-14",
+    "cities": [
+     "Florence"
+    ],
+    "places": [],
+    "activities": [],
+    "travel_day": false
+   },
+   {
+    "day": "2027-05-15",
+    "cities": [
+     "Florence"
+    ],
+    "places": [],
+    "activities": [
+     "wine tasting"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-05-16",
+    "cities": [
+     "Rome"
+    ],
+    "places": [],
+    "activities": [
+     "shopping"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-05-17",
+    "cities": [
+     "Rome"
+    ],
+    "places": [],
+    "activities": [],
+    "travel_day": false
+   }
+  ]
+ }
+}

@@ -157,3 +157,27 @@ def test_large_closet_two_week_trip_is_fast() -> None:
         result = select_capsule_for(days, closet, rules)
         assert time.perf_counter() - started <= 2.0
         assert result.capsule.item_ids
+
+
+def test_sample_closet_strict_rules_are_fast_and_exact() -> None:
+    """Regression: with an outer layer every day and tops that may not repeat (or must
+    rest), splits that can't give enough different bases once took minutes. They are now
+    ruled out per split, so the search ends well inside its step budget."""
+    rows = json.loads(FIXTURE.read_text())["items"]
+    closet = [ClosetItem.model_validate(r) for r in rows]
+    rule_sets = [
+        RewearRules(top=RewearRule(kind=RewearKind.NEVER)),
+        RewearRules(top=RewearRule(kind=RewearKind.AFTER_DAYS, days=3)),
+        RewearRules(
+            top=RewearRule(kind=RewearKind.AFTER_DAYS, days=3),
+            bottom=RewearRule(kind=RewearKind.AFTER_DAYS, days=2),
+            shoes=RewearRule(kind=RewearKind.AFTER_DAYS, days=2),
+        ),
+    ]
+    for length in (2, 5, 7, 10, 14):
+        days = [DaySlots(n, RAIN, need_outerwear=True) for n in range(1, length + 1)]
+        for rules in rule_sets:
+            started = time.perf_counter()
+            capsule = select_capsule_for(days, closet, rules).capsule
+            assert time.perf_counter() - started <= 2.0, (length, rules)
+            assert not capsule.limit_reached, (length, rules)

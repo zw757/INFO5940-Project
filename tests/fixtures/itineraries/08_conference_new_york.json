@@ -1,0 +1,55 @@
+{
+ "note": "Invented sample itinerary for U4 tests (U4-Q1). Not real travel plans.",
+ "pdf": false,
+ "text": "Mon Jan 11: New York - conference\nTue Jan 12: New York - conference\nWed Jan 13: New York - conference\nThu Jan 14: New York - Example Bistro; dinner",
+ "parsed": {
+  "days": [
+   {
+    "day": "2027-01-11",
+    "cities": [
+     "New York"
+    ],
+    "places": [],
+    "activities": [
+     "conference"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-01-12",
+    "cities": [
+     "New York"
+    ],
+    "places": [],
+    "activities": [
+     "conference"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-01-13",
+    "cities": [
+     "New York"
+    ],
+    "places": [],
+    "activities": [
+     "conference"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-01-14",
+    "cities": [
+     "New York"
+    ],
+    "places": [
+     "Example Bistro"
+    ],
+    "activities": [
+     "dinner"
+    ],
+    "travel_day": false
+   }
+  ]
+ }
+}

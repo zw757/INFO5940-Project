@@ -1,0 +1,51 @@
+{
+ "note": "Invented sample itinerary for U4 tests (U4-Q1). Not real travel plans.",
+ "pdf": false,
+ "text": "Day 1: Mexico City - museum\nDay 2: Mexico City - market\nDay 3: Mexico City\nDay 4: Mexico City - dinner",
+ "parsed": {
+  "days": [
+   {
+    "day": null,
+    "cities": [
+     "Mexico City"
+    ],
+    "places": [],
+    "activities": [
+     "museum"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": null,
+    "cities": [
+     "Mexico City"
+    ],
+    "places": [],
+    "activities": [
+     "market"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": null,
+    "cities": [
+     "Mexico City"
+    ],
+    "places": [],
+    "activities": [],
+    "travel_day": false
+   },
+   {
+    "day": null,
+    "cities": [
+     "Mexico City"
+    ],
+    "places": [],
+    "activities": [
+     "dinner"
+    ],
+    "travel_day": false
+   }
+  ]
+ }
+}

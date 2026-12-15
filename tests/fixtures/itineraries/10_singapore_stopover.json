@@ -1,0 +1,31 @@
+{
+ "note": "Invented sample itinerary for U4 tests (U4-Q1). Not real travel plans.",
+ "pdf": false,
+ "text": "Fri Aug 20: Singapore - gardens\nSat Aug 21: Singapore - food tour",
+ "parsed": {
+  "days": [
+   {
+    "day": "2027-08-20",
+    "cities": [
+     "Singapore"
+    ],
+    "places": [],
+    "activities": [
+     "gardens"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-08-21",
+    "cities": [
+     "Singapore"
+    ],
+    "places": [],
+    "activities": [
+     "food tour"
+    ],
+    "travel_day": false
+   }
+  ]
+ }
+}
