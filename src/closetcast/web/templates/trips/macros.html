@@ -20,47 +20,47 @@
 {% macro day_card(day, misfit_text) -%}
 {# One full-width row per day: facts on the left, the outfit on the right. Long text
    (the AI's explanation and the venue tips) is behind "Why this outfit". #}
-<article class="panel day-card{% if day.misfit %} misfit{% endif %}" aria-labelledby="trip-day-{{ day.number }}-heading" data-testid="trip-day" data-day="{{ day.number }}">
-  <div class="day-facts">
-    <header class="day-head">
-      <h3 id="trip-day-{{ day.number }}-heading">Day {{ day.number }} <span class="day-date">{{ day.date_text }}</span></h3>
-      <p class="quiet" data-testid="trip-day-route">{{ day.route }}{% if day.travel_day %} <span class="badge" data-testid="trip-day-travel">Travel day</span>{% endif %}</p>
-    </header>
-    {% if day.misfit %}<p class="notice" data-testid="trip-day-misfit">{{ misfit_text }}</p>{% endif %}
-    {% if day.changed_reason %}<p class="badge" data-testid="trip-day-changed">Changed: {{ day.changed_reason }}</p>{% endif %}
-    <ul class="day-weather">
-      {% for row in day.weather %}
-      <li data-testid="trip-day-weather">{% if day.weather | length > 1 %}<span class="day-weather-city">{{ row.city }}</span> {% endif %}<strong><span class="visually-hidden">High </span>{{ row.weather.high }}</strong> / <span class="visually-hidden">Low </span>{{ row.weather.low }} · {{ row.weather.rain }}{% if row.source %} <small class="tag" data-testid="trip-day-weather-label">{{ row.source }}</small>{% endif %}</li>
-      {% endfor %}
-    </ul>
-    {% for label in day.labels %}<p class="weather-label" data-testid="trip-day-weather-label">{{ label }}</p>{% endfor %}
-    {% if day.activities %}
-    <p class="visually-hidden">Plans:</p>
-    <ul class="tags" data-testid="trip-day-activities">{% for activity in day.activities %}<li class="tag">{{ activity }}</li>{% endfor %}</ul>
-    {% endif %}
-    {% if day.places %}
-    <ul class="day-places">
-      {% for place in day.places %}<li data-testid="trip-day-place">{% if place.venue %}{{ place.venue }} {% endif %}<small class="tag">{{ place.label }}</small></li>{% endfor %}
-    </ul>
-    {% endif %}
-  </div>
-  <div class="day-outfit">
-    <ul class="item-grid" data-testid="trip-day-items">
-      {% for item in day.items %}
-      <li class="item-card" data-testid="trip-day-item" data-item-id="{{ item.id }}">
-        <span class="cutout"><img src="{{ item.photo_url or '/static/placeholder.svg' }}" alt="{{ item.description }}" loading="lazy"></span>
-        <p>{{ item.description | sentence }}{% if item.removed %} <small class="badge" data-testid="trip-item-removed">removed from closet</small>{% endif %}</p>
-      </li>
-      {% endfor %}
-    </ul>
-    {% for note in day.uncovered %}<p class="quiet" data-testid="trip-day-uncovered">Not covered by your closet: {{ note }}</p>{% endfor %}
-    <details class="day-why">
-      <summary>Why this outfit</summary>
-      <p data-testid="trip-day-explanation">{{ day.explanation }}</p>
-      {% if day.places %}
-      <ul>{% for place in day.places %}<li>{% if place.venue %}<strong>{{ place.venue }}:</strong> {% endif %}{{ place.recommendation }}</li>{% endfor %}</ul>
+<div>
+  <h3 class="day-heading" id="trip-day-{{ day.number }}-heading">Day {{ day.number }} <span class="day-date">{{ day.date_text }}</span></h3>
+  <article class="panel day-card{% if day.misfit %} misfit{% endif %}" aria-labelledby="trip-day-{{ day.number }}-heading" data-testid="trip-day" data-day="{{ day.number }}">
+    <div class="day-facts">
+      <p class="quiet day-route" data-testid="trip-day-route">{{ day.route }}{% if day.travel_day %} <span class="badge" data-testid="trip-day-travel">Travel day</span>{% endif %}</p>
+      {% if day.misfit %}<p class="notice" data-testid="trip-day-misfit">{{ misfit_text }}</p>{% endif %}
+      {% if day.changed_reason %}<p class="badge" data-testid="trip-day-changed">Changed: {{ day.changed_reason }}</p>{% endif %}
+      <ul class="day-weather">
+        {% for row in day.weather %}
+        <li data-testid="trip-day-weather">{% if day.weather | length > 1 %}<span class="day-weather-city">{{ row.city }}</span> {% endif %}<strong><span class="visually-hidden">High </span>{{ row.weather.high }}</strong> / <span class="visually-hidden">Low </span>{{ row.weather.low }} · {{ row.weather.rain }}{% if row.source %} <small class="tag" data-testid="trip-day-weather-label">{{ row.source }}</small>{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% for label in day.labels %}<p class="weather-label" data-testid="trip-day-weather-label">{{ label }}</p>{% endfor %}
+      {% if day.activities %}
+      <p class="visually-hidden">Plans:</p>
+      <ul class="tags" data-testid="trip-day-activities">{% for activity in day.activities %}<li class="tag">{{ activity }}</li>{% endfor %}</ul>
       {% endif %}
-    </details>
-  </div>
-</article>
+      {% if day.places %}
+      <ul class="day-places">
+        {% for place in day.places %}<li data-testid="trip-day-place">{% if place.venue %}{{ place.venue }} {% endif %}<small class="tag">{{ place.label }}</small></li>{% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    <div class="day-outfit">
+      <ul class="item-grid" data-testid="trip-day-items">
+        {% for item in day.items %}
+        <li class="item-card" data-testid="trip-day-item" data-item-id="{{ item.id }}">
+          <span class="cutout"><img src="{{ item.photo_url or '/static/placeholder.svg' }}" alt="{{ item.description }}" loading="lazy"></span>
+          <p>{{ item.description | sentence }}{% if item.removed %} <small class="badge" data-testid="trip-item-removed">removed from closet</small>{% endif %}</p>
+        </li>
+        {% endfor %}
+      </ul>
+      {% for note in day.uncovered %}<p class="quiet" data-testid="trip-day-uncovered">Not covered by your closet: {{ note }}</p>{% endfor %}
+      <details class="day-why">
+        <summary>Why this outfit</summary>
+        <p data-testid="trip-day-explanation">{{ day.explanation }}</p>
+        {% if day.places %}
+        <ul>{% for place in day.places %}<li>{% if place.venue %}<strong>{{ place.venue }}:</strong> {% endif %}{{ place.recommendation }}</li>{% endfor %}</ul>
+        {% endif %}
+      </details>
+    </div>
+  </article>
+</div>
 {%- endmacro %}

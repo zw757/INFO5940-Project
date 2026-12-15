@@ -2613,3 +2613,26 @@ Model: gpt-6-luna (openai). Time: 10.9 s."
 **Context**: CONSTRUCTION - Build and Test in progress; U4 change merged at the user's request
 
 ---
+
+## U4 Change Request - Day Heading Above Card
+**Timestamp**: 2026-12-15T20:38:46Z
+**User Input**: "Move the date outside, like on top, top left of the card."
+**AI Response**: "The existing ClosetCast workspace is on the U4 day-card branch, with U4 Code Generation approved and Build and Test in progress. The screenshot highlights the day number and date together. This follow-up moves that heading above the existing card and preserves its jump target. Resiliency Baseline skipped because it is disabled in aidlc-state.md."
+**Context**: CONSTRUCTION - U4 follow-up to the approved day-card layout. Screenshot attached to the request.
+
+---
+
+## U4 Day Heading Above Card - Verification
+**Timestamp**: 2026-12-15T20:39:38Z
+**AI Response**: "Moved each day number and date above the left edge of its card. The rendered multi-city fixture has all five headings outside their cards and each jump link resolves to its heading. Twenty trip-page and vendored-asset tests passed. Updated the U4 frontend summary and the Step 18 follow-up checkbox."
+**Context**: CONSTRUCTION - U4 layout follow-up. SECURITY-04 compliant (existing security-header integration test passes). SECURITY-01 through SECURITY-03 and SECURITY-05 through SECURITY-15 are N/A to this markup and CSS edit. PBT-01 through PBT-10 are N/A to this static layout edit, which adds no business rules, transformations or state.
+
+---
+
+## U4 Change Request - Connect Trip Day Cards
+**Timestamp**: 2026-12-15T20:40:12Z
+**User Input**: "add like a line here between teh cards"
+**AI Response**: "The screenshot marks the gap near the cards' left edge with a short vertical stroke. The follow-up adds a decorative connector between consecutive cards in the existing day-by-day layout. Resiliency Baseline skipped because it is disabled in aidlc-state.md."
+**Context**: CONSTRUCTION - U4 day-card layout follow-up during Build and Test. Screenshot attached to the request.
+
+---
