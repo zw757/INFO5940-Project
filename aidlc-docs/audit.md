@@ -2300,3 +2300,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24
 
 ---
+
+## U4 Step 24 - Scenario Command Sent Again
+**Timestamp**: 2026-12-15T09:10:00Z
+**User Input**: "RUN_LIVE_TESTS=1 uv run pytest -m live tests/live/test_u4_scenarios.py -s -v 2>&1 | tee data/u4-live-scenarios.txt"
+**AI Response**: "No output came with the command. Still not run here (no OpenAI key in this session). Explained that the command must be typed into the codespace terminal, and asked for the printed output if it has run."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs
+
+---
