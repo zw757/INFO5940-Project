@@ -1213,6 +1213,328 @@ class U3PlanningContext(PlanningContext):
     instructions: list[str] = Field(default_factory=list)
 
 
+# ------------------------------------------------------- U4: trips, packing, refinement
+# U4 functional design, domain-entities.md. Additive only: no U1 to U3 model changes.
+
+MAX_TRIP_DAYS = 14  # BR-IT4
+Text60 = Annotated[str, _text(60)]
+
+
+class LuggageSize(StrEnum):
+    """Declaration order is the size order (BR-OV2: "the next size that fits")."""
+
+    PERSONAL_ITEM = "personal_item"
+    CARRY_ON = "carry_on"
+    CHECKED = "checked"
+
+
+class RewearKind(StrEnum):
+    FREE = "free"
+    AFTER_DAYS = "after_days"
+    NEVER = "never"
+
+
+class TripStatus(StrEnum):
+    DRAFT = "draft"
+    PLANNING = "planning"
+    READY = "ready"
+    FAILED = "failed"
+
+
+class RewearRule(_Model):
+    """BR-RW1, BR-RW2: ``after_days`` N lets an item worn on day i return on day j >= i + N."""
+
+    kind: RewearKind
+    days: int | None = Field(default=None, ge=1, le=7)
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if (self.days is not None) != (self.kind is RewearKind.AFTER_DAYS):
+            raise ValueError("days is set exactly for after_days")
+        return self
+
+    @property
+    def label(self) -> str:
+        if self.kind is RewearKind.FREE:
+            return "repeat freely"
+        if self.kind is RewearKind.NEVER:
+            return "never repeat"
+        return f"repeat after {self.days} day{'s' if self.days != 1 else ''}"
+
+
+FREE_RULE = RewearRule(kind=RewearKind.FREE)
+AFTER_TWO_DAYS = RewearRule(kind=RewearKind.AFTER_DAYS, days=2)
+
+
+class RewearRules(_Model):
+    """One rule per category. Defaults: tops and dresses after 2 days, the rest free (BR-RW3)."""
+
+    top: RewearRule = AFTER_TWO_DAYS
+    bottom: RewearRule = FREE_RULE
+    dress: RewearRule = AFTER_TWO_DAYS
+    outerwear: RewearRule = FREE_RULE
+    shoes: RewearRule = FREE_RULE
+    accessory: RewearRule = FREE_RULE
+
+    def rule(self, category: Category) -> RewearRule:
+        rule: RewearRule = getattr(self, category.value)
+        return rule
+
+
+class ItineraryDay(_Model):
+    """One day of an itinerary. Two cities only on a travel day, from then to (BR-TD1)."""
+
+    day: date | None = None
+    cities: tuple[Text100, ...] = Field(min_length=1, max_length=2)
+    places: tuple[Text100, ...] = Field(default=(), max_length=10)
+    activities: tuple[Text60, ...] = Field(default=(), max_length=10)
+    travel_day: bool = False
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if len(self.cities) == 2 and not self.travel_day:
+            raise ValueError("two cities only on a travel day")
+        return self
+
+
+class ParsedDay(_Model):
+    """The itinerary parser's answer for one day (fast model, BR-IT2)."""
+
+    day: date | None = Field(description="Full date if the text gives one, else null")
+    cities: list[Text100] = Field(
+        min_length=1, max_length=2, description="One city; two only when travelling: from, to"
+    )
+    places: list[Text100] = Field(max_length=10, description="Named places to visit")
+    activities: list[Text60] = Field(max_length=10, description="Short activity words")
+    travel_day: bool = Field(description="True when the day moves between cities")
+
+
+class ParsedItinerary(_Model):
+    days: list[ParsedDay] = Field(max_length=60)
+
+
+class TripItinerary(_Model):
+    """What a trip is planned from: the reviewed days and the packing settings.
+
+    A draft may have no start date and undated days; a confirmed one has a start date and
+    every day dated, consecutively (BR-IT3, BR-IT5). ``TripService`` checks that.
+    """
+
+    start_date: date | None = None
+    days: tuple[ItineraryDay, ...] = Field(default=(), max_length=MAX_TRIP_DAYS)
+    luggage: LuggageSize = LuggageSize.CARRY_ON
+    rewear: RewearRules = RewearRules()
+    cut_after_day_14: bool = False
+    start_date_found: bool = False
+
+    @property
+    def confirmed(self) -> bool:
+        return (
+            self.start_date is not None
+            and bool(self.days)
+            and all(d.day is not None for d in self.days)
+        )
+
+    @property
+    def end_date(self) -> date | None:
+        last = self.days[-1].day if self.days else None
+        return last
+
+    @property
+    def title(self) -> str:
+        names: list[str] = []
+        for day in self.days:
+            for city in day.cities:
+                if city not in names:
+                    names.append(city)
+        text = " · ".join(names) or "New trip"
+        return text if len(text) <= 100 else text[:99] + "…"
+
+
+class TripDayContext(_Model):
+    """One trip day as planned: its cities, weather, combined needs and place norms."""
+
+    day_number: int = Field(ge=1, le=MAX_TRIP_DAYS)
+    day: date
+    locations: tuple[GeoLocation, ...] = Field(min_length=1, max_length=2)
+    weather: tuple[DailyWeather, ...] = Field(min_length=1, max_length=2)
+    combined: DailyWeather  # the stricter of the cities (BR-TD2)
+    needs: WeatherNeeds
+    formality_min: Level | None = None
+    formality_max: Level | None = None
+    place_norms: tuple[PlaceNorms, ...] = Field(default=(), max_length=10)
+    activities: tuple[str, ...] = ()
+    travel_day: bool = False
+    labels: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if len(self.weather) != len(self.locations):
+            raise ValueError("one weather entry per city")
+        return self
+
+
+class Capsule(_Model):
+    """The items the trip AI may use (BR-CA1 to BR-CA8)."""
+
+    item_ids: tuple[int, ...]
+    bulk_total: float = Field(ge=0)
+    distinct_target: int = Field(ge=0)
+    uncovered: tuple[str, ...] = ()  # e.g. "day 3: rain layer"
+    checks_used: int = Field(default=0, ge=0)
+    limit_reached: bool = False
+    rules_relaxed: bool = False
+
+
+class TripDayChoice(_Model):
+    day_number: int = Field(ge=1, le=MAX_TRIP_DAYS)
+    item_ids: list[int] = Field(min_length=1, max_length=10)
+    explanation: Text1000
+
+
+class TripOutput(_Model):
+    """The trip AI's answer: one outfit per day (BR-TP2)."""
+
+    days: list[TripDayChoice] = Field(min_length=1, max_length=MAX_TRIP_DAYS)
+
+
+class ChangedDay(_Model):
+    day_number: int = Field(ge=1, le=MAX_TRIP_DAYS)
+    item_ids: list[int] = Field(min_length=1, max_length=10)
+    explanation: Text1000
+    reason: Text200
+
+
+class TripRefinementOutput(_Model):
+    """Only the days that change (BR-TR2)."""
+
+    changed_days: list[ChangedDay] = Field(min_length=1, max_length=MAX_TRIP_DAYS)
+
+
+class TripDayOutfit(_Model):
+    day_number: int = Field(ge=1, le=MAX_TRIP_DAYS)
+    item_ids: tuple[int, ...] = Field(min_length=1, max_length=10)
+    explanation: str = Field(min_length=1, max_length=1000)
+    changed_reason: str | None = Field(default=None, max_length=200)
+
+
+class ChecklistItem(_Model):
+    item_id: int = Field(gt=0)
+    category: Category
+    description: str = Field(max_length=200)
+    bulk: float = Field(ge=0)
+    wear_on_travel_day: bool = False
+
+
+class MatrixRow(_Model):
+    item_id: int = Field(gt=0)
+    days: tuple[int, ...] = Field(min_length=1)
+
+
+class RewearConflict(_Model):
+    item_id: int = Field(gt=0)
+    days: tuple[int, int]
+    rule: RewearRule
+
+
+class OverflowExplanation(_Model):
+    over_by: float = Field(gt=0)
+    items_over: tuple[int, ...] = ()
+    next_size: LuggageSize | None = None
+    best_rule_change: str | None = Field(default=None, max_length=200)
+    message: str = Field(max_length=300)
+
+
+class PackingResult(_Model):
+    luggage: LuggageSize
+    budget: float = Field(gt=0)
+    checklist: tuple[ChecklistItem, ...]
+    matrix: tuple[MatrixRow, ...]
+    bulk_packed: float = Field(ge=0)
+    overflow: OverflowExplanation | None = None
+    distinct_outfits: int = Field(ge=0)
+    rewear_conflicts: tuple[RewearConflict, ...] = ()
+
+    @property
+    def over_budget_by(self) -> float:
+        return self.overflow.over_by if self.overflow is not None else 0.0
+
+
+class TripPlan(_Model):
+    """A trip's planned content: days, outfits, packing and gaps (FD domain-entities 3)."""
+
+    days: tuple[TripDayContext, ...] = Field(min_length=1, max_length=MAX_TRIP_DAYS)
+    outfits: tuple[TripDayOutfit, ...] = Field(min_length=1, max_length=MAX_TRIP_DAYS)
+    capsule: Capsule
+    packing: PackingResult
+    needs: tuple[DayNeeds, ...] = ()
+    gaps: tuple[GapSuggestion, ...] = ()
+    weather_as_of: AwareDatetime
+    last_changed_days: tuple[int, ...] = ()
+    notes: tuple[str, ...] = ()
+    saved_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        days = [d.day_number for d in self.days]
+        if days != list(range(1, len(days) + 1)):
+            raise ValueError("days are numbered 1 to n in order")
+        if [o.day_number for o in self.outfits] != days:
+            raise ValueError("one outfit per day, in day order (FR-6.6)")
+        return self
+
+    def outfit(self, day_number: int) -> TripDayOutfit:
+        return self.outfits[day_number - 1]
+
+
+class PreviousVersion(_Model):
+    """The one earlier plan kept for viewing and restoring (BR-PV1)."""
+
+    itinerary: TripItinerary
+    plan: TripPlan
+
+
+class Trip(_Model):
+    id: int = Field(gt=0)
+    status: TripStatus
+    itinerary: TripItinerary
+    plan: TripPlan | None = None
+    previous: PreviousVersion | None = None
+    job_id: int | None = None
+    error_code: str | None = None
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+
+    @property
+    def title(self) -> str:
+        return self.itinerary.title
+
+
+class TripSummary(_Model):
+    id: int = Field(gt=0)
+    title: str
+    start_date: date | None = None
+    end_date: date | None = None
+    luggage: LuggageSize
+    status: TripStatus
+    past: bool = False
+    readable: bool = True
+
+
+class UnreadableTrip(_Model):
+    """A trip whose saved content can't be read (U4 NFR design 2). Never raw JSON."""
+
+    id: int = Field(gt=0)
+    title: str
+    start_date: date | None = None
+    end_date: date | None = None
+    itinerary: TripItinerary | None = None  # set when only the plan is unreadable
+
+
+class TripRefineRequest(_Model):
+    feedback: Text2000
+
+
 # -------------------------------------------------------------------------- health
 
 
