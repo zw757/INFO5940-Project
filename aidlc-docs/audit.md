@@ -2474,3 +2474,11 @@ results written to /workspaces/INFO5940-Project/data/live-smoke-results.json
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 browser checks
 
 ---
+
+## U4 Step 24 - Browser Check 3 Passed
+**Timestamp**: 2026-12-15T11:20:00Z
+**User Input**: (screenshot of the packing list: "14 of 12 points · 4 different outfits"; notice "Over budget by 2 points. Every day still has its outfit. A carry-on would fit. Let bottoms repeat after 2 days to save 6 points.   Over the limit: blue solid jeans"; travel day: black solid leather jacket, black solid ankle boots; tops: beige and brown patterned sweater 2 pt, beige and blue graphic long-sleeve t-shirt 1 pt, beige patterned sweater 2 pt, grey and black solid zip-up sweater 1 pt; bottoms: blue solid jeans, black solid jeans, brown solid knit trousers, grey solid trousers, 2 pt each) "shows"
+**AI Response**: "Recorded check 3 (over-budget luggage) as passed. Fixed a layout bug: .notice is a flex row, so 'Over the limit' sat beside the message (and the new re-wear list would too); added .notice.stack (column) to both notices; 18 page and view tests pass. Found a question for the user: the suggestion's saving (BR-OV2 b) is the packed bulk of the AI's plan minus the optimizer's capsule under the looser rule, so it also counts the difference between the AI's choice and the optimizer's lightest choice. Here, 4 to 2 bottoms saves 4 points; the other 2 points come from lighter tops the optimizer would pick under the current rules too. Proposed comparing the optimizer's capsule under the current and the looser rule instead; not changed until the user decides."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 browser checks
+
+---

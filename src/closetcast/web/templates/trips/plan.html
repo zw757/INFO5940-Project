@@ -47,13 +47,13 @@
   <h2 id="trip-packing-heading">Packing list</h2>
   <p data-testid="trip-packed">{{ plan.packed_text }} · {{ plan.distinct_text }}</p>
   {% if plan.over_budget %}
-  <div class="notice" data-testid="trip-over-budget">
+  <div class="notice stack" data-testid="trip-over-budget">
     <p>{{ plan.over_budget.message }}</p>
     {% if plan.over_budget.items_over %}<p>Over the limit: {% for item in plan.over_budget.items_over %}{{ item.description }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
   </div>
   {% endif %}
   {% if plan.conflicts %}
-  <div class="notice" data-testid="trip-rewear-conflicts">
+  <div class="notice stack" data-testid="trip-rewear-conflicts">
     <p>Worn again sooner than your rule allows:</p>
     <ul>{% for conflict in plan.conflicts %}<li data-testid="trip-rewear-conflict">{{ conflict }}</li>{% endfor %}</ul>
   </div>

@@ -517,6 +517,18 @@ input[type="file"]::file-selector-button {
   gap: 0.75rem;
 }
 
+/* A notice with several lines (U4 over-budget and re-wear notices) stacks them. */
+.notice.stack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.notice.stack p,
+.notice.stack ul {
+  margin: 0;
+}
+
 .setup-prompt,
 .confirm-tags {
   justify-content: space-between;
