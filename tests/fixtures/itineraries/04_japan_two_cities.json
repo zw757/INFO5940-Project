@@ -1,0 +1,74 @@
+{
+ "note": "Invented sample itinerary for U4 tests (U4-Q1). Not real travel plans.",
+ "pdf": false,
+ "text": "Fri Apr 02: Tokyo - city walk\nSat Apr 03: Tokyo\nSun Apr 04: Tokyo - museum\nMon Apr 05: Tokyo to Kyoto - train\nTue Apr 06: Kyoto - temples\nWed Apr 07: Kyoto - hiking",
+ "parsed": {
+  "days": [
+   {
+    "day": "2027-04-02",
+    "cities": [
+     "Tokyo"
+    ],
+    "places": [],
+    "activities": [
+     "city walk"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-04-03",
+    "cities": [
+     "Tokyo"
+    ],
+    "places": [],
+    "activities": [],
+    "travel_day": false
+   },
+   {
+    "day": "2027-04-04",
+    "cities": [
+     "Tokyo"
+    ],
+    "places": [],
+    "activities": [
+     "museum"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-04-05",
+    "cities": [
+     "Tokyo",
+     "Kyoto"
+    ],
+    "places": [],
+    "activities": [
+     "train"
+    ],
+    "travel_day": true
+   },
+   {
+    "day": "2027-04-06",
+    "cities": [
+     "Kyoto"
+    ],
+    "places": [],
+    "activities": [
+     "temples"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-04-07",
+    "cities": [
+     "Kyoto"
+    ],
+    "places": [],
+    "activities": [
+     "hiking"
+    ],
+    "travel_day": false
+   }
+  ]
+ }
+}

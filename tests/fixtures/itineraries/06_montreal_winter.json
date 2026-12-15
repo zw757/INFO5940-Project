@@ -1,0 +1,40 @@
+{
+ "note": "Invented sample itinerary for U4 tests (U4-Q1). Not real travel plans.",
+ "pdf": false,
+ "text": "Tue Dec 22: Montreal - skating\nWed Dec 23: Montreal\nThu Dec 24: Montreal - dinner",
+ "parsed": {
+  "days": [
+   {
+    "day": "2026-12-22",
+    "cities": [
+     "Montreal"
+    ],
+    "places": [],
+    "activities": [
+     "skating"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2026-12-23",
+    "cities": [
+     "Montreal"
+    ],
+    "places": [],
+    "activities": [],
+    "travel_day": false
+   },
+   {
+    "day": "2026-12-24",
+    "cities": [
+     "Montreal"
+    ],
+    "places": [],
+    "activities": [
+     "dinner"
+    ],
+    "travel_day": false
+   }
+  ]
+ }
+}

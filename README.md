@@ -82,8 +82,9 @@ Open <http://127.0.0.1:8000> (or the port set in `PORT`). Invalid settings stop 
 | **Gaps** (`/gaps`) | What to buy for upcoming plans, most useful first, with web search links | No |
 | **Today** (`/today`) | An outfit for today or tomorrow from your closet and the forecast, with an alternative; optional plans text and another city (this time only); Regenerate; "Change this outfit"; rate; "I wore this" (today only) | Yes, to plan; saved outfits open without AI |
 | **Occasions** (`/occasions`) | Describe an event, check the details the AI read, then get one outfit with dress-code guidance (18 curated guides, or labeled low-confidence guidance), recommendations for the venue, and to-buy cards; refine it later | Yes, to read and plan; saved plans open without AI |
+| **Trips** (`/trips`) | Paste an itinerary or upload a PDF (up to 14 days, several cities, travel days), check and correct the days, choose your luggage, then get an outfit for every day with the weather and place recommendations, a packing checklist that fits the luggage, a "what you wear each day" table and "Buy before you go". Change re-wear rules or luggage and re-plan; "Change this plan" in plain language (only the days you name change); refresh the weather; see and restore the previous version | Yes, to read and plan (planning runs in the background with a progress bar); saved trips open without AI |
 
-Trips are still being built (U4). The gaps page uses the to-buy needs of your saved daily and occasion plans.
+The gaps page uses the to-buy needs of your saved daily, occasion and trip plans.
 
 Before the first AI request, the app shows what is sent to OpenAI and other services and asks you to accept it. The notice changed (version 2) when venue lookups were added, so it is shown again once.
 
@@ -91,9 +92,9 @@ Before the first AI request, the app shows what is sent to OpenAI and other serv
 
 | Service | Used for | What is sent |
 | --- | --- | --- |
-| OpenAI | Photo tagging, outfits, reading event descriptions | See the privacy notice: tags, closet descriptions, profile, plans text, event details. No photos are sent for outfits |
+| OpenAI | Photo tagging, outfits, reading event descriptions and itineraries, trip plans | See the privacy notice: tags, closet descriptions, profile, plans text, event details, itinerary text (from a PDF, only its text). No photos are sent for outfits or trips |
 | [Open-Meteo](https://open-meteo.com) | City lookup, forecasts, typical weather | City names and coordinates |
-| [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org) | Identifying an event's venue (for example a place of worship) | The venue name and city you enter. At most 1 request a second, results cached |
+| [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org) | Identifying an event's venue or the places in a trip (for example a place of worship) | The venue or place name and city. At most 1 request a second, results cached for 30 days |
 
 If Nominatim is unavailable, the plan still goes ahead with general guidance labeled "General guidance (place not identified)".
 
@@ -175,6 +176,17 @@ Real OpenAI calls with the key in your `.env`; weather and Nominatim are faked, 
 
 They print item IDs, codes, timings and token counts only, never prompts or response text.
 
+### U4 live checks (Checkpoint 4)
+
+Real OpenAI calls with the key in your `.env`; the closet (40 invented items) and profile are synthetic. Never run in CI. Add `-s` to see the printed results.
+
+| Command | What it runs | OpenAI calls |
+| --- | --- | --- |
+| `RUN_LIVE_TESTS=1 uv run pytest -m live tests/live/test_u4_timing.py -s` | 5 runs of an invented 7-day Barcelona and Valencia trip with the **real** weather, geocoding and Nominatim: parse, plan and refine medians, token, day and place counts | About 15 to 30 |
+| `RUN_LIVE_TESTS=1 uv run pytest -m live tests/live/test_u4_scenarios.py -s` | The 10 sample itineraries once each, 5 scenarios for a teammate to judge, and the adversarial itinerary; weather and places faked | About 27 to 54 |
+
+They print item IDs, item tags, flags, counts and timings only, never prompts or response text.
+
 ### Tagging accuracy check
 
 Measures how often the AI gets both the category and the main color right. The target is 85%, which is 51 of 60 photos. Run it by hand; it calls the configured AI once or twice per photo and never runs in CI.
@@ -218,11 +230,11 @@ src/closetcast/            # Application code
   knowledge/               # Curated dress-code guide and place recommendations (JSON, checked at startup)
   db/                      # SQLite tables and repositories
   tools/                   # Geocoding, weather, photo tagging, closet search, style profile, search links,
-                           # dress-code guidance, venue lookup, event parsing
+                           # dress-code guidance, venue lookup, event and itinerary parsing
   agent/                   # LLM client, agent engine, tool registry, use cases, prompts
   jobs/                    # Background job runner
   services/                # Closet, tagging, profile, gaps, AI status, privacy notice, health, context builder,
-                           # daily outfits, occasions, refinement
+                           # daily outfits, occasions, refinement, trips (context, planning job, versions)
   security/                # Middleware and upload handling
   api/                     # JSON routes and error responses
   web/                     # Page routes, templates, static files

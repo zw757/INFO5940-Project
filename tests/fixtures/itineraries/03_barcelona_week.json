@@ -1,0 +1,86 @@
+{
+ "note": "Invented sample itinerary for U4 tests (U4-Q1). Not real travel plans.",
+ "pdf": true,
+ "text": "Mon Mar 15: Barcelona - Sagrada Familia; sightseeing\nTue Mar 16: Barcelona - beach\nWed Mar 17: Barcelona - Example Bistro; dinner\nThu Mar 18: Barcelona - museum\nFri Mar 19: Barcelona\nSat Mar 20: Barcelona - shopping\nSun Mar 21: Barcelona",
+ "parsed": {
+  "days": [
+   {
+    "day": "2027-03-15",
+    "cities": [
+     "Barcelona"
+    ],
+    "places": [
+     "Sagrada Familia"
+    ],
+    "activities": [
+     "sightseeing"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-03-16",
+    "cities": [
+     "Barcelona"
+    ],
+    "places": [],
+    "activities": [
+     "beach"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-03-17",
+    "cities": [
+     "Barcelona"
+    ],
+    "places": [
+     "Example Bistro"
+    ],
+    "activities": [
+     "dinner"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-03-18",
+    "cities": [
+     "Barcelona"
+    ],
+    "places": [],
+    "activities": [
+     "museum"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-03-19",
+    "cities": [
+     "Barcelona"
+    ],
+    "places": [],
+    "activities": [],
+    "travel_day": false
+   },
+   {
+    "day": "2027-03-20",
+    "cities": [
+     "Barcelona"
+    ],
+    "places": [],
+    "activities": [
+     "shopping"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2027-03-21",
+    "cities": [
+     "Barcelona"
+    ],
+    "places": [],
+    "activities": [],
+    "travel_day": false
+   }
+  ]
+ }
+}

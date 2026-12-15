@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ saved.title or "Trip" }}</h1>
+<p class="notice" data-testid="trip-unreadable">This saved trip can't be read.{% if can_replan %} Your days are still saved, so you can plan it again.{% else %} Delete it and paste the itinerary again.{% endif %}</p>
+{% if can_replan %}
+<form method="post" action="/trips/{{ saved.id }}/replan"><button type="submit" data-testid="trip-unreadable-replan-button">Re-plan this trip</button></form>
+{% endif %}
+<form method="post" action="/trips/{{ saved.id }}/delete"><button type="submit" class="secondary" data-testid="trip-unreadable-delete-button">Delete trip</button></form>
+<p><a href="/trips" class="pill" data-testid="trip-back-link">All trips</a></p>
+{% endblock %}

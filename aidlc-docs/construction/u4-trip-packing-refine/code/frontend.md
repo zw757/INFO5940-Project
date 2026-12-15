@@ -1,0 +1,42 @@
+# U4 Frontend Summary
+
+**Unit**: U4 Trip, Packing & Trip Refinement
+**Plan steps**: 18 (pages), 19 (page tests)
+**Stories**: US-5.1 to US-5.7, US-6.1 to US-6.5, US-8.1, US-8.3
+**Created**: 2026-12-15
+
+## 1. Pages (`web/routes/trips.py`, `web/trip_views.py`, `web/templates/trips/`)
+
+| Route | Page or action |
+|---|---|
+| `GET /trips` | List: title, dates, luggage, status (Draft, Planning, Ready, Failed, Past) |
+| `GET /trips/new` | Paste text or upload a PDF, optional first day, luggage cards with point budgets; "Type the days myself" |
+| `POST /trips/parse` | Parse, then 303 to the review page; errors re-render the form with the text kept |
+| `POST /trips/blank` | A blank draft, then the review page |
+| `GET`/`POST /trips/{id}/review` | Review form: per day date, city, arriving city (travel day), places, activities. Actions: `add_day`, `remove_day-N`, `save`, `confirm`. "Add" and "Remove" are submit buttons re-rendered by the server (no scripts) |
+| `GET /trips/{id}` | Trip page (below); `?version=previous` is the read-only previous version with Restore; `?misfit=2,3` marks days after a weather refresh |
+| `GET /trips/{id}/progress` | Progress partial polled by HTMX every 2 s (`aria-live`); answers `HX-Refresh: true` once planning has ended |
+| `POST /trips/{id}/replan`, `/settings`, `/refresh-weather`, `/refine`, `/restore`, `/delete` | 303 back to the trip (or list); errors re-render the trip page with the alert and field errors |
+
+The trip page, top to bottom: title and summary; planning progress (the last good plan stays below it) or the failure note with "Try again"; "What changed"; the Jump-to bar; day cards (route, travel-day badge, weather per city with labels, plans, place recommendations, items with "removed from closet", explanation, uncovered notes, weather misfit note); packing list (points packed of the budget, distinct outfits, over-budget message, re-wear conflicts, travel-day group, checkboxes per category that are not saved); the wear matrix with headers, caption and a text version; "Buy before you go"; packing rules (luggage and one re-wear rule per category); "Change this plan"; Refresh weather, previous version and Edit days; Delete.
+
+## 2. Conventions
+
+- Every page uses `render(... PageContext(...))` and U1's base layout: one `h1`, `lang`, landmarks, labels and hints tied with `aria-describedby`, field errors with `aria-invalid`.
+- No inline scripts or styles (CSP). `/static/u3.js` handles `data-busy` forms and counters. `data-testid` on every interactive element.
+- AI buttons are disabled with the AI banner when AI is not configured; AI actions redirect to the privacy notice when it isn't accepted.
+- View models are computed in code from the saved trip; the pages make no AI, weather or place request.
+
+**Deviation**: items to buy are shown once, in the trip-level "Buy before you go" section; day cards show the uncovered notes instead of per-day to-buy cards.
+
+## 3. Layout Fixes (2026-12-15, from Emma Dai's browser check)
+
+Day cards in a grid with small item tiles; checklist groups side by side; text inside checkbox and radio labels wrapped in a `span` so Pico's `input + small` rule doesn't pull point counts over the controls; luggage budgets inline; re-wear rules as small cards; review days as bordered cards with fields in columns; one `.trip-actions` row per page; the Jump-to chips kept together. CSS in the "U4 trip pages" section of `static/app.css`.
+
+**City suggestions** (2026-12-15, Emma Dai's request): the review page's "City" and "Arriving in" fields use one `<datalist id="trip-city-choices">` of 94 standard cities from `domain/standard_cities.py`, written "City, State" (US) or "City, Country" so the geocoder's qualifier rule picks the right one. It is a suggestion list, not a closed `<select>`: any other city can still be typed and is checked by geocoding as before. Tests: `tests/unit/domain/test_standard_cities.py` (each entry is a valid city input with a qualifier; no duplicates) and `test_city_fields_suggest_standard_cities` in `test_u4_pages.py`.
+
+**Re-wear warnings grouped** (2026-12-15, Emma Dai's browser check): the domain reports each pair of wears that breaks a rule, so an item worn on 4 days gave 3 notices. `trip_views.conflict_lines` now gives one line per item and rule with every day ("days 1, 2, 3 and 4"), shown in one notice (`trip-rewear-conflicts`). Test: `tests/unit/test_u4_trip_views.py`.
+
+## 4. Tests
+
+`tests/integration/test_u4_pages.py` (16): the main flow, refine with previous version and restore, settings re-plan with the progress partial, form errors, refresh weather, delete, PDF upload, new-trip errors, add/remove/save days and the 14-day cap, undated itinerary, typing days by hand, privacy notice first, escaping, security headers, unreadable trips, and speed (50 trips and a 14-day trip: list, trip, review and new pages under 1 s). Every full page passes `check_page`.

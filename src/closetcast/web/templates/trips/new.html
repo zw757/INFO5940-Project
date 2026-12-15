@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "u3/macros.html" as u3 %}
+{% import "trips/macros.html" as t %}
+{% block content %}
+<script src="/static/u3.js" defer></script>
+<h1>Plan a trip</h1>
+<p class="lead">Paste your itinerary or upload it as a PDF. You'll check the days before anything is planned.</p>
+{% if setup_link %}<p><a href="{{ setup_link[0] }}" class="pill" data-testid="trip-new-setup-link">{{ setup_link[1] }}</a></p>{% endif %}
+<form method="post" action="/trips/parse" enctype="multipart/form-data" class="panel" data-busy="Reading your itinerary…" data-testid="trip-new-form">
+  {{ u3.counted_textarea("trip-new", "text", "Itinerary text", 20000, values.get("text"), errors, "Dates, cities and plans, in any layout.", rows=8) }}
+  <label for="trip-new-pdf">Or upload a PDF</label>
+  <input type="file" id="trip-new-pdf" name="pdf" accept="application/pdf" aria-describedby="trip-new-pdf-hint" data-testid="trip-new-pdf-input">
+  <small id="trip-new-pdf-hint">Up to {{ max_pdf_mb }} MB. Only its text is read.</small>
+  {{ u3.field_error(errors, "pdf", "trip-new") }}
+  <label for="trip-new-start_date">First day of the trip (optional)</label>
+  <input type="date" id="trip-new-start_date" name="start_date" value="{{ values.get('start_date') or '' }}"{{ u3.described(errors, "start_date", "trip-new") }} data-testid="trip-new-start-date-input">
+  <small id="trip-new-start_date-hint">Needed only when the itinerary says "Day 1" instead of dates.</small>
+  {{ u3.field_error(errors, "start_date", "trip-new") }}
+  {{ t.luggage_cards(luggage_choices, values.get("luggage") or "carry_on", "trip-new") }}
+  {{ u3.ai_submit("Read my itinerary", "trip-new-parse-button", ai_enabled) }}
+</form>
+<div class="trip-actions">
+  <form method="post" action="/trips/blank"><button type="submit" class="secondary" data-testid="trip-new-blank-button">Type the days myself</button></form>
+  <a href="/trips" class="pill ghost" data-testid="trip-new-back-link">All trips</a>
+</div>
+{% endblock %}

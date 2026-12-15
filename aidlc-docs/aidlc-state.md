@@ -5,7 +5,7 @@
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-19T16:50:52Z
 - **Current Phase**: CONSTRUCTION
-- **Current Stage**: U4 Trip, Packing & Trip Refinement (owner: Emma Dai) - Functional Design started 2026-12-14T23:10:32Z on `u4-trip-packing-refinement`. Awaiting 16 team answers in [the plan](construction/plans/u4-trip-packing-refinement-functional-design-plan.md). U3 approved 2026-12-13T05:36:37Z. Carried forward: browser checks K2, K3 and M (deferred, not passed; see u2 code/browser-check-results.md) and the review of the U2 shared contract changes by all three members (checklist: construction/u2-closet-profile-gaps/shared-contract-review-checklist.md; **reviewed**: Katherine Yang, May Wu and Emma Dai signed off 2026-12-13). U3 shared-contract review (construction/u3-daily-occasion-refine/code/shared-contract-review.md, Parts A and B): **reviewed**, all three signed off 2026-12-13. U3 browser checks (J1, J2 incl. next morning, J4, K2, K3, M, privacy notice v2) passed 2026-12-13, confirmed by Katherine Yang; U3 live runs done 2026-12-13 (code/live-results.md); Emma Dai judged all 8 AI-judged scenarios as passing. Infrastructure item for NFR Requirements and cross-unit review (recorded 2026-12-12T23:32:36Z; proposal approved by Katherine Yang 2026-12-12T23:41:07Z, not implemented): date-sensitive features must use the user's intended timezone; GitHub Codespaces runs in UTC. Proposal: optional CLOSETCAST_TIMEZONE setting, falling back to the computer's timezone, with a visible warning when that is UTC; it changes U1's SystemClock implementation and BR-F1 (no interface change). Review by May Wu (U2 behaviour, display helper) and Emma Dai (trip dates) pending; see construction/u3-daily-occasion-refine/timezone-proposal.md. Windows tzdata decided (runtime, Windows only, added with the timezone change); interim: start the server with TZ=America/New_York in Codespaces. Privacy notice v2 (OpenStreetMap line, U3 NFR Q8 = B) is a U1 content change for the U3 shared-contract PR review. U3 shared-document notes for May Wu and Emma Dai to review: component-methods.md, components.md, unit-of-work.md. U2 Code Generation approved (May Wu, reported by Katherine Yang 2026-12-12T22:09:53Z). U1 Code Generation approved (reported by May Wu, 2026-12-12T19:15:35Z); Checkpoint 1 met. The product provider stays OpenAI (D19)
+- **Current Stage**: Build and Test (all units). U1, U2, U3 and U4 Code Generation COMPLETE (U4 approved by Emma Dai 2026-12-15T12:00:00Z; draft PR zw757/INFO5940-Project#6 awaits a teammate's review before merging to main). Build and Test documents drafted in construction/build-and-test/; open: NFR-Q.1 and NFR-Q.6 measurements (success-metrics-plan.md). U4 plan Step 1 (timezone, Katherine Yang's design) deferred until May Wu's and Emma Dai's sign-offs in timezone-proposal.md; the `TZ=` start command is the workaround. The product provider stays OpenAI (D19). Earlier history of this line is in audit.md.
 
 ## Workspace State
 - **Existing Code**: Yes (U1 code generated 2026-12-11; uncommitted at pause)
@@ -65,12 +65,12 @@ Per-unit loop (sequential: U1 -> U2 -> U3 -> U4); Infrastructure Design SKIP for
 - [x] Code Generation (Part 1 plan created 2026-12-13T00:00:57Z: 21 steps; plan approved by Katherine Yang 2026-12-13T00:05:22Z; Part 2: all 21 steps done 2026-12-13T05:29:25Z; quality gate passed 2026-12-13T03:29:38Z; browser checks and live runs done; shared-contract reviews signed by all three; approved by Katherine Yang 2026-12-13T05:36:37Z)
 
 #### U4 Trip, Packing & Trip Refinement (owner: Emma Dai)
-- [ ] Functional Design (in progress, awaiting team answers)
-- [ ] NFR Requirements
-- [ ] NFR Design
-- [ ] Code Generation
+- [x] Functional Design (approved by Emma Dai 2026-12-14T23:57:43Z)
+- [x] NFR Requirements (approved by Emma Dai 2026-12-15T00:15:42Z)
+- [x] NFR Design (approved by Emma Dai 2026-12-15T00:24:49Z)
+- [x] Code Generation (approved by Emma Dai 2026-12-15T12:00:00Z, after the BR-OV2 b saving fix; Steps 2-24 done; Step 1 timezone deferred pending sign-offs; live runs and 7 browser checks passed)
 
-- [ ] Build and Test - EXECUTE
+- [ ] Build and Test - EXECUTE (IN PROGRESS: started early on 2026-12-15 at Emma Dai's request, in parallel with U4 Step 24; instructions and summary drafted in construction/build-and-test/; full suite 1,113 passed, coverage 96.9%; U4 live and browser rows pending; NFR-Q.1 and NFR-Q.6 not measured; awaiting U4 Code Generation approval, then team approval)
 
 ### 🟡 OPERATIONS PHASE
 - [ ] Operations (PLACEHOLDER)

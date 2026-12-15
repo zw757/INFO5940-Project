@@ -1,0 +1,365 @@
+{
+ "note": "Invented sample closet for U4 NFR-Q.5 (U4-Q2). Not real user data.",
+ "items": [
+  {
+   "id": 1,
+   "category": "top",
+   "subcategory": "t-shirt",
+   "primary_color": "white",
+   "warmth": 1,
+   "rain_suitable": false,
+   "formality": 1
+  },
+  {
+   "id": 2,
+   "category": "top",
+   "subcategory": "t-shirt",
+   "primary_color": "black",
+   "warmth": 1,
+   "rain_suitable": false,
+   "formality": 1
+  },
+  {
+   "id": 3,
+   "category": "top",
+   "subcategory": "t-shirt",
+   "primary_color": "grey",
+   "warmth": 1,
+   "rain_suitable": false,
+   "formality": 1
+  },
+  {
+   "id": 4,
+   "category": "top",
+   "subcategory": "blouse",
+   "primary_color": "white",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 3
+  },
+  {
+   "id": 5,
+   "category": "top",
+   "subcategory": "blouse",
+   "primary_color": "blue",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 3
+  },
+  {
+   "id": 6,
+   "category": "top",
+   "subcategory": "button-down shirt",
+   "primary_color": "blue",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 3
+  },
+  {
+   "id": 7,
+   "category": "top",
+   "subcategory": "button-down shirt",
+   "primary_color": "white",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 4
+  },
+  {
+   "id": 8,
+   "category": "top",
+   "subcategory": "polo",
+   "primary_color": "green",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 2
+  },
+  {
+   "id": 9,
+   "category": "top",
+   "subcategory": "sweater",
+   "primary_color": "beige",
+   "warmth": 4,
+   "rain_suitable": false,
+   "formality": 3
+  },
+  {
+   "id": 10,
+   "category": "top",
+   "subcategory": "sweater",
+   "primary_color": "navy",
+   "warmth": 4,
+   "rain_suitable": false,
+   "formality": 3
+  },
+  {
+   "id": 11,
+   "category": "top",
+   "subcategory": "cardigan",
+   "primary_color": "grey",
+   "warmth": 3,
+   "rain_suitable": false,
+   "formality": 3
+  },
+  {
+   "id": 12,
+   "category": "top",
+   "subcategory": "tank top",
+   "primary_color": "black",
+   "warmth": 1,
+   "rain_suitable": false,
+   "formality": 1
+  },
+  {
+   "id": 13,
+   "category": "top",
+   "subcategory": "long-sleeve tee",
+   "primary_color": "red",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 2
+  },
+  {
+   "id": 14,
+   "category": "top",
+   "subcategory": "turtleneck",
+   "primary_color": "black",
+   "warmth": 3,
+   "rain_suitable": false,
+   "formality": 4
+  },
+  {
+   "id": 15,
+   "category": "bottom",
+   "subcategory": "jeans",
+   "primary_color": "blue",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 2
+  },
+  {
+   "id": 16,
+   "category": "bottom",
+   "subcategory": "jeans",
+   "primary_color": "black",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 2
+  },
+  {
+   "id": 17,
+   "category": "bottom",
+   "subcategory": "chinos",
+   "primary_color": "beige",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 3
+  },
+  {
+   "id": 18,
+   "category": "bottom",
+   "subcategory": "trousers",
+   "primary_color": "black",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 4
+  },
+  {
+   "id": 19,
+   "category": "bottom",
+   "subcategory": "trousers",
+   "primary_color": "grey",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 4
+  },
+  {
+   "id": 20,
+   "category": "bottom",
+   "subcategory": "skirt",
+   "primary_color": "navy",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 3
+  },
+  {
+   "id": 21,
+   "category": "bottom",
+   "subcategory": "shorts",
+   "primary_color": "blue",
+   "warmth": 1,
+   "rain_suitable": false,
+   "formality": 1
+  },
+  {
+   "id": 22,
+   "category": "bottom",
+   "subcategory": "leggings",
+   "primary_color": "black",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 1
+  },
+  {
+   "id": 23,
+   "category": "dress",
+   "subcategory": "sundress",
+   "primary_color": "yellow",
+   "warmth": 1,
+   "rain_suitable": false,
+   "formality": 2
+  },
+  {
+   "id": 24,
+   "category": "dress",
+   "subcategory": "wrap dress",
+   "primary_color": "green",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 3
+  },
+  {
+   "id": 25,
+   "category": "dress",
+   "subcategory": "shirt dress",
+   "primary_color": "blue",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 3
+  },
+  {
+   "id": 26,
+   "category": "dress",
+   "subcategory": "sheath dress",
+   "primary_color": "black",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 5
+  },
+  {
+   "id": 27,
+   "category": "shoes",
+   "subcategory": "sneakers",
+   "primary_color": "white",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 2
+  },
+  {
+   "id": 28,
+   "category": "shoes",
+   "subcategory": "loafers",
+   "primary_color": "brown",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 3
+  },
+  {
+   "id": 29,
+   "category": "shoes",
+   "subcategory": "ankle boots",
+   "primary_color": "black",
+   "warmth": 3,
+   "rain_suitable": true,
+   "formality": 3
+  },
+  {
+   "id": 30,
+   "category": "shoes",
+   "subcategory": "sandals",
+   "primary_color": "beige",
+   "warmth": 1,
+   "rain_suitable": false,
+   "formality": 1
+  },
+  {
+   "id": 31,
+   "category": "shoes",
+   "subcategory": "heels",
+   "primary_color": "black",
+   "warmth": 1,
+   "rain_suitable": false,
+   "formality": 5
+  },
+  {
+   "id": 32,
+   "category": "shoes",
+   "subcategory": "running shoes",
+   "primary_color": "grey",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 1
+  },
+  {
+   "id": 33,
+   "category": "outerwear",
+   "subcategory": "rain jacket",
+   "primary_color": "yellow",
+   "warmth": 2,
+   "rain_suitable": true,
+   "formality": 2
+  },
+  {
+   "id": 34,
+   "category": "outerwear",
+   "subcategory": "denim jacket",
+   "primary_color": "blue",
+   "warmth": 2,
+   "rain_suitable": false,
+   "formality": 2
+  },
+  {
+   "id": 35,
+   "category": "outerwear",
+   "subcategory": "trench coat",
+   "primary_color": "beige",
+   "warmth": 3,
+   "rain_suitable": true,
+   "formality": 4
+  },
+  {
+   "id": 36,
+   "category": "outerwear",
+   "subcategory": "wool coat",
+   "primary_color": "grey",
+   "warmth": 5,
+   "rain_suitable": false,
+   "formality": 4
+  },
+  {
+   "id": 37,
+   "category": "outerwear",
+   "subcategory": "puffer",
+   "primary_color": "black",
+   "warmth": 5,
+   "rain_suitable": true,
+   "formality": 2
+  },
+  {
+   "id": 38,
+   "category": "accessory",
+   "subcategory": "scarf",
+   "primary_color": "red",
+   "warmth": 1,
+   "rain_suitable": false,
+   "formality": 3
+  },
+  {
+   "id": 39,
+   "category": "accessory",
+   "subcategory": "belt",
+   "primary_color": "brown",
+   "warmth": 1,
+   "rain_suitable": false,
+   "formality": 3
+  },
+  {
+   "id": 40,
+   "category": "accessory",
+   "subcategory": "tote bag",
+   "primary_color": "black",
+   "warmth": 1,
+   "rain_suitable": false,
+   "formality": 3
+  }
+ ]
+}

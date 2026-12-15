@@ -38,7 +38,17 @@ CATALOG: dict[str, ErrorSpec] = {
     ),
     "PROFILE_MISSING": ErrorSpec(409, "Please set up your style profile first."),
     "CLOSET_EMPTY": ErrorSpec(409, "Add some clothes to your closet first."),
-    "ITINERARY_UNPARSEABLE": ErrorSpec(422, "We couldn't read days from this itinerary."),
+    "ITINERARY_UNPARSEABLE": ErrorSpec(422, "We couldn't find trip days in this text."),
+    "TRIP_START_DATE_REQUIRED": ErrorSpec(
+        422, "Add a start date: this itinerary doesn't give full dates."
+    ),
+    "TRIP_DATES_INVALID": ErrorSpec(422, "Trip days must have consecutive dates with no repeats."),
+    "TRIP_TOO_LONG": ErrorSpec(422, "Trips can be up to 14 days."),
+    "TRIP_NOT_READY": ErrorSpec(409, "This trip is still being planned."),
+    "REFINEMENT_OUT_OF_SCOPE": ErrorSpec(
+        422,
+        "Your feedback named specific days, but other days changed. Your previous plan was kept.",
+    ),
     "EVENT_INCOMPLETE": ErrorSpec(422, "Some event details are missing."),
     "PLAN_NOT_FOUND": ErrorSpec(404, "This plan no longer exists."),
     "ITEM_NOT_FOUND": ErrorSpec(404, "This item is no longer in your closet."),
@@ -203,6 +213,10 @@ class WeatherUnavailableError(ClosetCastError):
 
 class GeocodingUnavailableError(ClosetCastError):
     default_code = "GEOCODING_UNAVAILABLE"
+
+
+class TripNotReadyError(ClosetCastError):
+    default_code = "TRIP_NOT_READY"
 
 
 class InternalError(ClosetCastError):

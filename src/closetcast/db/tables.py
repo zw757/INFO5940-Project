@@ -217,3 +217,28 @@ class PlanNeedsRow(SQLModel, table=True):
     plan_id: int = Field(primary_key=True)
     day: date = Field(sa_column=Column(Date, primary_key=True, index=True))
     needs: dict[str, Any] = Field(sa_column=Column(JSON, nullable=False))
+
+
+class TripRow(SQLModel, table=True):
+    """U4 trips (NFR design 2). Plain columns keep the list working if JSON can't be read.
+
+    ``plan`` is written only when planning, refinement or restore succeeds; ``previous``
+    holds the one previous version (FQ1 = A).
+    """
+
+    __tablename__ = "trips"
+
+    id: int | None = Field(default=None, primary_key=True)
+    title: str = Field(sa_column=Column(String(210), nullable=False))
+    start_date: date | None = Field(default=None, sa_column=Column(Date, index=True))
+    end_date: date | None = Field(default=None, sa_column=Column(Date))
+    luggage: str = Field(sa_column=Column(String(20), nullable=False))
+    status: str = Field(sa_column=Column(String(10), nullable=False))
+    job_id: int | None = None
+    error_code: str | None = Field(default=None, sa_column=Column(String(40)))
+    format_version: int
+    itinerary: dict[str, Any] = Field(sa_column=Column(JSON, nullable=False))
+    plan: dict[str, Any] | None = Field(default=None, sa_column=Column(JSON))
+    previous: dict[str, Any] | None = Field(default=None, sa_column=Column(JSON))
+    created_at: datetime = _utc_column()
+    updated_at: datetime = _utc_column()

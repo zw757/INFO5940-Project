@@ -51,7 +51,7 @@ class Clock(Protocol):
 | `get_dress_code_guidance(event_or_venue_type)` | `str` | `DressCodeGuidance` (`source`: curated \| llm_low_confidence) | Updated 2026-12-12, U3 Functional Design: the tool returns curated guidance for one of the 18 guide types, or nothing. Low-confidence guidance is produced in the `occasion` agent's output, not by this tool. |
 | `search_closet(filters)` | `ClosetFilters` | `ClosetSearchResult` (ranked items, at most 10 per category, plus disliked pairs) (updated 2026-12-12, U2 Functional Design) | `CLOSET_EMPTY` |
 | `get_style_profile()` | — | `StyleProfileView` (profile + ratings summary) | `PROFILE_MISSING` |
-| `optimize_packing(plan, luggage, rewear_rules)` | `TripPlan`, `LuggageSize`, `RewearRules` | `PackingResult` | — |
+| `optimize_packing(plan, luggage, rewear_rules)` | `TripPlan`, `LuggageSize`, `RewearRules` | `PackingResult` | — (updated 2026-12-14, U4 Functional Design: replaced by the domain functions `select_capsule` and `pack`, called by `PackingService`; not a tool) |
 | `build_search_link(item)` *(sync)* | `GapSuggestion` | `str` (URL) | — |
 | `parse_itinerary(text, start_date)` | `str` (≤ 20,000), `date \| None` | `ParsedItinerary` | `ITINERARY_UNPARSEABLE` |
 | `parse_event(text)` | `str` (≤ 2,000) | `ParsedEvent` (missing fields listed) | — |
@@ -67,7 +67,8 @@ class Clock(Protocol):
 | `weather_needs(weather, sensitivity)` | `DailyWeather`, `TemperatureSensitivity` | `WeatherNeeds` (outerwear required, light layer only, rain layer required) (added 2026-12-11, U1 FD) |
 | `recently_worn(worn_log, day, window_days=3)` | … | `set[int]` (A3) |
 | `rank_items(items, preferences, recently_worn)` | … | `list[ClosetItem]` (D9, D10) |
-| `optimize_packing(days, items, budget, rewear_rules)` | `list[DayOutfit]`, `list[ClosetItem]`, `LuggageBudget`, `RewearRules` | `PackingResult` (checklist, matrix, overflow explanation); deterministic |
+| `select_capsule(day_contexts, items, budget, rewear_rules)` | `list[TripDayContext]`, `list[ClosetItem]`, `LuggageBudget`, `RewearRules` | `Capsule`; runs before the trip AI call; deterministic (updated 2026-12-14, U4 Functional Design: `optimize_packing` split in two) |
+| `pack(outfits, items, budget, rewear_rules)` | `list[TripDayOutfit]`, `list[ClosetItem]`, `LuggageBudget`, `RewearRules` | `PackingResult` (checklist, matrix, overflow explanation); runs after the AI; deterministic |
 | `detect_gaps(needs, items)` | `list[DayNeeds]`, `list[ClosetItem]` (updated 2026-12-12, U2 Functional Design) | `list[Gap]` (type, required attributes, covered days, priority) |
 | `c_to_f(c)` / `f_to_c(f)` | `float` | `float` |
 

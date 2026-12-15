@@ -259,6 +259,7 @@
 - **Given** day 4 was parsed as Barcelona but should be Madrid, **when** I change the city and confirm, **then** planning uses Madrid for day 4.
 - **Given** I add an activity "hiking" to day 5, **when** I confirm, **then** day 5's outfit accounts for hiking.
 - **Given** I remove a day, **when** I confirm, **then** the plan covers only the remaining days.
+- **Given** day 3 is a travel day from Barcelona to Madrid, **when** I review it, **then** I can keep both cities or remove either one; with both kept, day 3's outfit suits the weather and places of both cities (added 2026-12-14, U4 Functional Design FQ1 = A).
 
 ### US-5.4 Weather for every day and city
 **Personas**: P2 · **Size**: M · **Refs**: FR-5.3, D3, D5, NFR-P.2
@@ -311,7 +312,7 @@
 **As a** traveler, **I want** the smallest set of my clothes that covers every day and fits my chosen luggage, **so that** I pack light without missing anything.
 
 **Acceptance criteria**
-- **Given** a 5-day trip and "carry-on", **when** packing runs, **then** I get a checklist of ≤ 12 clothing items (excluding underwear, socks and sleepwear) that forms ≥ 5 distinct outfits, where the closet allows it.
+- **Given** a 5-day trip and "carry-on", **when** packing runs, **then** I get a checklist of ≤ 12 clothing items (excluding underwear, socks and sleepwear) that forms ≥ 5 distinct outfits, where the closet allows it. Two outfits are distinct when they have a different top and bottom pair or a different dress (defined 2026-12-14, U4 Functional Design FQ2 = C).
 - **Given** any trip plan, **when** packing runs, **then** every item used in the plan appears in the checklist, and nothing else does.
 - **Given** the same plan and settings, **when** packing runs twice, **then** the result is identical.
 - Checklist:

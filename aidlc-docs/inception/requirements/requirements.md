@@ -28,7 +28,7 @@ Source key: **V** = `docs/vision.md`, **T** = `docs/technical-environment.md`, *
 | --- | --- | --- |
 | D1 | Itinerary input accepts both pasted text and PDF upload from the start | Q1 = A |
 | D2 | Batch photo upload: up to **20 photos per batch**, tagged in a background queue with limited concurrency and retry/backoff on rate limits | Q2 = X, CQ1 = C |
-| D3 | Trips may span multiple cities; each day has its own city | Q3 = A |
+| D3 | Trips may span multiple cities; each day has its own city. A travel day may have two cities (from and to); its outfit must suit both (updated 2026-12-14, U4 Functional Design FQ1 = A) | Q3 = A, U4 FQ1 |
 | D4 | Daily outfit uses the home city from the profile, with an optional per-request city override | Q4 = A |
 | D5 | Forecast within 16 days; beyond that, the average of the same calendar dates over the past 5 years, labeled "based on typical weather". The label also states why typical weather was used (date more than 16 days away, or forecast unavailable) (updated 2026-12-11, U1 Functional Design) | Q5 = A, U1 FD CQ6 |
 | D6 | Dress-code guidance: curated local guide first; the LLM fills gaps from its own knowledge, labeled "low confidence" and leaning more formal | Q6 = A |
@@ -41,7 +41,7 @@ Source key: **V** = `docs/vision.md`, **T** = `docs/technical-environment.md`, *
 | D13 | Missing items: the outfit uses the best owned item, and a "to buy" suggestion is shown next to it for affected days | Q13 = C |
 | D14 | Packing list: owned items only, plus a separate "Buy before you go" section linking to the gap finder | CQ5 = A |
 | D15 | Packing list covers clothing, shoes and accessories from the closet only (no toiletries or documents) | Q14 = A |
-| D16 | Refinement revises the current saved plan; only the latest version is kept | Q15 = A |
+| D16 | Refinement revises the current saved plan; only the latest version is kept. For trips, the latest and **one previous version** are kept; the previous one can be viewed and restored (updated 2026-12-15, U4 NFR Design FQ1 = A) | Q15 = A, U4 NFR Design FQ1 |
 | D17 | Trip and occasion plans are saved and listed. Daily outfits are saved by **target date**; the user can plan for today or tomorrow; the daily page shows the saved outfit for that date if one exists, with a "Regenerate" button | Q16 = X |
 | D18 | When the LLM is unavailable, non-AI features keep working; AI features show a clear error with a stable error code | Q17 = A |
 | D19 | **LLM provider changed from Google Gemini to OpenAI only.** Input documents updated accordingly. For development only, the address may point to a model on the same computer (updated 2026-12-12, U2 NFR Requirements) | Q18 = X, CQ4 = A, U2 NFR Q4 |
@@ -114,7 +114,7 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 ### FR-5: Trip Planner from an Itinerary (Feature 5)
 
 - **FR-5.1** The user pastes itinerary text (≤ 20,000 characters) **or** uploads a PDF (≤ 5 MB, ≤ 20 pages, text extracted with pypdf) (D1), and selects a luggage size (personal item, carry-on, checked).
-- **FR-5.2** The LLM extracts a structured plan: days, with **a city per day** (D3), places and activities. The user can review and correct the parsed days before planning.
+- **FR-5.2** The LLM extracts a structured plan: days, with **a city per day** (D3; a travel day may have two cities, and the user can keep both or remove one on review; updated 2026-12-14, U4 Functional Design), places and activities. The user can review and correct the parsed days before planning.
 - **FR-5.3** Weather is fetched per day and city: forecast if the date is within 16 days, otherwise the 5-year average of the same calendar dates, labeled "based on typical weather" (D5).
 - **FR-5.4** Each place is resolved with `lookup_place` (Nominatim, ≤ 1 request/second, cached) to a place type, then mapped to dress norms (D6).
 - **FR-5.5** The agent produces a day-by-day outfit plan with an explanation per day. Trip planning runs as a background task with a status endpoint.
@@ -142,7 +142,7 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 ### FR-8: Explain and Refine (Feature 8)
 
 - **FR-8.1** Every recommendation includes a short explanation.
-- **FR-8.2** The user can give plain-text feedback (≤ 2,000 characters), e.g., "no skirts this trip". The agent revises the **current saved plan** and keeps unaffected parts unchanged. Only the latest version is kept (D16).
+- **FR-8.2** The user can give plain-text feedback (≤ 2,000 characters), e.g., "no skirts this trip". The agent revises the **current saved plan** and keeps unaffected parts unchanged. Only the latest version is kept (D16); for trips, one previous version is also kept and can be restored (updated 2026-12-15, U4 NFR Design).
 - **FR-8.3** After refinement, revised outfits are validated again (FR-9), and trip plans re-run the packing optimizer.
 - **AC** "Swap the blazer on day 2 for something warmer" changes only day 2 (and the packing list if needed).
 
@@ -163,7 +163,7 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 
 | ID | Requirement | Source |
 | --- | --- | --- |
-| NFR-P.1 | Daily outfit ≤ 15 s; 7-day trip plan ≤ 90 s on a laptop with a normal connection. U3 also measures (not enforced) occasion plan ≤ 20 s, refinement ≤ 15 s and event parsing ≤ 5 s (updated 2026-12-12, U3 NFR Requirements) | V |
+| NFR-P.1 | Daily outfit ≤ 15 s; 7-day trip plan ≤ 90 s on a laptop with a normal connection. U3 also measures (not enforced) occasion plan ≤ 20 s, refinement ≤ 15 s and event parsing ≤ 5 s (updated 2026-12-12, U3 NFR Requirements). U4 measures the trip target as the median of 5 live runs (not enforced), plus itinerary parsing ≤ 10 s and trip refinement ≤ 30 s; every itinerary place is looked up, so long trips with many new places may exceed 90 s and the record states the place count (updated 2026-12-15, U4 NFR Requirements) | V |
 | NFR-P.2 | Weather, geocoding and place lookups cached in SQLite (forecast: 3 h; historical, geocoding, places: 30 days). Expired forecasts are never used. When the service fails, an expired geocoding, historical or places entry may be used for up to 1 year after it expired, labeled as cached and possibly outdated with its fetch date; older entries count as missing (updated 2026-12-11, U1 Functional Design) | T, U1 FD Q15, CQ4, CQ5 |
 | NFR-P.3 | Photo tagging queue throughput is limited by the user's OpenAI tier. Concurrency is configurable, with a conservative default | D2 |
 
@@ -239,7 +239,7 @@ Each requirement has acceptance criteria (AC) that can be tested. "The agent" me
 
 ## 7. Out of Scope (MVP)
 
-As listed in V: price comparison and scraping, checkout and affiliate links, virtual try-on and image generation, background removal and collages, mobile app, accounts and cloud hosting, email/calendar/.ics import, laundry and cost-per-wear tracking, in-trip weather alerts, group trips, learned style models. Also out of scope per decisions: non-clothing packing essentials (D15), plan version history (D16), automatic LLM provider fallback (D19), and an app-level request cap (D21).
+As listed in V: price comparison and scraping, checkout and affiliate links, virtual try-on and image generation, background removal and collages, mobile app, accounts and cloud hosting, email/calendar/.ics import, laundry and cost-per-wear tracking, in-trip weather alerts, group trips, learned style models. Also out of scope per decisions: non-clothing packing essentials (D15), plan version history beyond one previous trip version (D16), automatic LLM provider fallback (D19), and an app-level request cap (D21).
 
 ---
 

@@ -1,0 +1,33 @@
+{
+ "note": "Invented sample itinerary for U4 tests (U4-Q1). Not real travel plans.",
+ "pdf": false,
+ "text": "Fri Dec 18: Boston - museum\nSat Dec 19: Boston - Example Bistro; dinner",
+ "parsed": {
+  "days": [
+   {
+    "day": "2026-12-18",
+    "cities": [
+     "Boston"
+    ],
+    "places": [],
+    "activities": [
+     "museum"
+    ],
+    "travel_day": false
+   },
+   {
+    "day": "2026-12-19",
+    "cities": [
+     "Boston"
+    ],
+    "places": [
+     "Example Bistro"
+    ],
+    "activities": [
+     "dinner"
+    ],
+    "travel_day": false
+   }
+  ]
+ }
+}

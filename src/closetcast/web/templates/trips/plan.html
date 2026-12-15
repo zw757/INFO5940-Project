@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% import "u3/macros.html" as u3 %}
+{% import "trips/macros.html" as t %}
+{% from "macros.html" import to_buy_card %}
+{% block content %}
+<script src="/static/u3.js" defer></script>
+<h1 data-testid="trip-title">{{ trip.title }}</h1>
+<p class="quiet" data-testid="trip-summary">{{ dates }} · {{ luggage_label }}</p>
+{% if previous %}
+<p class="notice" data-testid="trip-previous-banner">You're looking at the previous version of this plan. It's read-only.</p>
+<form method="post" action="/trips/{{ trip.id }}/restore"><button type="submit" data-testid="trip-restore-button">Restore this version</button></form>
+<p><a href="/trips/{{ trip.id }}" data-testid="trip-current-link">Back to the current plan</a></p>
+{% endif %}
+{% if planning and not previous %}
+{{ t.progress(job, progress_url, poll_seconds) }}
+{% if plan %}<p class="quiet" data-testid="trip-last-good-note">Your last plan is shown below until the new one is ready.</p>{% endif %}
+{% endif %}
+{% if failed and not previous %}
+<p class="notice" role="alert" data-testid="trip-failed">Planning didn't finish.{% if error_message %} {{ error_message }}{% endif %}{% if plan %} Your last plan is shown below.{% endif %}</p>
+<form method="post" action="/trips/{{ trip.id }}/replan"><button type="submit" data-testid="trip-retry-button">Try again</button></form>
+{% endif %}
+{% if setup_link %}<p><a href="{{ setup_link[0] }}" class="pill" data-testid="trip-setup-link">{{ setup_link[1] }}</a></p>{% endif %}
+{% if not plan and not planning and not failed %}
+<p class="empty" data-testid="trip-no-plan">This trip hasn't been planned yet. <a href="/trips/{{ trip.id }}/review" data-testid="trip-review-link">Check the days and plan it</a>.</p>
+{% endif %}
+{% if plan %}
+{% if plan.changed and not previous %}
+<section class="notice" aria-labelledby="trip-changed-heading" data-testid="trip-changed">
+  <h2 id="trip-changed-heading">What changed</h2>
+  <ul>{% for number, reason in plan.changed %}<li>Day {{ number }}: {{ reason }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% for note in plan.notes %}<p class="quiet" data-testid="trip-note">{{ note }}</p>{% endfor %}
+<nav aria-label="Jump to" class="chips" data-testid="trip-jump-bar">
+  {% for day in plan.days %}<a href="#trip-day-{{ day.number }}-heading" class="chip" data-testid="trip-jump-day-{{ day.number }}">Day {{ day.number }}</a>{% endfor %}
+  <a href="#trip-packing-heading" class="chip" data-testid="trip-jump-packing">Packing list</a>
+  {% if plan.gaps %}<a href="#trip-to-buy-heading" class="chip" data-testid="trip-jump-to-buy">Buy before you go</a>{% endif %}
+</nav>
+<p class="quiet" data-testid="trip-weather-as-of">Weather as of {{ plan.weather_as_of }}.</p>
+<section aria-labelledby="trip-days-heading" data-testid="trip-days">
+  <h2 id="trip-days-heading">Day by day</h2>
+  <div class="trip-days">
+  {% for day in plan.days %}{{ t.day_card(day, misfit_text) }}{% endfor %}
+  </div>
+</section>
+<section aria-labelledby="trip-packing-heading" data-testid="trip-packing">
+  <h2 id="trip-packing-heading">Packing list</h2>
+  <p data-testid="trip-packed">{{ plan.packed_text }} · {{ plan.distinct_text }}</p>
+  {% if plan.over_budget %}
+  <div class="notice stack" data-testid="trip-over-budget">
+    <p>{{ plan.over_budget.message }}</p>
+    {% if plan.over_budget.items_over %}<p>Over the limit: {% for item in plan.over_budget.items_over %}{{ item.description }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  </div>
+  {% endif %}
+  {% if plan.conflicts %}
+  <div class="notice stack" data-testid="trip-rewear-conflicts">
+    <p>Worn again sooner than your rule allows:</p>
+    <ul>{% for conflict in plan.conflicts %}<li data-testid="trip-rewear-conflict">{{ conflict }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  <div class="checklist">
+  {% if plan.travel_group %}
+  <fieldset data-testid="trip-checklist-travel">
+    <legend>Wear on the travel day</legend>
+    {% for line in plan.travel_group %}
+    <label for="trip-check-travel-{{ line.item.id }}"><input type="checkbox" id="trip-check-travel-{{ line.item.id }}" data-testid="trip-checklist-item"><span>{{ line.item.description | sentence }}{% if line.item.removed %} <small class="badge">removed from closet</small>{% endif %}</span></label>
+    {% endfor %}
+  </fieldset>
+  {% endif %}
+  {% for group in plan.groups %}
+  <fieldset data-testid="trip-checklist-{{ group.key }}">
+    <legend>{{ group.label }}</legend>
+    {% for line in group.lines %}
+    <label for="trip-check-{{ line.item.id }}"><input type="checkbox" id="trip-check-{{ line.item.id }}" data-testid="trip-checklist-item"><span>{{ line.item.description | sentence }} <small class="quiet">{{ line.bulk }} pt</small>{% if line.item.removed %} <small class="badge">removed from closet</small>{% endif %}</span></label>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  </div>
+  <p class="quiet">Ticks aren't saved; they're for packing now.</p>
+</section>
+<section aria-labelledby="trip-matrix-heading" data-testid="trip-matrix">
+  <h2 id="trip-matrix-heading">What you wear each day</h2>
+  <div class="table-scroll">
+  <table>
+    <caption class="quiet">Each packed item and the days it's worn.</caption>
+    <thead><tr><th scope="col">Item</th>{% for n in plan.matrix.days %}<th scope="col">Day {{ n }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for item, worn, summary in plan.matrix.rows %}
+      <tr data-testid="trip-matrix-row"><th scope="row">{{ item.description | sentence }}</th>{% for w in worn %}<td>{% if w %}<span aria-hidden="true">●</span><span class="visually-hidden">worn</span>{% endif %}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <details data-testid="trip-matrix-text"><summary>Show as text</summary><ul>{% for item, worn, summary in plan.matrix.rows %}<li>{{ summary }}</li>{% endfor %}</ul></details>
+</section>
+{% if plan.gaps %}
+<section aria-labelledby="trip-to-buy-heading" data-testid="trip-to-buy">
+  <h2 id="trip-to-buy-heading">Buy before you go</h2>
+  <ol class="gap-list">{% for suggestion in plan.gaps %}<li>{{ to_buy_card(suggestion) }}</li>{% endfor %}</ol>
+</section>
+{% endif %}
+{% endif %}
+{% if not previous and not planning %}
+<section aria-labelledby="trip-settings-heading" data-testid="trip-settings">
+  <h2 id="trip-settings-heading">Packing rules</h2>
+  <form method="post" action="/trips/{{ trip.id }}/settings" class="panel" data-busy="Re-planning…" data-testid="trip-settings-form">
+    {{ t.luggage_cards(luggage_choices, itinerary.luggage.value, "trip-settings") }}
+    <div class="rule-grid">
+    {% for rule in rules %}
+    <fieldset data-testid="trip-rule-{{ rule.category }}">
+      <legend>{{ rule.label }}</legend>
+      {% for kind, words in (("free", "Wear again any day"), ("after_days", "Rest between wears"), ("never", "Wear once")) %}
+      <label for="trip-rule-{{ rule.category }}-{{ kind }}"><input type="radio" id="trip-rule-{{ rule.category }}-{{ kind }}" name="rewear-{{ rule.category }}-kind" value="{{ kind }}"{% if rule.kind == kind %} checked{% endif %} data-testid="trip-rule-{{ rule.category }}-{{ kind }}-radio">{{ words }}</label>
+      {% endfor %}
+      <label for="trip-rule-{{ rule.category }}-days">Days of rest</label>
+      <input type="number" id="trip-rule-{{ rule.category }}-days" name="rewear-{{ rule.category }}-days" min="1" max="7" value="{{ rule.days }}" data-testid="trip-rule-{{ rule.category }}-days-input">
+      {{ u3.field_error(errors, "rewear-" ~ rule.category, "trip") }}
+    </fieldset>
+    {% endfor %}
+    </div>
+    {{ u3.ai_submit("Save and re-plan", "trip-settings-button", ai_enabled) }}
+  </form>
+</section>
+{% if plan %}
+<details class="tool"{% if errors or alerts %} open{% endif %} data-testid="trip-refine-panel">
+  <summary class="pill ghost" data-testid="trip-refine-toggle">Change this plan</summary>
+  <form method="post" action="/trips/{{ trip.id }}/refine" class="panel" data-busy="Updating your plan…" data-testid="trip-refine-form">
+    {{ u3.counted_textarea("trip-refine", "feedback", "What would you like to change?", 2000, values.get("feedback"), errors, "For example: " ~ examples | join("; or ") ~ ".", required=True) }}
+    {{ u3.ai_submit("Update plan", "trip-refine-button", ai_enabled) }}
+  </form>
+</details>
+{% endif %}
+<div class="trip-actions">
+  {% if plan %}
+  <form method="post" action="/trips/{{ trip.id }}/refresh-weather" data-busy="Checking the forecast…"><button type="submit" class="secondary" data-testid="trip-refresh-weather-button">Refresh weather</button></form>
+  {% if has_previous %}<a href="/trips/{{ trip.id }}?version=previous" class="pill ghost" data-testid="trip-previous-link">See previous version</a>{% endif %}
+  <a href="/trips/{{ trip.id }}/review" class="pill ghost" data-testid="trip-edit-days-link">Edit days</a>
+  {% endif %}
+  <a href="/trips" class="pill ghost" data-testid="trip-back-link">All trips</a>
+  <form method="post" action="/trips/{{ trip.id }}/delete" class="push-end"><button type="submit" class="secondary" data-testid="trip-delete-button">Delete trip</button></form>
+</div>
+{% else %}
+<div class="trip-actions"><a href="/trips" class="pill ghost" data-testid="trip-back-link">All trips</a></div>
+{% endif %}
+{% endblock %}
