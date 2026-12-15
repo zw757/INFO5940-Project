@@ -2204,3 +2204,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs (command correction)
 
 ---
+
+## U4 Step 24 - Timing Run Started
+**Timestamp**: 2026-12-15T08:05:00Z
+**User Input**: (terminal output pasted) "RUN_LIVE_TESTS=1 uv run pytest tests/live/test_u4_scenarios.py -s -v ... collected 3 items / 3 deselected / 0 selected ... 3 deselected in 0.03s ... RUN_LIVE_TESTS=1 uv run pytest -m live tests/live/test_u4_timing.py -s -v ... collected 1 item"
+**AI Response**: "The scenarios command was the old one without -m live, so it was deselected again. The timing command with -m live collected its test and is running (about 10 minutes). Asked the user to wait for it to finish, then run the scenarios command with -m live."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs
+
+---
