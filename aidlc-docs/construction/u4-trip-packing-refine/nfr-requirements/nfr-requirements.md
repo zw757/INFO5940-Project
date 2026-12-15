@@ -85,7 +85,7 @@ IDs are referenced by tests and by Build and Test.
 | U4-U1 | **Progress** (Q10): the five job steps are shown in an `aria-live="polite"` region, polled every **2 s** by HTMX; polling stops when the job ends |
 | U4-U2 | **Long pages** (Q10): a "Jump to" bar links to Days, Packing, Matrix and Buy before you go. The matrix scrolls sideways inside its own box, with row and column headers and a text summary per item. Laptop screens only (NFR-U.3) |
 | U4-U3 | WCAG 2.1 AA: U1's HTML check helper on every U4 page; manual axe run before the final submission (NFR-U.1, U.2) |
-| U4-U4 | Temperatures in the profile's unit (NFR-U.4); "Weather as of" shown in the effective timezone (U4-X1) |
+| U4-U4 | Temperatures shown in the profile's unit (NFR-U.4). The visible weather fetch timestamp was removed in the U4 page follow-up. |
 
 ## 8. Dates and Timezone (Q9 = A, following Katherine Yang's design)
 

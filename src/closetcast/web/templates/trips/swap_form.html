@@ -1,0 +1,34 @@
+{% if in_dialog and swap_error %}<p class="notice" role="alert" tabindex="-1">{{ swap_error.message }}</p>{% endif %}
+{% if original %}<p class="quiet">Day {{ day_number }} · Replacing {{ original }}</p>{% endif %}
+{% if choices %}
+<form method="post" action="{{ swap_url }}"{% if in_dialog %} hx-post="{{ swap_url }}" hx-target="#trip-swap-content" hx-sync="#trip-swap-content:drop" data-trip-swap-return="{{ return_url }}"{% endif %} data-testid="trip-swap-form">
+  <input type="hidden" name="revision" value="{{ revision }}">
+  <fieldset>
+    <legend>Choose a replacement from {{ category | lower }}</legend>
+    <div class="item-grid trip-swap-options">
+      {% for item in choices %}
+      <label class="trip-swap-choice">
+        <input type="radio" name="replacement_id" value="{{ item.id }}" required data-testid="trip-swap-option">
+        <span class="cutout"><img src="{{ item.photo_url or '/static/placeholder.svg' }}" alt="" loading="lazy"></span>
+        <span>{{ item.description | sentence }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <div class="trip-actions">
+    <button type="submit" data-testid="trip-swap-save">Save swap</button>
+    {% if in_dialog %}
+    <button type="button" class="pill ghost" data-trip-swap-close data-testid="trip-swap-back">Cancel</button>
+    {% else %}
+    <a class="pill ghost" href="{{ return_url }}" data-testid="trip-swap-back">Cancel</a>
+    {% endif %}
+  </div>
+</form>
+{% else %}
+{% if original %}<p class="empty" data-testid="trip-swap-empty">There are no other available items in this category.</p>{% endif %}
+{% if in_dialog %}
+<button type="button" class="pill ghost" data-trip-swap-close data-testid="trip-swap-back">Close</button>
+{% else %}
+<a class="pill ghost" href="{{ return_url }}" data-testid="trip-swap-back">Back to trip</a>
+{% endif %}
+{% endif %}

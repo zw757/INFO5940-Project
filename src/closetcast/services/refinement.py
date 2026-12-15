@@ -305,6 +305,8 @@ class TripRefinementService:
         def build(current: Trip) -> tuple[TripItinerary, TripPlan]:
             if current.plan is None or current.status is TripStatus.PLANNING:
                 raise TripNotReadyError()  # changed under us; keep what is saved
+            if current.plan != saved or current.itinerary != trip.itinerary:
+                raise ClosetCastError(code="TRIP_PLAN_CHANGED")
             plan = finish_plan(
                 current,
                 current.itinerary,

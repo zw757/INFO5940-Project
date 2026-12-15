@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from closetcast.domain.composition import OutfitNeeds, check_composition
+from closetcast.domain.errors import ClosetCastError, ValidationFailedError
 from closetcast.domain.gaps import FORMALITY_TOLERANCE
 from closetcast.domain.models import (
     Category,
@@ -209,6 +210,49 @@ def trip_validator(checks: TripChecks) -> Callable[[TripOutput], list[str]]:
         return trip_problems([(d.day_number, d.item_ids) for d in output.days], checks)
 
     return validate
+
+
+def swap_outfit_item(
+    outfit: TripDayOutfit, original: ClosetItem, replacement: ClosetItem
+) -> TripDayOutfit:
+    """Replace one slot while keeping every other item in order."""
+    if original.id not in outfit.item_ids:
+        raise ClosetCastError(code="TRIP_PLAN_CHANGED")
+    if replacement.deleted:
+        raise ValidationFailedError("That item is no longer available. Choose another item.")
+    if replacement.category != original.category or replacement.id in outfit.item_ids:
+        raise ValidationFailedError("Choose a different item from the same category.")
+    position = outfit.item_ids.index(original.id)
+    return outfit.model_copy(
+        update={
+            "item_ids": (
+                *outfit.item_ids[:position],
+                replacement.id,
+                *outfit.item_ids[position + 1 :],
+            ),
+            "explanation": f"You chose {replacement.description} for this outfit.",
+            "changed_reason": "Swapped a closet item.",
+        }
+    )
+
+
+def validate_swap(
+    before: Sequence[TripDayOutfit], after: Sequence[TripDayOutfit], checks: TripChecks
+) -> None:
+    """Reject new rule violations without requiring the traveler to fix existing ones."""
+    previous = trip_problems([(day.day_number, day.item_ids) for day in before], checks)
+    revised = trip_problems([(day.day_number, day.item_ids) for day in after], checks)
+    introduced = set(revised).difference(previous)
+    if any(problem.startswith("REWEAR_RULE:") for problem in introduced):
+        raise ValidationFailedError(
+            "That item is worn too soon on another day under your packing rules."
+        )
+    if any("FORMALITY_OUT_OF_RANGE:" in problem for problem in introduced):
+        raise ValidationFailedError("That item doesn't suit this day's dress level.")
+    # The replacement is already checked for ownership. A saved outfit can still
+    # contain other deleted items, and replacing one changes the list of missing IDs.
+    if any(": UNKNOWN_CLOSET_ITEM:" not in problem for problem in introduced):
+        raise ValidationFailedError("That item doesn't fit this day's outfit or weather.")
 
 
 # --------------------------------------------------------------- refinement (BR-TR2, TR4)

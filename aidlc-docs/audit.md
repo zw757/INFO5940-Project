@@ -2636,3 +2636,100 @@ Model: gpt-6-luna (openai). Time: 10.9 s."
 **Context**: CONSTRUCTION - U4 day-card layout follow-up during Build and Test. Screenshot attached to the request.
 
 ---
+
+## U4 Trip Day Card Connectors - Verification
+**Timestamp**: 2026-12-15T20:40:32Z
+**AI Response**: "Added a thin vertical connector near the left edge in each gap between consecutive day cards. Twenty trip-page and vendored-asset tests passed. Updated the U4 frontend summary and Step 18 checkbox."
+**Context**: CONSTRUCTION - U4 layout follow-up. SECURITY-04 compliant (the trip-page security-header test passed). SECURITY-01 through SECURITY-03 and SECURITY-05 through SECURITY-15 are N/A to the decorative CSS rule. PBT-01 through PBT-10 are N/A to this edit, which adds no business logic or state.
+
+---
+
+## U4 Change Request - Manual Outfit Item Swap
+**Timestamp**: 2026-12-15T20:41:40Z
+**User Input**: "add an edit button on her on each clothes and able to swap to diff clothes in same catagory"
+**AI Response**: "Detected the existing ClosetCast implementation and its active U4 Build and Test workflow. The screenshot marks the upper-right corner of a trip outfit item. Opened requirements analysis for a manual, same-category replacement on the current saved trip plan. Existing U4 requirements, business rules and code provide context. Extension settings carried forward, with Resiliency Baseline skipped because it is disabled in aidlc-state.md."
+**Context**: U4 follow-up workspace detection and intent analysis. Screenshot attached to the request.
+
+---
+
+## U4 Manual Outfit Item Swap - Requirements Approval Prompt
+**Timestamp**: 2026-12-15T20:41:46Z
+**AI Response**: "Requirements Analysis Complete. Review the trip outfit item swap requirements. Choose Request Changes to revise them or Approve & Continue to approve requirements and proceed to User Stories."
+**Context**: INCEPTION - Requirements Analysis for the U4 follow-up. The proposal addresses SECURITY-05 and SECURITY-08 through server-side validation and the existing trip request protections. The remaining security controls have no new implementation in this requirements document. Property-based testing remains enabled for the subsequent design and verification of the saved-plan change.
+
+---
+
+## U4 Change Request - Remove Redundant Trip Labels
+**Timestamp**: 2026-12-15T20:42:16Z
+**User Input**: "remove these 2"
+**AI Response**: "The screenshot highlights the weather timestamp and the visible Day by day heading. This is a presentation follow-up in the existing U4 trip page. Resiliency Baseline skipped because it is disabled in aidlc-state.md."
+**Context**: CONSTRUCTION - U4 day-card layout follow-up during Build and Test. Screenshot attached to the request.
+
+---
+
+## U4 Redundant Trip Labels - Verification
+**Timestamp**: 2026-12-15T20:42:42Z
+**AI Response**: "Removed the visible weather timestamp and Day by day heading. Trip outfits remains the accessible section name. Verified the rendered trip still shows day jump links and per-day weather. Twenty focused tests and Ruff passed."
+**Context**: CONSTRUCTION - U4 layout follow-up. SECURITY-04 covered by the passing trip headers test. SECURITY-01 through SECURITY-03 and SECURITY-05 through SECURITY-15 are N/A to this presentation edit. PBT-01 through PBT-10 are N/A because the edit only removes formatted display text.
+
+---
+
+## U4 Manual Outfit Item Swap - Requirements Approved
+**Timestamp**: 2026-12-15T20:43:12Z
+**User Input**: "approve swap requirements, work fast"
+**AI Response**: "Recorded explicit approval of the manual swap requirements. Continued with one story for the existing Traveler persona and kept the story plan brief. Carried forward the existing extension configuration. Resiliency Baseline skipped because it is disabled."
+**Context**: INCEPTION - Requirements approved. User Stories Part 1 begins.
+
+---
+
+## U4 Manual Outfit Item Swap - Story Plan Approval Prompt
+**Timestamp**: 2026-12-15T20:43:20Z
+**AI Response**: "Swap requirements approved. The repository’s next checkpoint is approval of the one-story plan. Reply Approve story plan to keep the checkpoints, or Skip the remaining approvals and implement the swap to let me build and test it in one pass."
+**Context**: INCEPTION - User Stories Part 1 awaits approval. Existing security and property-based testing rules do not add implementation work to story planning.
+
+---
+
+## U4 Manual Outfit Item Swap - Implementation Authorized
+**Timestamp**: 2026-12-15T20:45:23Z
+**User Input**: "**Skip the remaining approvals and implement the swap**"
+**AI Response**: "Proceeding with the approved requirements in one pass. The Traveler story covers choosing a same-category item, saving the selected day with recalculated packing, and restoring the previous plan. The implementation will use the existing trip version transaction and a server-rendered chooser. Security and Property-Based Testing remain enabled. Resiliency Baseline is disabled."
+**Context**: U4 manual swap follow-up. User waived the remaining approval checkpoints for this change.
+
+---
+
+## U4 Manual Outfit Item Swap - Complete
+**Timestamp**: 2026-12-15T20:49:55Z
+**AI Response**: "Implemented the Edit control, same-category chooser, transactional save with recalculated packing and gaps, and undo through the previous trip version. Rejected invalid, stale and concurrent submissions preserve the version history. Verified the chooser's empty state, accessibility markup, same-Origin enforcement, and no AI calls in the swap flow. The 188 focused tests, Ruff and strict mypy passed."
+**Context**: CONSTRUCTION - US-8.4 completed under the user's approval waiver. SECURITY-03 uses existing structured logging, SECURITY-04 existing headers, SECURITY-05 bounded IDs and server validation, SECURITY-08 the existing local host and Origin controls, and SECURITY-13 and SECURITY-15 transactional revision checks and fail-safe handling. Remaining security rules have no new infrastructure, credential, supply-chain or monitoring scope. PBT-01, PBT-03, PBT-07 through PBT-10 covered by the recorded invariant, Hypothesis and example tests. PBT-02, PBT-04, PBT-05 and PBT-06 are not required for the new pure substitution rule because it adds no serialization, repeated-application contract, independent oracle, or separate state machine. The existing trip stateful tests also passed.
+
+---
+
+## U4 Change Request - Pencil Icon for Trip Item Edits
+**Timestamp**: 2026-12-15T20:50:26Z
+**User Input**: "instead of edit text just add an edit icon "
+**AI Response**: "Replacing the visible Edit text with a pencil icon in the existing trip-swap control. Resiliency Baseline skipped because it is disabled."
+**Context**: CONSTRUCTION - U4 manual outfit swap presentation follow-up.
+
+---
+
+## U4 Pencil Icon for Trip Item Edits - Verification
+**Timestamp**: 2026-12-15T20:50:51Z
+**AI Response**: "Replaced the Edit text with a pencil icon in the existing top-right control. Verified that all 20 links in the rendered multi-city fixture show the icon and retain their accessible names. All 22 focused tests passed."
+**Context**: CONSTRUCTION - U4 markup and CSS update. SECURITY-04 verified by the trip-page header checks. Other security rules and PBT-01 through PBT-10 are N/A to the display change.
+
+---
+
+## U4 Change Request - Trip Swap Modal and Route Check
+**Timestamp**: 2026-12-15T20:53:42Z
+**User Input**: "Instead just add a modal. Instead just add a modal, um, choosing from, like, the same clothes and same category, or still solve merge request, merge conflict."
+**AI Response**: "Reproduced a 404 on a swap link served by the local ClosetCast process. The current source has the swap route. Git reported no unresolved paths and GitHub reported no open pull requests. The tracked upstream is three commits ahead with changes limited to the audit and success-metrics documents. Continuing the approved swap feature with an on-page, same-category picker. Resiliency Baseline is disabled."
+**Context**: CONSTRUCTION - U4 manual outfit swap presentation follow-up. Screenshot attached.
+
+---
+
+## U4 Trip Swap Modal - Verification
+**Timestamp**: 2026-12-15T20:58:29Z
+**AI Response**: "The pencil now opens the same-category chooser in a native dialog on the trip page. Invalid selections are shown in the dialog and a successful swap reloads the trip at the edited day. Restarted the verified local ClosetCast process and confirmed the live chooser returns HTTP 200. Twenty-two focused tests passed. JavaScript syntax, Ruff, and strict mypy checks passed. Git reported no unresolved paths and GitHub reported no open pull requests."
+**Context**: CONSTRUCTION - U4 swap modal and live-server fix. SECURITY-04 checked by trip-page header tests. SECURITY-05 and SECURITY-08 covered by reuse of the validated swap request, Origin middleware, and the existing revision check. Other security rules and new PBT requirements are N/A to the dialog presentation. Existing swap invariant remains covered by its property test.
+
+---

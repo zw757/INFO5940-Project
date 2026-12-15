@@ -4,6 +4,9 @@
 {% from "macros.html" import to_buy_card %}
 {% block content %}
 <script src="{{ static("u3.js") }}" defer></script>
+{% if plan and not previous and not planning %}
+<script src="{{ static("trips.js") }}" defer></script>
+{% endif %}
 <h1 data-testid="trip-title">{{ trip.title }}</h1>
 <p class="quiet" data-testid="trip-summary">{{ dates }} · {{ luggage_label }}</p>
 {% if previous %}
@@ -36,13 +39,24 @@
   <a href="#trip-packing-heading" class="chip" data-testid="trip-jump-packing">Packing list</a>
   {% if plan.gaps %}<a href="#trip-to-buy-heading" class="chip" data-testid="trip-jump-to-buy">Buy before you go</a>{% endif %}
 </nav>
-<p class="quiet" data-testid="trip-weather-as-of">Weather as of {{ plan.weather_as_of }}.</p>
 <section aria-labelledby="trip-days-heading" data-testid="trip-days">
-  <h2 id="trip-days-heading">Day by day</h2>
+  <h2 class="visually-hidden" id="trip-days-heading">Trip outfits</h2>
   <div class="trip-days">
-  {% for day in plan.days %}{{ t.day_card(day, misfit_text) }}{% endfor %}
+  {% for day in plan.days %}{{ t.day_card(day, misfit_text, trip.id if not previous and not planning else none) }}{% endfor %}
   </div>
 </section>
+{% if not previous and not planning %}
+<dialog id="trip-swap-dialog" aria-labelledby="trip-swap-title" data-testid="trip-swap-dialog">
+  <article>
+    <header>
+      <button class="close" type="button" aria-label="Close" data-trip-swap-close data-testid="trip-swap-close"></button>
+      <h2 id="trip-swap-title" tabindex="-1">Swap an item</h2>
+    </header>
+    <div id="trip-swap-content"></div>
+    <p id="trip-swap-status" role="status" class="quiet" hidden></p>
+  </article>
+</dialog>
+{% endif %}
 <section aria-labelledby="trip-packing-heading" data-testid="trip-packing">
   <h2 id="trip-packing-heading">Packing list</h2>
   <p data-testid="trip-packed">{{ plan.packed_text }} · {{ plan.distinct_text }}</p>

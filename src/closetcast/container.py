@@ -253,6 +253,7 @@ def build_container(settings: Settings, overrides: Overrides | None = None) -> A
         gaps,
         deadline,
         clock,
+        profile,
     )
     runner.register(JobType.PLAN_TRIP, PlanTripPayload, trips.run_planning)
     trip_refinement = TripRefinementService(

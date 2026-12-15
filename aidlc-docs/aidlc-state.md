@@ -7,6 +7,16 @@
 - **Current Phase**: CONSTRUCTION
 - **Current Stage**: Build and Test (all units). U1, U2, U3 and U4 Code Generation COMPLETE (U4 approved by Emma Dai 2026-12-15T12:00:00Z; PR zw757/INFO5940-Project#6 merged to main 2026-12-15 at Emma Dai's request, without a GitHub review). Build and Test documents drafted in construction/build-and-test/; NFR-Q.6 recorded (team average 4.5); open: NFR-Q.1 60-photo run (partial run 13 of 14) (success-metrics-plan.md). U4 plan Step 1 (timezone, Katherine Yang's design) recorded as future work 2026-12-15 by team decision; the `TZ=` start command is the workaround. The product provider stays OpenAI (D19). Earlier history of this line is in audit.md.
 
+## Active U4 Follow-up
+- [x] Workspace context reviewed for manual trip outfit swaps.
+- [x] Requirements drafted in [Trip outfit item swaps](inception/requirements/trip-outfit-swap.md).
+- [x] User approved the manual swap requirements on 2026-12-15.
+- [x] Story planning completed for the existing Traveler persona. See the [story generation plan](inception/plans/trip-outfit-swap/story-generation-plan.md).
+- [x] User waived the remaining approval checkpoints. Traveler story US-8.4 recorded.
+- [x] Implemented and verified the manual swap. The 188 focused tests passed, including concurrent saves and previous-version restore.
+- [x] Replaced the visible Edit text with an accessible pencil icon. All 22 focused tests passed.
+- [x] Moved the same-category chooser into a dialog. All 22 focused tests passed. The live chooser returned HTTP 200 after the server restart.
+
 ## Workspace State
 - **Existing Code**: Yes (U1 code generated 2026-12-11; uncommitted at pause)
 - **Programming Languages**: Python 3.12 (`.python-version`); Jinja2 templates; vendored HTMX and Pico CSS
@@ -70,6 +80,8 @@ Per-unit loop (sequential: U1 -> U2 -> U3 -> U4); Infrastructure Design SKIP for
 - [x] NFR Design (approved by Emma Dai 2026-12-15T00:24:49Z)
 - [x] Code Generation (approved by Emma Dai 2026-12-15T12:00:00Z, after the BR-OV2 b saving fix; Steps 2-24 done; Step 1 timezone deferred pending sign-offs; live runs and 7 browser checks passed)
   - [x] Day-card follow-up: day number and date above each card, with jump targets verified and 20 focused tests passed.
+  - [x] Added a vertical connector between consecutive day cards. The 20 focused tests passed.
+  - [x] Removed the visible weather timestamp and section heading above the day cards. The 20 focused tests passed.
 
 - [ ] Build and Test - EXECUTE (IN PROGRESS: started early on 2026-12-15 at Emma Dai's request, in parallel with U4 Step 24; instructions and summary drafted in construction/build-and-test/; full suite 1,113 passed, coverage 96.9%; U4 live and browser rows pending; NFR-Q.1 and NFR-Q.6 not measured; awaiting U4 Code Generation approval, then team approval)
 

@@ -61,3 +61,74 @@
     }, WAIT_MS);
   });
 })();
+
+// Trip plan: show the server-rendered swap form in a native dialog.
+(function () {
+  var dialog = document.getElementById("trip-swap-dialog");
+  if (!dialog) {
+    return;
+  }
+  var content = document.getElementById("trip-swap-content");
+  var title = document.getElementById("trip-swap-title");
+  var status = document.getElementById("trip-swap-status");
+  var opener;
+
+  document.addEventListener("htmx:beforeRequest", function (event) {
+    if (event.detail.target !== content) {
+      return;
+    }
+    var trigger = event.detail.elt;
+    if (trigger.classList.contains("trip-item-edit")) {
+      opener = trigger;
+      content.replaceChildren();
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+      title.focus();
+      status.textContent = "Loading closet items…";
+    } else {
+      status.textContent = "Saving swap…";
+    }
+    status.hidden = false;
+  });
+
+  dialog.addEventListener("htmx:beforeOnLoad", function (event) {
+    var form = event.detail.elt;
+    if (form.dataset.tripSwapReturn && event.detail.xhr.getResponseHeader("HX-Refresh") === "true") {
+      window.history.replaceState(window.history.state, "", form.dataset.tripSwapReturn);
+    }
+  });
+
+  document.addEventListener("htmx:afterRequest", function (event) {
+    if (event.detail.target !== content || !dialog.open) {
+      return;
+    }
+    if (!event.detail.xhr.status) {
+      status.textContent = "The connection was interrupted. Try again.";
+    } else if (event.detail.failed && !content.querySelector("[role='alert']")) {
+      status.textContent = "The swap couldn't be loaded. Close the picker and try again.";
+    } else {
+      status.hidden = true;
+    }
+  });
+
+  content.addEventListener("htmx:afterSwap", function () {
+    var alert = content.querySelector("[role='alert']");
+    if (alert && dialog.open) {
+      alert.focus();
+    }
+  });
+
+  dialog.addEventListener("click", function (event) {
+    if (event.target.closest("[data-trip-swap-close]")) {
+      dialog.close();
+    }
+  });
+
+  dialog.addEventListener("close", function () {
+    if (opener) {
+      opener.focus();
+      opener = null;
+    }
+  });
+})();

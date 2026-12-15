@@ -417,6 +417,20 @@
 
 ---
 
+### US-8.4 Swap one item in a trip outfit
+
+**Personas**: P2 · **Size**: M · **Refs**: [Trip outfit item swaps](../requirements/trip-outfit-swap.md), FR-6.4, BR-PV1 to BR-PV3
+
+**As a** traveler, **I want** to replace one planned item with something from the same closet category, **so that** I can choose exactly what I wear that day.
+
+**Acceptance criteria**
+
+- Edit opens a keyboard-accessible chooser of other active items in the same category. It explains when none are available and offers a way back.
+- Saving replaces the selected garment for that day and updates the packing checklist, wear matrix, totals, and gap suggestions. Other outfits retain their items.
+- An invalid or stale selection keeps both saved versions. The previous plan is read-only and can be restored to undo the swap.
+
+---
+
 ## EPIC-9: Cross-Cutting (FR-9, failures)
 
 ### US-9.1 Know what is sent to OpenAI
@@ -510,7 +524,7 @@ These link stories across epics. They are good demo scripts and testing-week sce
 | FR-5 Trip planner | US-5.1, US-5.2, US-5.3, US-5.4, US-5.5, US-5.6, US-5.7 |
 | FR-6 Packing optimizer | US-6.1, US-6.2, US-6.3, US-6.4, US-6.5 |
 | FR-7 Gap finder | US-7.1, US-7.2 (also US-3.1, US-4.2, US-6.5) |
-| FR-8 Explain and refine | US-8.1, US-8.2, US-8.3 (FR-8.1 explanations: common rule for all outfit stories) |
+| FR-8 Explain and refine | US-8.1, US-8.2, US-8.3, US-8.4 (FR-8.1 explanations: common rule for all outfit stories) |
 | FR-9 Cross-cutting guardrails | US-9.1, US-9.2, US-9.3, US-9.4, US-9.5 (FR-9.4 prompt injection also in US-3.2, US-5.1, US-8.1) |
 
 ## Coverage: Personas to Stories
@@ -518,7 +532,7 @@ These link stories across epics. They are good demo scripts and testing-week sce
 | Persona | Stories |
 | --- | --- |
 | P1 Jordan (Everyday) | US-1.1–1.6, US-2.1–2.3, US-3.1–3.6, US-7.1, US-8.2, US-9.1–9.4 |
-| P2 Priya (Traveler) | US-1.1–1.6, US-2.1–2.3, US-3.5, US-4.3, US-5.1–5.7, US-6.1–6.5, US-7.1, US-7.2, US-8.1, US-8.3, US-9.1–9.5 |
+| P2 Priya (Traveler) | US-1.1–1.6, US-2.1–2.3, US-3.5, US-4.3, US-5.1–5.7, US-6.1–6.5, US-7.1, US-7.2, US-8.1, US-8.3, US-8.4, US-9.1–9.5 |
 | P3 Marcus (Occasion) | US-1.1–1.6, US-2.1–2.3, US-4.1–4.4, US-7.1, US-7.2, US-8.2, US-9.1–9.5 |
 
 ## Summary

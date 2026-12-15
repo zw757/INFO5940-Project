@@ -15,7 +15,7 @@
 
 | Section | Contents |
 | --- | --- |
-| Header | "View previous version" and, on that view, "Restore this version" (BR-PV2, BR-PV3). Title (cities), dates, luggage, "Weather as of [date]" with "Refresh weather", "Re-plan this trip" (shown after closet changes, BR-ST3), "Changed: day 2 — reason" banner after a refinement |
+| Header and actions | Title (cities), dates, luggage, "View previous version" and, on that view, "Restore this version" (BR-PV2, BR-PV3). "Refresh weather", "Re-plan this trip" (shown after closet changes, BR-ST3), and a "Changed: day 2 — reason" banner after a refinement |
 | Day cards | Per day: date, city or "Barcelona → Madrid", weather per city with its label ("forecast" or "based on typical weather"), places and their dress notes, outfit card (item photos, explanation, `rating_form`), `to_buy_card` when the day has a gap, "removed from closet" marks, weather-mismatch warning after a refresh |
 | Packing checklist | Items grouped by category with checkboxes (client-side only), bulk per item, "Wear on travel day" group, total "10 of 24 points", "5 different outfits". Over budget: red "Over budget by X points", the items making up the excess, the suggested luggage size and re-wear change |
 | Outfit matrix (US-6.2) | Table: rows are items, columns are days, a dot where worn. Scrolls horizontally on phones |

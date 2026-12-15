@@ -1,4 +1,5 @@
 {# U4 components (FD frontend-components). No inline scripts or styles. #}
+{% from "icons.html" import icon %}
 {% macro luggage_cards(choices, selected, prefix) -%}
 <fieldset data-testid="{{ prefix }}-luggage-choices">
   <legend>Luggage</legend>
@@ -17,7 +18,7 @@
 </div>
 {%- endmacro %}
 
-{% macro day_card(day, misfit_text) -%}
+{% macro day_card(day, misfit_text, editable_trip_id=none) -%}
 {# One full-width row per day: facts on the left, the outfit on the right. Long text
    (the AI's explanation and the venue tips) is behind "Why this outfit". #}
 <div>
@@ -47,7 +48,13 @@
       <ul class="item-grid" data-testid="trip-day-items">
         {% for item in day.items %}
         <li class="item-card" data-testid="trip-day-item" data-item-id="{{ item.id }}">
-          <span class="cutout"><img src="{{ item.photo_url or '/static/placeholder.svg' }}" alt="{{ item.description }}" loading="lazy"></span>
+          <span class="cutout">
+            <img src="{{ item.photo_url or '/static/placeholder.svg' }}" alt="{{ item.description }}" loading="lazy">
+            {% if editable_trip_id %}
+            {% set swap_url = "/trips/" ~ editable_trip_id ~ "/days/" ~ day.number ~ "/items/" ~ item.id ~ "/swap" %}
+            <a class="round-button trip-item-edit" href="{{ swap_url }}" hx-get="{{ swap_url }}" hx-target="#trip-swap-content" hx-sync="#trip-swap-content:replace" aria-haspopup="dialog" aria-label="Edit {{ item.description }} on day {{ day.number }}" title="Edit item" data-testid="trip-item-edit">{{ icon("edit") }}</a>
+            {% endif %}
+          </span>
           <p>{{ item.description | sentence }}{% if item.removed %} <small class="badge" data-testid="trip-item-removed">removed from closet</small>{% endif %}</p>
         </li>
         {% endfor %}

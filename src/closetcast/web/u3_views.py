@@ -48,6 +48,11 @@ class ItemView:
     photo_url: str | None
     removed: bool
 
+    @classmethod
+    def from_closet_item(cls, item: ClosetItem) -> ItemView:
+        photo = f"/closet/{item.id}/image" if item.photo_ref else None
+        return cls(item.id, item.description, photo, item.deleted)
+
 
 @dataclass(frozen=True)
 class OutfitView:
@@ -163,8 +168,7 @@ class OutfitViews:
         found = self._cache[item_id]
         if found is None:
             return ItemView(id=item_id, description="Unknown item", photo_url=None, removed=True)
-        photo = f"/closet/{found.id}/image" if found.photo_ref else None
-        return ItemView(found.id, found.description, photo, found.deleted)
+        return ItemView.from_closet_item(found)
 
     def card(
         self,

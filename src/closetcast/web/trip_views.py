@@ -297,7 +297,6 @@ class PlanView:
     over_budget: OverflowView | None
     matrix: MatrixView
     gaps: list[GapSuggestion]
-    weather_as_of: str
     changed: list[tuple[int, str]]
     notes: list[str]
     removed_items: bool = False
@@ -416,7 +415,6 @@ def plan_view(
         over_budget=over,
         matrix=MatrixView(numbers, matrix_rows),
         gaps=list(plan.gaps),
-        weather_as_of=f"{plan.weather_as_of.astimezone():%b} {plan.weather_as_of.astimezone().day}",
         changed=changed,
         notes=list(plan.notes),
         removed_items=any(i.removed for d in days for i in d.items),

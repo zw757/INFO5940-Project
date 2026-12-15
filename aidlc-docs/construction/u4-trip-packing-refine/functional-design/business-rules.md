@@ -29,7 +29,7 @@
 | --- | --- |
 | BR-TW1 | For each day and city: forecast if the date is within 16 days of today (today per the timezone setting, BR-TZ1), otherwise the 5-year average of the same calendar dates, labeled "based on typical weather". Each day carries its own label, so a trip can cross the boundary (D5) |
 | BR-TW2 | Repeated lookups for the same city and date use U1's cache |
-| BR-TW3 | Weather used for planning is saved with the trip, with "Weather as of [date]". "Refresh weather" updates only the numbers and labels, then re-checks each day's outfit with `check_weather_fit` and lists the days that no longer fit. It never re-plans automatically [Q19 = A] |
+| BR-TW3 | Weather used for planning and its fetch timestamp are saved with the trip. "Refresh weather" updates the numbers and labels, then re-checks each day's outfit with `check_weather_fit` and lists the days that no longer fit. It never re-plans automatically [Q19 = A, timestamp display removed in the U4 page follow-up] |
 
 ## Capsule selection (plain code, no AI) [Q1 = A]
 
@@ -92,6 +92,7 @@
 | BR-TR4 | If the feedback names specific days ("day 2", "on Tuesday", "March 15"), changing any other day is rejected: one retry, then `REFINEMENT_OUT_OF_SCOPE` and the previous plan is kept. Trip-wide feedback ("no skirts this trip") may change any day |
 | BR-TR5 | An item not in the closet is rejected and retried once; if it fails again, the previous plan is kept and the user sees an error (US-8.3) |
 | BR-TR6 | After a successful refinement, packing re-runs (BR-PK4) and the gaps are recomputed. The page shows "Changed: day 2 — [reason]" (`last_changed_days`). The replaced plan becomes the previous version (D16, BR-PV1) |
+| BR-TR7 | A manual swap (US-8.4) replaces a single item on a single day with a different active item from the same category. Reject stale edits and newly introduced outfit or re-wear violations. Keep other outfits in place and apply the same packing and version updates as BR-TR6. The swap uses local data. |
 
 ## Saved trips and closet changes (US-5.7) [Q18 = A]
 

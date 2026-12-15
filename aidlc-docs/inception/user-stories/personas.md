@@ -54,6 +54,8 @@ These three personas come from the target users in `docs/vision.md` (Everyday dr
 
 **Quote**: "I want to open my suitcase and know every piece has a job."
 
+**Trip outfit swaps**: Choose the replacement for a single garment while keeping the rest of the trip in place (US-8.4).
+
 ---
 
 ## P3: Marcus Okafor — the Occasion Attendee

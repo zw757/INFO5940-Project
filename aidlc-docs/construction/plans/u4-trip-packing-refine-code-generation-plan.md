@@ -122,6 +122,14 @@
 - [x] **Step 18: Pages** (FD frontend-components; U4-U1 to U4)
   - `web/routes/trips.py`, `web/templates/trips/` (list, new, review, trip page with job progress, day cards, checklist, matrix, Buy before you go, packing rules, refine box, previous-version view and restore, "Jump to" bar). `data-testid` on every interactive element; no inline scripts.
   - [x] Day-card layout follow-up: place the day number and date above each card's left edge. Checked all five rendered headings and jump targets in the multi-city fixture. Trip-page and vendored-asset tests passed (20 tests).
+  - [x] Add a short vertical connector near the left edge between consecutive day cards. Trip-page and vendored-asset tests passed (20 tests).
+  - [x] Remove the weather timestamp and visible section heading above the trip day cards. Verified the rendered page and passed 20 focused tests.
+  - [x] US-8.4. Persist a validated one-item same-category swap through the trip version transaction and recompute packing and gaps.
+  - [x] US-8.4. Add accessible Edit links and a server-rendered chooser to the trip pages.
+  - [x] US-8.4. Replace the visible Edit label with a pencil icon. Verified that the links retain their accessible names. All 22 focused tests passed.
+  - [x] US-8.4. Open the same-category chooser as a dialog on the trip page with the standalone form as a fallback.
+  - [x] Verified the dialog's HTML responses and successful save in integration tests. Confirmed the live chooser returns HTTP 200 after restarting ClosetCast.
+  - [x] US-8.4. Verified the swap, invalid and stale requests, and restore. Property tests cover preserving the outfit size and the other item positions. The 188 focused tests, Ruff and strict mypy passed.
   - Done: `web/trip_views.py` (view models and form parsing, no AI or network), `web/routes/trips.py` (`TripPages`, `build_trips_router`; replaces the `/trips` placeholder), templates `trips/` (list, new, review, plan, progress, unreadable, macros). The web PDF route `/trips/parse` gets the PDF body limit. Progress partial sends `HX-Refresh` when planning ends. Deviation: gaps are shown once in the trip-level "Buy before you go" section; day cards show the uncovered notes. Full suite: 1093 passed; ruff and mypy strict clean.
 - [x] **Step 19: Page tests** (U4-P7, U4-U1 to U3)
   - HTML checks on every page (alt, labels, one `h1`, `lang`), security headers, timing tests (trips list with 50 trips, saved 14-day trip, review page in 1 s or less), progress polling partial.

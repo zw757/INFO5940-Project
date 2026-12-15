@@ -19,15 +19,19 @@ from closetcast.agent.engine import AgentEngine
 from closetcast.db.closet import ClosetRepository
 from closetcast.db.jobs import JobRepository
 from closetcast.db.trips import TripRepository
+from closetcast.domain.capsule import excused_for
 from closetcast.domain.clock import Clock
 from closetcast.domain.errors import (
     CityNotFoundError,
+    ClosetCastError,
     FieldProblem,
     LLMOutputInvalidError,
     PlanNotFoundError,
     TripNotReadyError,
+    ValidationFailedError,
 )
 from closetcast.domain.models import (
+    ClosetItem,
     Job,
     JobState,
     JobType,
@@ -36,12 +40,15 @@ from closetcast.domain.models import (
     RewearRules,
     Trip,
     TripDayContext,
+    TripDayOutfit,
     TripItinerary,
     TripPlan,
     TripStatus,
     TripSummary,
     UnreadableTrip,
 )
+from closetcast.domain.trip_checks import TripChecks, swap_outfit_item, validate_swap
+from closetcast.domain.trip_versions import plan_revision
 from closetcast.domain.weather_rules import check_weather_fit
 from closetcast.services.deadline import Deadline
 from closetcast.services.gaps import GapService
@@ -55,6 +62,7 @@ from closetcast.services.itinerary import (
     pdf_itinerary_text,
     with_start_date,
 )
+from closetcast.services.profile import ProfileService
 from closetcast.services.trip_context import TripContextBuilder, refresh_weather
 from closetcast.services.trip_planning import (
     finish_plan,
@@ -93,6 +101,13 @@ class WeatherRefresh:
     days_not_fitting: tuple[int, ...]
 
 
+@dataclass(frozen=True)
+class SwapChoices:
+    original: ClosetItem
+    items: list[ClosetItem]
+    revision: str
+
+
 class TripService:
     def __init__(
         self,
@@ -108,12 +123,14 @@ class TripService:
         gaps: GapService,
         deadline: Deadline,
         clock: Clock,
+        profile: ProfileService,
     ) -> None:
         self._trips = trips
         self._jobs = jobs
         self._enqueue = enqueue
         self._context = context
         self._closet = closet
+        self._profile = profile
         self._parser = parser
         self._builder = builder
         self._geocoder = geocoder
@@ -268,6 +285,86 @@ class TripService:
     def delete(self, trip_id: int) -> None:
         self._trips.delete(trip_id)
 
+    # ------------------------------------------------------------- manual outfit swap
+
+    def _swap_target(
+        self, trip: Trip, day_number: int, item_id: int
+    ) -> tuple[TripPlan, TripDayOutfit]:
+        self._not_planning(trip)
+        plan = trip.plan
+        if plan is None:
+            raise PlanNotFoundError()
+        if not 1 <= day_number <= len(plan.days):
+            raise ClosetCastError(code="TRIP_PLAN_CHANGED")
+        outfit = plan.outfit(day_number)
+        if item_id not in outfit.item_ids:
+            raise ClosetCastError(code="TRIP_PLAN_CHANGED")
+        return plan, outfit
+
+    def swap_choices(self, trip_id: int, day_number: int, item_id: int) -> SwapChoices:
+        trip = self.get_trip(trip_id)
+        _, outfit = self._swap_target(trip, day_number, item_id)
+        original = self._closet.get(item_id, include_deleted=True)
+        if original is None:
+            raise ValidationFailedError("We couldn't find the category for this item.")
+        items = [
+            item
+            for item in self._closet.all_items()
+            if item.category == original.category and item.id not in outfit.item_ids
+        ]
+        return SwapChoices(original, items, plan_revision(trip))
+
+    def swap_item(
+        self, trip_id: int, day_number: int, item_id: int, replacement_id: int, revision: str
+    ) -> Trip:
+        """Save the manual swap, packing outputs and previous version together."""
+        self.get_trip(trip_id)  # sync a finished planning job before the write
+
+        def build(current: Trip) -> tuple[TripItinerary, TripPlan]:
+            plan, outfit = self._swap_target(current, day_number, item_id)
+            if plan_revision(current) != revision:
+                raise ClosetCastError(code="TRIP_PLAN_CHANGED")
+            closet = self._closet.all_items(include_deleted=True)
+            by_id = {item.id: item for item in closet}
+            original, replacement = by_id.get(item_id), by_id.get(replacement_id)
+            if original is None:
+                raise ValidationFailedError("We couldn't find the category for this item.")
+            if replacement is None:
+                raise ValidationFailedError(
+                    "That item is no longer available. Choose another item."
+                )
+            changed = swap_outfit_item(outfit, original, replacement)
+            outfits = list(plan.outfits)
+            outfits[day_number - 1] = changed
+            active = [item for item in closet if not item.deleted]
+            checks = TripChecks(
+                days=plan.days,
+                closet=closet,
+                allowed=frozenset(item.id for item in active),
+                rules=current.itinerary.rewear,
+                sensitivity=self._profile.get().sensitivity,
+                distinct_target=0,
+                excused=excused_for(plan.days, active),
+            )
+            validate_swap(plan.outfits, outfits, checks)
+            updated = finish_plan(
+                current,
+                current.itinerary,
+                plan.days,
+                outfits,
+                plan.capsule,
+                closet,
+                active,
+                self._gaps,
+                self._clock.now(),
+                last_changed_days=(day_number,),
+                notes=plan.notes,
+            )
+            return current.itinerary, updated
+
+        with trip_log("swap_trip_item"):
+            return self._trips.save_plan(trip_id, build)
+
     # ------------------------------------------------------------- F5: refresh weather
 
     async def refresh_weather(self, trip_id: int) -> WeatherRefresh:
@@ -294,6 +391,8 @@ class TripService:
             log.update(days=len(days), days_not_fitting=len(misfits))
 
             def update(current: Trip) -> TripPlan:
+                if current.plan != trip.plan:
+                    raise ClosetCastError(code="TRIP_PLAN_CHANGED")
                 assert current.plan is not None
                 return current.plan.model_copy(
                     update={"days": tuple(days), "weather_as_of": weather_as_of(days)}

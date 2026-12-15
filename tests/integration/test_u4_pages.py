@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +19,9 @@ from sqlmodel import select
 from starlette.testclient import TestClient
 
 from closetcast.db.tables import TripRow
+from closetcast.domain.closet import tags_of
 from closetcast.domain.errors import CATALOG
+from closetcast.domain.models import Category
 from tests.integration.u2_support import HDR, container_of, finish_jobs
 from tests.integration.u4_support import build_u4_client
 from tests.support.a11y import check_page
@@ -133,6 +136,122 @@ def test_refine_restore_and_previous_version(app: TestClient, llm: SolvingLLM) -
     assert days.findall(restored) == days.findall(before)
 
 
+def test_swap_one_trip_item_and_restore(app: TestClient, llm: SolvingLLM) -> None:
+    url = plan(app, llm)
+    container = container_of(app)
+    saved = container.trips.get_trip(trip_id(url))
+    assert saved.plan is not None
+    outfit = saved.plan.outfit(2)
+    worn = [container.closet.get_item(item_id) for item_id in outfit.item_ids]
+    original = next(item for item in worn if item.category == Category.TOP)
+    other_category = next(item for item in worn if item.category != original.category)
+    wrong_category = container.closet.add_manual(tags_of(other_category))
+    replacement = container.closet.add_manual(tags_of(original))
+    removed = container.closet.add_manual(tags_of(original))
+    edit_url = f"{url}/days/2/items/{original.id}/swap"
+    html = page(app.get(url))
+    assert f'href="{edit_url}"' in html and 'data-testid="trip-item-edit"' in html
+    assert f'hx-get="{edit_url}" hx-target="#trip-swap-content"' in html
+    assert '<dialog id="trip-swap-dialog"' in html
+    chooser = page(app.get(edit_url))
+    revision = dict(FIELD.findall(chooser))["revision"]
+    choices = set(re.findall(r'name="replacement_id" value="(\d+)"', chooser))
+    assert {str(replacement.id), str(removed.id)} <= choices
+    assert str(wrong_category.id) not in choices
+    assert not (choices & {str(item.id) for item in worn})
+    assert f'href="{url}#trip-day-2-heading"' in chooser
+
+    modal_headers = {"HX-Request": "true", "HX-Target": "trip-swap-content"}
+    modal = app.get(edit_url, headers=modal_headers)
+    assert modal.status_code == 200 and check_page(modal.text, full_page=False) == []
+    assert "<html" not in modal.text and f'hx-post="{edit_url}"' in modal.text
+    assert set(re.findall(r'name="replacement_id" value="(\d+)"', modal.text)) == choices
+
+    container.closet.delete_item(removed.id)
+    for invalid in (original.id, wrong_category.id, removed.id):
+        response = post(app, edit_url, {"revision": revision, "replacement_id": invalid})
+        assert 'data-testid="trip-swap-form"' in page(response, 422)
+        assert container.trips.get_trip(saved.id) == saved
+    invalid_response = app.post(
+        edit_url,
+        data={"revision": revision, "replacement_id": removed.id},
+        headers=HDR | modal_headers,
+    )
+    assert invalid_response.status_code == 422
+    assert '<p class="notice" role="alert"' in invalid_response.text
+    assert "<html" not in invalid_response.text
+    assert 'data-testid="trip-swap-form"' in invalid_response.text
+    assert (
+        app.post(
+            edit_url, data={"revision": revision, "replacement_id": replacement.id}
+        ).status_code
+        == 403
+    )
+
+    ai_calls = (len(llm.turns), len(llm.structured_calls))
+    response = app.post(
+        edit_url,
+        data={"revision": revision, "replacement_id": replacement.id},
+        headers=HDR | modal_headers,
+    )
+    assert response.status_code == 204 and response.headers["HX-Refresh"] == "true"
+    revised = container.trips.get_trip(saved.id)
+    assert revised.plan is not None and revised.previous is not None
+    assert revised.previous.plan == saved.plan
+    assert revised.plan.outfit(1) == saved.plan.outfit(1)
+    assert revised.plan.outfits[2:] == saved.plan.outfits[2:]
+    assert original.id not in revised.plan.outfit(2).item_ids
+    assert replacement.id in revised.plan.outfit(2).item_ids
+    assert replacement.description in revised.plan.outfit(2).explanation
+    assert replacement.id in {item.item_id for item in revised.plan.packing.checklist}
+    assert next(
+        row.days for row in revised.plan.packing.matrix if row.item_id == replacement.id
+    ) == (2,)
+    assert 'data-testid="trip-day-changed"' in page(app.get(url))
+    assert 'data-testid="trip-item-edit"' not in page(app.get(f"{url}?version=previous"))
+
+    stale = post(app, edit_url, {"revision": revision, "replacement_id": replacement.id})
+    assert "This trip changed." in page(stale, 409)
+    assert container.trips.get_trip(saved.id) == revised
+    assert post(app, f"{url}/restore").status_code == 303
+    assert container.trips.get_trip(saved.id).plan == saved.plan
+
+    for item_id in choices - {str(removed.id)}:
+        container.closet.delete_item(int(item_id))
+    empty = page(app.get(edit_url))
+    assert 'data-testid="trip-swap-empty"' in empty
+    assert 'data-testid="trip-swap-save"' not in empty
+    assert f'href="{url}#trip-day-2-heading"' in empty
+    assert (len(llm.turns), len(llm.structured_calls)) == ai_calls
+
+
+def test_concurrent_swaps_from_the_same_plan_only_save_once(
+    app: TestClient, llm: SolvingLLM
+) -> None:
+    url = plan(app, llm)
+    container = container_of(app)
+    saved = container.trips.get_trip(trip_id(url))
+    assert saved.plan is not None
+    requests = []
+    for day_number in (1, 2):
+        original = next(
+            item
+            for item in map(container.closet.get_item, saved.plan.outfit(day_number).item_ids)
+            if item.category == Category.TOP
+        )
+        replacement = container.closet.add_manual(tags_of(original))
+        edit_url = f"{url}/days/{day_number}/items/{original.id}/swap"
+        revision = dict(FIELD.findall(page(app.get(edit_url))))["revision"]
+        requests.append((edit_url, {"revision": revision, "replacement_id": replacement.id}))
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = [pool.submit(post, app, path, data) for path, data in requests]
+        assert sorted(response.result().status_code for response in responses) == [303, 409]
+    revised = container.trips.get_trip(saved.id)
+    assert revised.previous is not None and revised.previous.plan == saved.plan
+    assert revised.plan is not None and len(revised.plan.last_changed_days) == 1
+
+
 def test_settings_replan_and_progress_partial(app: TestClient, llm: SolvingLLM) -> None:
     """US-6.3: "Save and re-plan" shows progress; the partial reloads the page when done."""
     url = plan(app, llm)
@@ -144,6 +263,7 @@ def test_settings_replan_and_progress_partial(app: TestClient, llm: SolvingLLM) 
     assert post(app, f"{url}/settings", rules).status_code == 303
     html = page(app.get(url))
     assert 'data-testid="trip-progress"' in html and 'data-testid="trip-last-good-note"' in html
+    assert 'data-testid="trip-item-edit"' not in html
     assert 'data-testid="trip-settings-form"' not in html  # no edits while planning
     partial = app.get(f"{url}/progress")
     assert partial.status_code == 200 and "HX-Refresh" not in partial.headers

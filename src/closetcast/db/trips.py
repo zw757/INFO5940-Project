@@ -174,7 +174,9 @@ class TripRepository:
         assert isinstance(trip, Trip)
         return trip
 
-    def _row(self, session: Session, trip_id: int) -> TripRow:
+    def _row_for_update(self, session: Session, trip_id: int) -> TripRow:
+        # Serialize the read and write so concurrent edits see the newest saved plan.
+        session.connection().exec_driver_sql("BEGIN IMMEDIATE")
         row = session.get(TripRow, trip_id)
         if row is None:
             raise NotFoundError()
@@ -182,15 +184,14 @@ class TripRepository:
 
     def update_draft(self, trip_id: int, itinerary: TripItinerary) -> Trip:
         """Edit the days and settings of a trip that has no plan yet (BR-IT5)."""
-        now = self._clock.now()
         with self._db.session_scope() as session:
-            row = self._row(session, trip_id)
+            row = self._row_for_update(session, trip_id)
             if row.status == TripStatus.PLANNING.value:
                 raise TripNotReadyError()
             if row.plan is not None:
                 raise ValueError("a planned trip changes through a new plan")
             self._set_itinerary(row, itinerary)
-            row.updated_at = now
+            row.updated_at = self._clock.now()
             session.add(row)
             trip = self._read(row)
         assert isinstance(trip, Trip)
@@ -199,7 +200,7 @@ class TripRepository:
     def start_planning(self, trip_id: int, job_id: int) -> None:
         """Mark the trip as planning. ``TRIP_NOT_READY`` if a job already runs."""
         with self._db.session_scope() as session:
-            row = self._row(session, trip_id)
+            row = self._row_for_update(session, trip_id)
             if row.status == TripStatus.PLANNING.value:
                 raise TripNotReadyError()
             row.status = TripStatus.PLANNING.value
@@ -211,7 +212,7 @@ class TripRepository:
     def mark_failed(self, trip_id: int, error_code: str) -> None:
         """A failed attempt: the last good plan, if any, stays (Q2, BR-PV1)."""
         with self._db.session_scope() as session:
-            row = self._row(session, trip_id)
+            row = self._row_for_update(session, trip_id)
             row.status = TripStatus.FAILED.value
             row.error_code = error_code[:40]
             row.updated_at = self._clock.now()
@@ -234,9 +235,8 @@ class TripRepository:
         ``build(trip)`` returns the itinerary and plan to save; it may read other tables
         but must not write. If it raises, nothing changes.
         """
-        now = self._clock.now()
         with self._db.session_scope() as session:
-            row = self._row(session, trip_id)
+            row = self._row_for_update(session, trip_id)
             current = self._read(row)
             if isinstance(current, UnreadableTrip):
                 # Re-planning an unreadable trip starts from its itinerary, with no versions.
@@ -249,6 +249,7 @@ class TripRepository:
                     updated_at=row.updated_at,
                 )
             itinerary, plan = build(current)
+            now = self._clock.now()
             trip = save_new(current, itinerary, plan.model_copy(update={"saved_at": now}), now)
             self._write(session, row, trip)
         return trip
@@ -258,13 +259,12 @@ class TripRepository:
 
         ``regap(trip)`` recomputes gaps for the restored plan; it must not write.
         """
-        now = self._clock.now()
         with self._db.session_scope() as session:
-            row = self._row(session, trip_id)
+            row = self._row_for_update(session, trip_id)
             current = self._read(row)
             if isinstance(current, UnreadableTrip):
                 raise PlanNotFoundError()
-            trip = regap(restore(current, now))
+            trip = regap(restore(current, self._clock.now()))
             self._write(session, row, trip)
         return trip
 
@@ -274,7 +274,7 @@ class TripRepository:
         ``TRIP_NOT_READY`` while planning; ``PLAN_NOT_FOUND`` when there is no readable plan.
         """
         with self._db.session_scope() as session:
-            row = self._row(session, trip_id)
+            row = self._row_for_update(session, trip_id)
             current = self._read(row)
             if isinstance(current, UnreadableTrip) or current.plan is None:
                 raise PlanNotFoundError()
@@ -289,7 +289,7 @@ class TripRepository:
     def delete(self, trip_id: int) -> None:
         """Delete a trip and its index rows (U4-SC1)."""
         with self._db.session_scope() as session:
-            row = self._row(session, trip_id)
+            row = self._row_for_update(session, trip_id)
             replace_index(session, PlanKind.TRIP, trip_id, (), ())
             session.delete(row)
 

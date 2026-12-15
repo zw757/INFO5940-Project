@@ -35,7 +35,7 @@ from closetcast.domain.models import (
 )
 from closetcast.domain.packing import pack
 from closetcast.domain.rewear import conflicts
-from closetcast.domain.trip_checks import distinct_bases, merge_changed
+from closetcast.domain.trip_checks import distinct_bases, merge_changed, swap_outfit_item
 from tests.strategies.u3 import texts
 from tests.strategies.u4 import day_slots, itineraries, rewear_rules, slot_items
 
@@ -78,6 +78,29 @@ def assignment_exists(
 
 
 small_trips = st.tuples(slot_items(max_per_category=2), day_slots(max_days=3), rewear_rules())
+
+
+@given(
+    st.lists(st.integers(min_value=1, max_value=1000), min_size=2, max_size=11, unique=True),
+    st.sampled_from(list(Category)),
+    st.integers(min_value=0, max_value=9),
+)
+def test_swap_preserves_size_and_other_item_positions(
+    ids: list[int], category: Category, index: int
+) -> None:
+    worn, replacement_id = ids[:-1], ids[-1]
+    index %= len(worn)
+    original = ClosetItem(
+        id=worn[index], category=category, warmth=2, rain_suitable=False, formality=2
+    )
+    replacement = original.model_copy(update={"id": replacement_id})
+    outfit = TripDayOutfit(day_number=1, item_ids=tuple(worn), explanation="Original outfit.")
+
+    changed = swap_outfit_item(outfit, original, replacement)
+
+    assert changed.day_number == outfit.day_number
+    assert changed.item_ids == (*worn[:index], replacement_id, *worn[index + 1 :])
+    assert swap_outfit_item(changed, replacement, original).item_ids == outfit.item_ids
 
 
 @given(small_trips)

@@ -45,6 +45,9 @@ CATALOG: dict[str, ErrorSpec] = {
     "TRIP_DATES_INVALID": ErrorSpec(422, "Trip days must have consecutive dates with no repeats."),
     "TRIP_TOO_LONG": ErrorSpec(422, "Trips can be up to 14 days."),
     "TRIP_NOT_READY": ErrorSpec(409, "This trip is still being planned."),
+    "TRIP_PLAN_CHANGED": ErrorSpec(
+        409, "This trip changed. Review the current outfit and try again."
+    ),
     "REFINEMENT_OUT_OF_SCOPE": ErrorSpec(
         422,
         "Your feedback named specific days, but other days changed. Your previous plan was kept.",

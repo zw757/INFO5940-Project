@@ -16,7 +16,8 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Path, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
-from pydantic import ValidationError
+from pydantic import BaseModel, Field, ValidationError
+from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import FormData, UploadFile
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -43,6 +44,7 @@ from closetcast.web.forms import form_values, problems_of
 from closetcast.web.routes.pages import JOB_POLL_SECONDS, ensure_ai_allowed
 from closetcast.web.templating import Alert, PageContext, render
 from closetcast.web.trip_views import (
+    CATEGORY_WORDS,
     MISFIT_TEXT,
     STATUS_WORDS,
     DayRow,
@@ -55,9 +57,12 @@ from closetcast.web.trip_views import (
     rule_rows,
     rules_from_form,
 )
+from closetcast.web.u3_views import ItemView
 
 PAGE_PDF_PATH = "/trips/parse"  # takes a PDF upload: its own body limit (main.py)
 RecordId = Annotated[int, Path(gt=0, le=2**62)]
+DayNumber = Annotated[int, Path(ge=1, le=MAX_TRIP_DAYS)]
+SWAP_PATH = "/trips/{trip_id}/days/{day_number}/items/{item_id}/swap"
 SETUP_LINKS = {
     "PROFILE_MISSING": ("/profile", "Set up your profile"),
     "CLOSET_EMPTY": ("/closet", "Add clothes"),
@@ -66,6 +71,18 @@ NOT_FOUND_TEXT = "We couldn't find trip days in this text. Add the days yourself
 CUT_TEXT = "Your itinerary was longer than 14 days, so it was cut after day 14."
 START_HINT = "The itinerary has no full dates. Choose the first day of the trip."
 EXAMPLES = ("swap the blazer on day 2 for something warmer", "no skirts this trip")
+
+
+class SwapForm(BaseModel):
+    replacement_id: int = Field(gt=0, le=2**62)
+    revision: str = Field(min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")
+
+
+def _swap_dialog(request: Request) -> bool:
+    return (
+        request.headers.get("HX-Request") == "true"
+        and request.headers.get("HX-Target") == "trip-swap-content"
+    )
 
 
 def alert_of(error: ClosetCastError) -> Alert:
@@ -249,6 +266,42 @@ class TripPages:
         extra = {"saved": trip, "can_replan": trip.itinerary is not None}
         page = PageContext(trip.title or "Trip", "trips", extra=extra)
         return self._render(request, "trips/unreadable.html", page)
+
+    def swap_page(
+        self,
+        request: Request,
+        trip_id: int,
+        day_number: int,
+        item_id: int,
+        error: ClosetCastError | None = None,
+    ) -> HTMLResponse:
+        in_dialog = _swap_dialog(request)
+        try:
+            choices = self._container.trips.swap_choices(trip_id, day_number, item_id)
+        except ClosetCastError as exc:
+            if not in_dialog:
+                return self.show(request, trip_id, error=exc)
+            choices, error = None, exc
+        extra = {
+            "in_dialog": in_dialog,
+            "swap_error": alert_of(error) if error else None,
+            "day_number": day_number,
+            "original": choices.original.description if choices else None,
+            "category": CATEGORY_WORDS[choices.original.category] if choices else None,
+            "choices": [ItemView.from_closet_item(item) for item in choices.items]
+            if choices
+            else [],
+            "revision": choices.revision if choices else None,
+            "swap_url": request.url.path,
+            "return_url": f"/trips/{trip_id}#trip-day-{day_number}-heading",
+        }
+        page = PageContext(
+            "Swap an item", "trips", alerts=[alert_of(error)] if error else [], extra=extra
+        )
+        template = "trips/swap_form.html" if in_dialog else "trips/swap.html"
+        response = self._render(request, template, page, error.status if error else 200)
+        response.headers["Cache-Control"] = "no-store"
+        return response
 
     def show(self, request: Request, trip_id: int, **kw: Any) -> HTMLResponse:
         view = self._container.trips.view(trip_id)
@@ -510,6 +563,51 @@ def build_trips_router(templates: Jinja2Templates) -> APIRouter:
             ai=True,
             values=values,
         )
+
+    @router.get(SWAP_PATH, response_class=HTMLResponse)
+    def swap_item_page(
+        trip_id: RecordId,
+        day_number: DayNumber,
+        item_id: RecordId,
+        request: Request,
+        container: ContainerDep,
+    ) -> HTMLResponse:
+        return TripPages(templates, container).swap_page(request, trip_id, day_number, item_id)
+
+    @router.post(SWAP_PATH, response_class=HTMLResponse)
+    async def swap_item(
+        trip_id: RecordId,
+        day_number: DayNumber,
+        item_id: RecordId,
+        request: Request,
+        container: ContainerDep,
+    ) -> Response:
+        pages = TripPages(templates, container)
+        try:
+            data = SwapForm.model_validate(
+                form_values(await _form(request), ("replacement_id", "revision"))
+            )
+        except ValidationError:
+            error = ValidationFailedError("Pick a replacement and try again.")
+            return await run_in_threadpool(
+                pages.swap_page, request, trip_id, day_number, item_id, error
+            )
+        try:
+            await run_in_threadpool(
+                container.trips.swap_item,
+                trip_id,
+                day_number,
+                item_id,
+                data.replacement_id,
+                data.revision,
+            )
+        except ClosetCastError as exc:
+            return await run_in_threadpool(
+                pages.swap_page, request, trip_id, day_number, item_id, exc
+            )
+        if _swap_dialog(request):
+            return Response(status_code=204, headers={"HX-Refresh": "true"})
+        return RedirectResponse(f"/trips/{trip_id}#trip-day-{day_number}-heading", status_code=303)
 
     @router.post("/trips/{trip_id}/restore")
     async def restore(trip_id: RecordId, request: Request, container: ContainerDep) -> Response:

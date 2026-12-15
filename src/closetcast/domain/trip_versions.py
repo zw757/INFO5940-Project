@@ -9,6 +9,7 @@ versions as they were (BR-PV1).
 from __future__ import annotations
 
 from datetime import datetime
+from hashlib import sha256
 
 from closetcast.domain.errors import PlanNotFoundError, TripNotReadyError
 from closetcast.domain.models import (
@@ -18,6 +19,12 @@ from closetcast.domain.models import (
     TripPlan,
     TripStatus,
 )
+
+
+def plan_revision(trip: Trip) -> str:
+    """Identify the displayed trip state for an edit submitted from a saved page."""
+    state = trip.model_dump_json(exclude={"previous"})
+    return sha256(state.encode()).hexdigest()
 
 
 def save_new(trip: Trip, itinerary: TripItinerary, plan: TripPlan, now: datetime) -> Trip:

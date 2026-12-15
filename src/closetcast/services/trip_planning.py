@@ -89,7 +89,7 @@ def trip_needs(trip_id: int, title: str, days: Sequence[TripDayContext]) -> tupl
 
 
 def weather_as_of(days: Sequence[TripDayContext]) -> datetime:
-    """The oldest fetch time of the weather used ("Weather as of", BR-TW3)."""
+    """The oldest fetch time of the weather used for planning (BR-TW3)."""
     return min(w.freshness.fetched_at for d in days for w in d.weather)
 
 
