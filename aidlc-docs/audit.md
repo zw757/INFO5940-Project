@@ -2342,3 +2342,36 @@ results written to /workspaces/INFO5940-Project/data/live-smoke-results.json
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs
 
 ---
+
+## U4 Step 24 - Live Scenarios, Part 1
+**Timestamp**: 2026-12-15T09:40:00Z
+**User Input**: "@emma00701 ➜ /workspaces/INFO5940-Project (u4-trip-packing-refine) $ RUN_LIVE_TESTS=1 uv run pytest -m live tests/live/test_u4_scenarios.py -s -v 2>&1 | tee data/u4-live-scenarios.txt
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /workspaces/INFO5940-Project/.venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'dev' -> deadline=None, print_blob=True
+rootdir: /workspaces/INFO5940-Project
+configfile: pyproject.toml
+plugins: hypothesis-6.173.1, cov-7.1.0, anyio-4.16.0, platformdirs-4.14.10, respx-0.23.1, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 3 items
+
+tests/live/test_u4_scenarios.py::test_the_ten_sample_itineraries 
+U4-Q1: the 10 sample itineraries with the real AI
+  01_weekend_boston: days: 2 (fixture 2), items packed: 4, distinct outfits: 2, over budget: no, problems: none
+  02_lisbon_porto_rail: days: 5 (fixture 5), items packed: 7, distinct outfits: 5, over budget: no, problems: none
+  03_barcelona_week: days: 7 (fixture 7), items packed: 8, distinct outfits: 7, over budget: no, problems: none
+  04_japan_two_cities: days: 6 (fixture 6), items packed: 7, distinct outfits: 6, over budget: no, problems: none
+  05_italy_rail: days: 8 (fixture 8), items packed: 8, distinct outfits: 8, over budget: no, problems: none
+  06_montreal_winter: days: 3 (fixture 3), items packed: 5, distinct outfits: 3, over budget: no, problems: none
+  07_two_week_europe: days: 14 (fixture 14), items packed: 9, distinct outfits: 14, over budget: no, problems: none
+  08_conference_new_york: days: 4 (fixture 4), items packed: 6, distinct outfits: 4, over budget: no, problems: none
+  09_mexico_city_undated: days: 4 (fixture 4), items packed: 6, distinct outfits: 4, over budget: no, problems: none
+  10_singapore_stopover: days: 2 (fixture 2), items packed: 4, distinct outfits: 2, over budget: no, problems: none
+  planned 10/10, planned with a problem 0
+PASSED
+tests/live/test_u4_scenarios.py::test_ai_judged_scenarios"
+**AI Response**: "Recorded section 2 of code/live-results.md: 10 of 10 planned, 0 with a problem, test PASSED, U4-Q1 target met; updated NFR-Q.3 and NFR-Q.4 in build-and-test-summary.md. The AI-judged scenarios and the adversarial test were still running."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs
+
+---

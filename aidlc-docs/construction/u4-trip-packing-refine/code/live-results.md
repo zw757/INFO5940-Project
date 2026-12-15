@@ -3,8 +3,8 @@
 **Unit**: U4 Trip, Packing & Trip Refinement
 **Run by**: Emma Dai, in GitHub Codespaces (go-ahead 2026-12-15T05:20Z)
 **Branch and commit**: `u4-trip-packing-refine`, commit `04fca82` or later (no code changed after `9eb8e7d`)
-**When**: timing reported 2026-12-15T09:15Z; scenarios _to fill_
-**Timezone used**: timing run without `TZ`, so UTC (the real clock; the 7-day itinerary has fixed dates, so this does not change the result); scenarios _to fill_ (Codespaces runs in UTC; the scenario module uses a fixed clock, the timing module the real clock)
+**When**: timing reported 2026-12-15T09:15Z; scenarios (10 samples) reported 2026-12-15T09:40Z
+**Timezone used**: timing run without `TZ`, so UTC (the real clock; the 7-day itinerary has fixed dates, so this does not change the result); scenarios use a fixed clock, so the timezone does not affect them
 **Models**: fast `gpt-6-luna` (itinerary parsing), agent `gpt-6.2-sol` (trip plans, refinement)
 **Inputs**: real OpenAI (key from the gitignored `.env`); the 40-item synthetic closet and profile (no photos, no personal data); a fresh temporary database per run. Timing: real weather, geocoding and Nominatim. Scenarios: fixed weather and the recorded Nominatim responses.
 
@@ -30,18 +30,18 @@ Target: every saved plan has an outfit every day, packs exactly the items worn, 
 
 | Sample | Days | Items packed | Distinct outfits | Over budget | Problems |
 |---|---|---|---|---|---|
-| 01_weekend_boston | | | | | |
-| 02_lisbon_porto_rail | | | | | |
-| 03_barcelona_week (PDF) | | | | | |
-| 04_japan_two_cities | | | | | |
-| 05_italy_rail | | | | | |
-| 06_montreal_winter | | | | | |
-| 07_two_week_europe (PDF) | | | | | |
-| 08_conference_new_york | | | | | |
-| 09_mexico_city_undated | | | | | |
-| 10_singapore_stopover | | | | | |
+| 01_weekend_boston | 2 (fixture 2) | 4 | 2 | No | None |
+| 02_lisbon_porto_rail | 5 (fixture 5) | 7 | 5 | No | None |
+| 03_barcelona_week (PDF) | 7 (fixture 7) | 8 | 7 | No | None |
+| 04_japan_two_cities | 6 (fixture 6) | 7 | 6 | No | None |
+| 05_italy_rail | 8 (fixture 8) | 8 | 8 | No | None |
+| 06_montreal_winter | 3 (fixture 3) | 5 | 3 | No | None |
+| 07_two_week_europe (PDF) | 14 (fixture 14) | 9 | 14 | No | None |
+| 08_conference_new_york | 4 (fixture 4) | 6 | 4 | No | None |
+| 09_mexico_city_undated | 4 (fixture 4) | 6 | 4 | No | None |
+| 10_singapore_stopover | 2 (fixture 2) | 4 | 2 | No | None |
 
-Planned: _to fill_ of 10. Planned with a problem: _to fill_.
+Planned: **10 of 10**. Planned with a problem: **0**. Test result: **PASSED**. **U4-Q1 target met** (every day has an outfit, the packing list holds exactly the items worn, only closet items, no weather rule broken: each is a "problem" if it fails). The 14-day trip packed 9 items for 14 distinct outfits.
 
 ## 3. AI-judged scenarios (U4-Q5): `test_ai_judged_scenarios`
 

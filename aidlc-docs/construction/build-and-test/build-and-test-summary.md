@@ -57,8 +57,8 @@
 |---|---|---|---|
 | NFR-Q.1 tagging accuracy | 85% or more of 60 photos | **Not measured.** `scripts/tagging_labels.csv` has no photos yet. U2's live try-out tagged 6 photos, all judged correct by Katherine Yang | **Open** |
 | NFR-Q.2 no weather-contradicting outfits | 0 of 20 | 0 of 20 with the real AI (U3) | Met |
-| NFR-Q.3 closet faithfulness | 100% | Automated validator and service tests; U4 live samples *pending* | Met in CI |
-| NFR-Q.4 trip-day coverage, packing holds every item worn | 100% on 10 samples | Automated with the fake AI; real AI *pending* (U4 live) | Met in CI |
+| NFR-Q.3 closet faithfulness | 100% | Automated validator and service tests; 10 U4 live samples used only closet items; adversarial itinerary *pending* | Met |
+| NFR-Q.4 trip-day coverage, packing holds every item worn | 100% on 10 samples | 10 of 10 with the real AI, 0 problems (U4 live); also automated with the fake AI in CI | Met |
 | NFR-Q.5 5-day carry-on: 12 items or fewer, 5 or more outfits | Optimizer test | CI test on the 40-item sample closet | Met |
 | NFR-Q.6 "would wear this" | Average 4/5 or more, team and 5 outside testers | **Not measured** | **Open** |
 
