@@ -39,6 +39,57 @@ The partial run checked the photos, label file and key before all 60 were labele
 
 Photos per owner: May Wu ___, Katherine Yang ___, Emma Dai ___. Categories: top ___, bottom ___, dress ___, outerwear ___, shoes ___, accessory ___.
 
+### Katherine Yang's 20 photos
+
+**Status (2026-12-15): prepared, ready for the 60-photo run.** They have not been evaluated, their labels are not yet in `scripts/tagging_labels.csv`, and NFR-Q.1 stays open.
+
+**Set:** `k-01.jpg` to `k-20.jpg`: 4 outerwear, 4 shoes, 3 tops, 3 bottoms, 3 dresses, 3 accessories, by their current labels. All are valid, unique JPEGs under 10 MB with one item and no people. The photos, labels and full source list are in a ZIP for Emma Dai, to be shared privately and kept out of the repository.
+
+**Labeling method**
+
+1. ChatGPT suggested the initial category and primary color labels from the contact sheet (small thumbnails).
+2. Katherine Yang reviewed and confirmed all 20 labels, before any evaluation run on these photos, and confirmed them again on 2026-12-15. Whether this was done from the full-size photos or the contact sheet was not recorded.
+3. Claude Code checked the file names and allowed values only, not whether the labels are right.
+
+Not recorded: the ChatGPT model version, the prompt, and how many suggestions were changed.
+
+**Limitations (report these with the result)**
+
+- **Differs from step 4 ("Label each photo yourself before the AI sees it").** The labels are AI-suggested and human-reviewed, not independent. ChatGPT and the evaluated `gpt-6-luna` are both from OpenAI and may make the same mistakes, so the score could come out too high.
+- **Suggested from thumbnails.** Close colors are less certain, especially k-04, k-07, k-10, k-13, k-17 and k-20.
+- **Differs from step 1 ("Take photos").** 16 are online store or resale listing images and 4 are from Wikimedia Commons. Clean product photos may be easier to tag than real closet photos.
+- **Licenses of the 16 listing images were not checked.** They must not be published, including in the report or video.
+
+**Recommended before the 60-photo run (extra safeguards, not required by the steps above)**
+
+- Someone who has not seen the labels labels the 20 photos independently at full size, and differences are settled before the run. If time is short, check only the six photos with close colors.
+- The team confirms it is fine with the AI-assisted labels and web images, or replaces them.
+
+**Photo sources**
+
+| Photo | Source | License |
+|---|---|---|
+| `k-01.jpg` | tomorrowslaundry.com | Not checked |
+| `k-02.jpg` | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Black_Leather_Coat_of_Charles_A._Lindbergh_-_DPLA_-_eec840e73527f044387d2568bbdb7f20_%28page_1%29.jpg), Spalding | Public domain |
+| `k-03.jpg` | i5.walmartimages.com | Not checked |
+| `k-04.jpg` | moskav.com | Not checked |
+| `k-05.jpg` | huckberry.imgix.net | Not checked |
+| `k-06.jpg` | media.cos.com | Not checked |
+| `k-07.jpg` | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Teba_clasica_green_Artum%C3%A8s_%26_co.jpg), MouxP | CC BY-SA 4.0 |
+| `k-08.jpg` | rshop.rweb-images.com | Not checked |
+| `k-09.jpg` | i.ebayimg.com | Not checked |
+| `k-10.jpg` | di2ponv0v5otw.cloudfront.net | Not checked |
+| `k-11.jpg` | media-photos.depop.com | Not checked |
+| `k-12.jpg` | geartrade.com | Not checked |
+| `k-13.jpg` | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Brown_Dr._Martens_leather_boots_from_2007.jpeg), Mishimishimishi | Public domain |
+| `k-14.jpg` | image.uniqlo.com | Not checked |
+| `k-15.jpg` | cdn.dsmcdn.com | Not checked |
+| `k-16.jpg` | www.rupato.com | Not checked |
+| `k-17.jpg` | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Shoes_in_the_grass.jpg), Dan Foy from Derby, England | CC BY 2.0 |
+| `k-18.jpg` | gap.cdn.csagdev.cz | Not checked |
+| `k-19.jpg` | m.media-amazon.com | Not checked |
+| `k-20.jpg` | elizabetta.net | Not checked |
+
 ## 2. NFR-Q.6 "Would wear this" (target: average 4.0 or more out of 5)
 
 The app's in-app rating is thumbs up or down, so this 1–5 score is collected separately with the protocol below.
