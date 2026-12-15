@@ -2212,3 +2212,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs
 
 ---
+
+## U4 Step 24 - Waiting for Live Results
+**Timestamp**: 2026-12-15T08:15:00Z
+**User Input**: "Pasting results"
+**AI Response**: "No output came with the message. Asked the user to paste the timing summary (and later the scenario summary) from the terminal or from data/u4-live-timing.txt and data/u4-live-scenarios.txt."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 live runs
+
+---
