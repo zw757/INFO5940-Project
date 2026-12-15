@@ -38,11 +38,11 @@
 
 ## Part B: Checklist
 
-- [ ] B1. Analyze answers; create a clarification file if any answer is unclear (answers received 2026-12-15; follow-up FQ1 in `u4-trip-packing-refine-nfr-design-clarification-questions.md`)
-- [ ] B2. Check the decisions against earlier documents; list and apply needed updates
-- [ ] B3. `nfr-design-patterns.md`: planning job pipeline and progress, last-good-plan pattern, capsule search, place lookups in the job, refinement merge and retry, storage and transactions, prompt-injection defenses, logging, measurement harness, testing seams
-- [ ] B4. `logical-components.md`: U4 components, locations, interfaces, startup wiring, shared-file changes (U4 PR and the separate timezone PR)
-- [ ] B5. Validate diagrams; Security Baseline and PBT compliance summary; present the completion message
+- [x] B1. Analyze answers; create a clarification file if any answer is unclear (answers received 2026-12-15; follow-up FQ1 in `u4-trip-packing-refine-nfr-design-clarification-questions.md`)
+- [x] B2. Check the decisions against earlier documents; list and apply needed updates
+- [x] B3. `nfr-design-patterns.md`: planning job pipeline and progress, last-good-plan pattern, capsule search, place lookups in the job, refinement merge and retry, storage and transactions, prompt-injection defenses, logging, measurement harness, testing seams
+- [x] B4. `logical-components.md`: U4 components, locations, interfaces, startup wiring, shared-file changes (U4 PR and the separate timezone PR)
+- [x] B5. Validate diagrams; Security Baseline and PBT compliance summary; present the completion message
 
 ---
 

@@ -27,7 +27,7 @@ No new queue, cache, circuit breaker or library. U4 adds domain functions, servi
 
 ## 2. Reused Components
 
-`JobRunner` and `JobRepository` (U1), `AgentEngine`, `LLMClient`, `UseCaseRegistry` (U1), `ContextBuilder` and `extract_pdf_text` (U1), `WeatherService` and `CacheRepository` (U1), `PlaceLookup` with the shared Nominatim limiter (U3), place norms (U3), `check_composition` (U3), `check_weather_fit` (U1), `ClosetItemSummary` and ranking (U2), `GapService` and `PlanSources` (U2), `rating_form` and `to_buy_card` macros (U2/U3), U3 logging helper.
+`JobRunner` and `JobRepository` (U1), `AgentEngine`, `LLMClient`, `UseCaseRegistry` (U1), `ContextBuilder` and `extract_pdf_text` (U1), `WeatherService` (plus the additive range method) and `CacheRepository` (U1), `PlaceLookup` with the shared Nominatim limiter (U3), place norms (U3), `check_composition` (U3), `check_weather_fit` (U1), `ClosetItemSummary` and ranking (U2), `GapService` and `PlanSources` (U2), `rating_form` and `to_buy_card` macros (U2/U3), U3 logging helper.
 
 ## 3. Wiring and Startup
 
@@ -51,6 +51,6 @@ Text alternative: the container creates the trip repository, packing service, tr
 | Pull request | Files |
 | --- | --- |
 | **Timezone** (first, separate, after all sign-offs) | `config.py`, `domain/clock.py`, `container.py`, `.env.example`, time display helper, `pyproject.toml` (`tzdata`, Windows only), U1 BR-F1 |
-| **U4** | `container.py`, `db/tables.py`, `domain/models.py`, `domain/errors.py`, `services/refinement.py`, `agent/usecases.py`, `main.py` and `NAV`; the PDF test helper moved from `tests/unit/security/test_uploads.py` into a shared test helper |
+| **U4** | `tools/weather.py` (additive `get_weather_range(location, days, today)`: one call per range, same per-day cache keys and fallbacks), `container.py`, `db/tables.py`, `domain/models.py`, `domain/errors.py`, `services/refinement.py`, `agent/usecases.py`, `main.py` and `NAV`; the PDF test helper moved from `tests/unit/security/test_uploads.py` into a shared test helper |
 
 All changes are additive; existing signatures, protocols and model fields stay the same.
