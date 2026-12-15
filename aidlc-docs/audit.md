@@ -2498,3 +2498,11 @@ results written to /workspaces/INFO5940-Project/data/live-smoke-results.json
 **Context**: CONSTRUCTION - U4 Code Generation APPROVED; moving to Build and Test
 
 ---
+
+## Build and Test - NFR-Q.1 Photos Ready
+**Timestamp**: 2026-12-15T12:10:00Z
+**User Input**: "Photos are ready"
+**AI Response**: "Gave the steps to run the NFR-Q.1 tagging check in the user's codespace: pull, put the 60 photos in test-photos/, one label line per photo in scripts/tagging_labels.csv, check the file, run scripts/evaluate_tagging.py, paste the score lines (not the photos)."
+**Context**: CONSTRUCTION - Build and Test (NFR-Q.1)
+
+---
