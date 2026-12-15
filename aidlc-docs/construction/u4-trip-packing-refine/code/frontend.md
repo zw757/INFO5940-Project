@@ -10,7 +10,7 @@
 | Route | Page or action |
 |---|---|
 | `GET /trips` | List: title, dates, luggage, status (Draft, Planning, Ready, Failed, Past) |
-| `GET /trips/new` | Paste text or upload a PDF, optional first day, luggage cards with point budgets; "Type the days myself" |
+| `GET /trips/new` | Paste text or upload a PDF, optional first day, luggage cards; "Type the days myself" |
 | `POST /trips/parse` | Parse, then 303 to the review page; errors re-render the form with the text kept |
 | `POST /trips/blank` | A blank draft, then the review page |
 | `GET`/`POST /trips/{id}/review` | Review form: per day date, city, arriving city (travel day), places, activities. Actions: `add_day`, `remove_day-N`, `save`, `confirm`. "Add" and "Remove" are submit buttons re-rendered by the server (no scripts) |
@@ -20,7 +20,7 @@
 | `POST /trips/{id}/days/{day}/items/{item}/swap` | Saves the swap and refreshes the trip at the edited day. Invalid or stale submissions are explained in the chooser. |
 | `POST /trips/{id}/replan`, `/settings`, `/refresh-weather`, `/refine`, `/restore`, `/delete` | 303 back to the trip (or list); errors re-render the trip page with the alert and field errors |
 
-The trip page, top to bottom: title and summary; planning progress (the last good plan stays below it) or the failure note with "Try again"; "What changed"; the Jump-to bar; day cards, one full-width row per day (day number and date above the left edge; left: route, travel-day badge, one compact weather line per city with its source as a small tag, other weather notes, plans as tags, places with their type; right: items with "removed from closet", uncovered notes, and "Why this outfit", a disclosure holding the explanation and the place recommendations; weather misfit note); packing list (points packed of the budget, distinct outfits, over-budget message, re-wear conflicts, travel-day group, checkboxes per category that are not saved); the wear matrix with headers, caption and a text version; "Buy before you go"; packing rules (luggage and one re-wear rule per category); "Change this plan"; Refresh weather, previous version and Edit days; Delete.
+The trip page, top to bottom: title and summary; planning progress (the last good plan stays below it) or the failure note with "Try again"; "What changed"; the Jump-to bar; day cards, one full-width row per day (day number and date above the left edge; left: route, travel-day badge, one compact weather line per city with its source as a small tag, other weather notes, plans as tags, places with their type; right: items with "removed from closet", uncovered notes, and "Why this outfit", a disclosure holding the explanation and the place recommendations; weather misfit note); packing list (whether it should fit the luggage, item count, distinct outfits, over-budget message, re-wear conflicts, travel-day group, checkboxes per category that are not saved); "Buy before you go"; packing rules (luggage and one re-wear dropdown per category); "Change this plan"; Refresh weather, previous version and Edit days; Delete.
 
 ## 2. Conventions
 
@@ -31,7 +31,7 @@ The trip page, top to bottom: title and summary; planning progress (the last goo
 
 **Deviation**: items to buy are shown once, in the trip-level "Buy before you go" section; day cards show the uncovered notes instead of per-day to-buy cards.
 
-**Manual swaps (US-8.4)**: The pencil icon in the top-right corner of each item photo opens a keyboard-accessible dialog with other available items from the same category. Saving updates the one outfit, checklist, wear matrix, packing totals, and gap suggestions. Restore the previous trip version to undo the swap.
+**Manual swaps (US-8.4)**: The pencil icon in the top-right corner of each item photo opens a keyboard-accessible dialog with other available items from the same category. Saving updates the one outfit, checklist, packing totals, and gap suggestions. Restore the previous trip version to undo the swap.
 
 ## 3. Layout Fixes (2026-12-15, from Emma Dai's browser check)
 
@@ -42,6 +42,12 @@ Day cards stack as full-width rows with small item tiles and a short vertical co
 **City suggestions, first version (replaced)**: the review page's "City" and "Arriving in" fields use one `<datalist id="trip-city-choices">` of 94 standard cities from `domain/standard_cities.py`, written "City, State" (US) or "City, Country" so the geocoder's qualifier rule picks the right one. It is a suggestion list, not a closed `<select>`: any other city can still be typed and is checked by geocoding as before. Tests: `tests/unit/domain/test_standard_cities.py` (each entry is a valid city input with a qualifier; no duplicates) and `test_city_fields_suggest_standard_cities` in `test_u4_pages.py`.
 
 **Re-wear warnings grouped** (2026-12-15, Emma Dai's browser check): the domain reports each pair of wears that breaks a rule, so an item worn on 4 days gave 3 notices. `trip_views.conflict_lines` now gives one line per item and rule with every day ("days 1, 2, 3 and 4"), shown in one notice (`trip-rewear-conflicts`). Test: `tests/unit/test_u4_trip_views.py`.
+
+**Simpler trip pages** (2026-12-15, Katherine Yang):
+- Review page: the grey hint under each day field is removed. Short examples sit inside the empty boxes ("Travel days only", "Art museum, Old Town", "Hiking, dinner"). Places and activities get half a row each, so long entries are easier to read.
+- Trip page: the "What you wear each day" table is removed (FR-6.4, US-6.2 updated). `PackingResult.matrix` is still computed and saved; only `MatrixView` is gone.
+- Packing rules: one dropdown per category (form field `rewear-<category>`: `free`, `1` to `7`, `never`) replaces three radio buttons and a number box. The rules themselves (BR-RW1 to BR-RW4) and the JSON API are unchanged.
+- Bulk points are no longer shown (luggage cards, packing summary, checklist, over-budget message). The page says "Should fit your carry-on" or "This may not fit your carry-on", with the bulkiest items, the next size that should fit and the re-wear change that helps most. `packing.overflow_message` builds the text from the saved parts, so older plans read the same. Scores and budgets (BR-BK1, BR-BK2) are unchanged and the JSON API still returns them.
 
 ## 4. Tests
 

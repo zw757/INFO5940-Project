@@ -2832,3 +2832,91 @@ I want to complete my 20-image evaluation efficiently and consistently with my t
 **Context**: Branch reconciliation during CONSTRUCTION - Build and Test.
 
 ---
+
+## App Run Locally for Testing
+**Timestamp**: 2026-12-15T20:26:58Z
+**User Input**: "can you run a live port so I can test it. I think I need to make some changes to the curent version. How should I approach"
+**AI Response**: "Started ClosetCast on port 8000 (private) in the user's codespace and suggested how to collect and order changes. No code changed."
+**Context**: CONSTRUCTION - Build and Test in progress (Katherine Yang).
+
+---
+
+## .env Created
+**Timestamp**: 2026-12-15T20:28:28Z
+**User Input**: "can you first create a .env where I could sfely put my api key in"
+**AI Response**: "Created a gitignored .env from .env.example, readable only by the user, with no key in it. The user added the key."
+**Context**: CONSTRUCTION - Build and Test in progress (Katherine Yang).
+
+---
+
+## App Restarted with Key
+**Timestamp**: 2026-12-15T20:30:16Z
+**User Input**: "should I rerun the port?"
+**AI Response**: "Confirmed a key was set without displaying it and restarted the app. No AI calls."
+**Context**: CONSTRUCTION - Build and Test in progress (Katherine Yang).
+
+---
+
+## PR #8 Merged
+**Timestamp**: 2026-12-15T20:50:36Z
+**User Input**: "I've completed the merge, lets go back to making some improvements"
+**AI Response**: "Confirmed PR zw757/INFO5940-Project#8 was merged by ky453 and updated local main. Asked for the list of improvements."
+**Context**: CONSTRUCTION - Build and Test in progress (Katherine Yang).
+
+---
+
+## Photo Upload Origin Error
+**Timestamp**: 2026-12-15T20:52:05Z
+**User Input**: "I'm getting ORIGIN_NOT_ALLOWED when uploading closet photos. Check whether TRUSTED_ORIGIN in .env matches my current Codespaces forwarded URL. Fix the configuration if needed, restart the app, and verify that photo uploads work. Do not disable security checks or modify application code unless necessary."
+**AI Response**: "The request log showed that Codespaces port forwarding delivered the upload with Host localhost:8000 and Origin https://localhost:8000, which the exact-match allowlist did not hold. Set TRUSTED_ORIGIN=https://localhost:8000 in the user's .env; no code changed and the checks stay on. Tested on a temporary copy without OpenAI: upload saved, other origins still 403, unknown host still 400. README not yet updated."
+**Context**: CONSTRUCTION - Build and Test in progress (Katherine Yang).
+
+---
+
+## U4 Change Request - Simpler Trip Pages
+**Timestamp**: 2026-12-15T21:03:23Z
+**User Input**: "1. for check trip days, there are too many grey discriptions in the box they are not necessary. 2. remove the What you wear each day table. 3. simplify packing rules, now it seems a little repetitive"
+**AI Response**: "On branch u4-trip-page-simplify: (1) removed the grey hints on the review page's day fields, with short examples inside empty boxes and wider places and activities fields; (2) removed the 'What you wear each day' table from the trip page (FR-6.4, US-6.2 and the U4 documents updated; the matrix is still computed and saved); (3) packing rules are now one dropdown per category instead of three radio buttons and a number box, with the rules unchanged. Checked in headless Chromium at 1400 px and 420 px with sample data. Full suite: 1,150 passed; ruff and mypy pass. Not committed; U4 owner Emma Dai has not reviewed it. Security: SECURITY-05 (input validation) compliant, the server accepts only listed rule values; other rules N/A to this page change. The five earlier requests above were logged together with this one."
+**Context**: CONSTRUCTION - Build and Test in progress (Katherine Yang). Two screenshots attached.
+
+---
+
+## U4 Change Request - Point System Question
+**Timestamp**: 2026-12-15T21:12:51Z
+**User Input**: "do you think he point system is necessary? will the user actually pack according to the point system/"
+**AI Response**: "Recommended keeping the bulk points for the optimizer (FR-6.2: choosing clothes, the over-budget warning, suggestions) but not showing them, because travelers don't think in points. Proposed plain wording and asked whether to apply it."
+**Context**: CONSTRUCTION - Build and Test in progress (Katherine Yang).
+
+---
+
+## U4 Change Request - Points Hidden
+**Timestamp**: 2026-12-15T21:14:09Z
+**User Input**: "yes"
+**AI Response**: "On branch u4-trip-page-simplify: points removed from the luggage cards, packing summary, checklist and over-budget message. The page says 'Should fit your carry-on' or 'This may not fit your carry-on', with the bulkiest items, the next size that should fit and the most helpful re-wear change. Scores, budgets, the optimizer and the JSON API's fields are unchanged; older plans show the new wording too. Updated FR-6.2, US-6.4, BR-OV1 and the U4 documents. Checked in headless Chromium with sample data. Full suite: 1,151 passed; ruff and mypy pass. Not committed; U4 owner Emma Dai has not reviewed it. Security rules N/A (wording only)."
+**Context**: CONSTRUCTION - Build and Test in progress (Katherine Yang).
+
+---
+
+## U3 Change Request - Today Page Layout
+**Timestamp**: 2026-12-15T21:23:06Z
+**User Input**: "for today's outfit, the layout is not very visually friendly, I have to scroll three times in order to see all the pieces for today. also, the vertical stacking also makes the two sets not very comparable. can you improve it?"
+**AI Response**: "On branch u4-trip-page-simplify: the Today page shows its two outfits side by side with four small photos per row, the same piece order in both, a one-line weather strip, and the explanation and comment box one click away. On a 1440 x 800 screen with sample data the page went from 3,107 px to 888 px; all pieces of both outfits are visible without scrolling. U2's shared rating partial changed (comment box collapsed); owner May Wu has not reviewed it. Also highlighted the selected Today/Tomorrow link. Updated the U3 design and frontend summary. Full suite: 1,152 passed; ruff and mypy pass. Not committed. Security rules N/A (layout only; text stays escaped)."
+**Context**: CONSTRUCTION - Build and Test in progress; U3 change after Code Generation approval (Katherine Yang).
+
+---
+
+## U3 Change Request - Five-Piece Outfits on Today
+**Timestamp**: 2026-12-15T21:31:15Z
+**User Input**: "would 3, 2 make more sense? that way the images could be bigger" (with a screenshot of Today showing five pieces as 4 + 1)
+**AI Response**: "Yes. On branch u4-trip-page-simplify: when either outfit on Today has five or more pieces, both use three photos per row (3 + 2); up to four pieces stay in one row. CSS only. Measured with sample data at 1440 x 800: the last piece ends at 784 px, so all five are visible without scrolling; the rating buttons need a short scroll. No sideways overflow at 1440, 1024 or 390 px. Updated the U3 design and frontend summary. ruff passes; 18 Today/Occasion page tests pass; full suite not rerun for this change. Not committed. Security rules N/A (layout only)."
+**Context**: CONSTRUCTION - Build and Test in progress; U3 change after Code Generation approval (Katherine Yang).
+
+---
+
+## Commit Approval - Trip and Today Page Changes
+**Timestamp**: 2026-12-15T21:33:35Z
+**User Input**: "commit"
+**AI Response**: "Committed the trip page and Today page changes on branch u4-trip-page-simplify. Not pushed and no pull request opened; asked separately."
+**Context**: CONSTRUCTION - Build and Test in progress; reply to the question whether to commit, push and open a pull request.
+
+---

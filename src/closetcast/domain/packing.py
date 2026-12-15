@@ -59,10 +59,6 @@ _PLURAL = {
 CapsuleBulk = Callable[[RewearRules], float]
 
 
-def _points(value: float) -> str:
-    return f"{value:g} point{'' if value == 1 else 's'}"
-
-
 def _items_over(packed: Sequence[ClosetItem], worn: frozenset[int], over_by: float) -> list[int]:
     """The bulkiest packed items whose bulk together covers the excess (BR-OV1)."""
     ranked = sorted((i for i in packed if i.id not in worn), key=lambda i: (-bulk(i), i.id))
@@ -97,6 +93,21 @@ def best_rule_change(rules: RewearRules, capsule_bulk: CapsuleBulk) -> tuple[str
     return best
 
 
+def overflow_message(
+    luggage: LuggageSize, next_size: LuggageSize | None, rule_change: str | None
+) -> str:
+    """BR-OV1, BR-OV2 in words. Bulk scores are estimates, so they are never shown."""
+    parts = [
+        f"This may not fit your {LUGGAGE_LABELS[luggage].lower()}.",
+        "Every day still has its outfit.",
+    ]
+    if next_size is not None:
+        parts.append(f"A {LUGGAGE_LABELS[next_size].lower()} should fit.")
+    if rule_change is not None:
+        parts.append(f"{rule_change} to free up space.")
+    return " ".join(parts)
+
+
 def overflow(
     packed: Sequence[ClosetItem],
     luggage: LuggageSize,
@@ -111,17 +122,13 @@ def overflow(
     over_by = packed_now - budget
     next_size = next_size_that_fits(luggage, packed_now)
     change = best_rule_change(rules, capsule_bulk) if capsule_bulk else None
-    parts = [f"Over budget by {_points(over_by)}. Every day still has its outfit."]
-    if next_size is not None:
-        parts.append(f"A {LUGGAGE_LABELS[next_size].lower()} would fit.")
-    if change is not None:
-        parts.append(f"{change[0]} to save {_points(change[1])}.")
+    rule_change = change[0] if change else None
     return OverflowExplanation(
         over_by=over_by,
         items_over=tuple(_items_over(packed, travel_day_items(packed), over_by)),
         next_size=next_size,
-        best_rule_change=change[0] if change else None,
-        message=" ".join(parts),
+        best_rule_change=rule_change,
+        message=overflow_message(luggage, next_size, rule_change),
     )
 
 

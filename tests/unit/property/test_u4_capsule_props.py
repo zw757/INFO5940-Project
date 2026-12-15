@@ -215,7 +215,7 @@ def test_p5_p6_checklist_matches_outfits_and_overflow_is_explained(
     else:
         assert result.overflow is not None
         assert result.over_budget_by == result.bulk_packed - result.budget > 0
-        assert result.overflow.message.startswith("Over budget by")
+        assert result.overflow.message.startswith("This may not fit your")
 
 
 @given(planned_trips(), st.randoms(use_true_random=False))

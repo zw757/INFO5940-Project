@@ -384,7 +384,7 @@ form + .pill.ghost {
 }
 
 .chip:has(input:checked),
-.chip[aria-current="true"] {
+.chip[aria-current] {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--card);
@@ -998,6 +998,15 @@ input[type="file"]::file-selector-button {
   margin: 0;
 }
 
+.rating-comment { margin: 0 0 0.5rem; }
+
+.rating-comment > summary {
+  width: fit-content;
+  font-size: 0.875rem;
+}
+
+.rating-comment textarea { margin-bottom: 0; }
+
 .rating [role="group"] button[type="submit"] {
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -1222,7 +1231,7 @@ input[type="file"]::file-selector-button {
 /* Photos keep their own colors, and choices stay visible, in high-contrast mode. */
 @media (forced-colors: active) {
   .chip:has(input:checked),
-  .chip[aria-current="true"],
+  .chip[aria-current],
   .tab-bar a[aria-current="page"] {
     outline: 3px solid Highlight;
   }
@@ -1232,9 +1241,78 @@ input[type="file"]::file-selector-button {
   }
 }
 
-/* ------------------------------------------------------------------ U4 trip pages */
+/* ------------------------------------------------------------------ Today: two outfits */
 
-.table-scroll { overflow-x: auto; }
+.today-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.today-head > * { margin-bottom: 0; }
+.outfit-set { margin-bottom: 1rem; }
+
+/* The weather on one line where it fits. */
+.weather-strip.compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  max-width: none;
+  padding: 0.75rem 1.25rem;
+}
+
+.weather-strip.compact > * { margin: 0; }
+.weather-strip.compact h2 { font-size: 1rem; }
+
+.outfit-set .outfit-card {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 1.25rem;
+}
+
+.outfit-set .outfit-card > * { margin-bottom: 0.75rem; }
+.outfit-set .outfit-card h2 { font-size: 1.25rem; }
+.outfit-set .rating { margin-top: auto; }
+
+.outfit-set .item-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+/* Five or more pieces in either outfit: three per row in both (3 + 2), so photos are
+   bigger and the same size in each. */
+.outfit-set:has(.item-grid > :nth-child(5)) .item-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.outfit-set .item-card p {
+  display: block;
+  margin-top: 0.25rem;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.outfit-set.pair-up {
+  display: grid;
+  gap: 1rem;
+}
+
+.outfit-set button[type="submit"] {
+  width: auto;
+  margin: 0;
+  padding: 0.5rem 1rem;
+}
+
+@media (min-width: 48rem) {
+  .outfit-set.pair-up { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .outfit-set.pair-up .outfit-card { max-width: none; }
+}
+
+/* ------------------------------------------------------------------ U4 trip pages */
 
 /* Day cards: one full-width row per day, stacked. Facts on the left, the outfit on the
    right; one column on small screens. */
@@ -1341,12 +1419,12 @@ input[type="file"]::file-selector-button {
 .day-facts,
 .day-outfit { min-width: 0; }
 
-.day-why { margin: 0; }
-.day-why > summary { width: fit-content; font-size: 0.875rem; }
-.day-why > summary::after { margin-left: 0.5rem; float: none; display: inline-block; vertical-align: middle; }
-.day-why p,
-.day-why li { font-size: 0.9375rem; }
-.day-why ul { margin: 0; padding-left: 1.25rem; }
+.why { margin: 0; }
+.why > summary { width: fit-content; font-size: 0.875rem; }
+.why > summary::after { margin-left: 0.5rem; float: none; display: inline-block; vertical-align: middle; }
+.why p,
+.why li { font-size: 0.9375rem; }
+.why ul { margin: 0; padding-left: 1.25rem; }
 
 /* Packing checklist: groups side by side, one line per item. */
 .checklist {
@@ -1368,27 +1446,12 @@ input[type="file"]::file-selector-button {
 
 .checklist input[type="checkbox"] { flex: none; margin-top: 0.2rem; }
 
-/* Luggage cards: the budget sits after the name, not above it. */
-.chip small { font-size: 0.75rem; font-weight: 400; opacity: 0.75; }
-
-/* Re-wear rules: one small card per category. */
+/* Re-wear rules: one dropdown per category. */
 .rule-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: 1rem;
-  margin-bottom: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0 1rem;
 }
-
-.rule-grid fieldset {
-  margin: 0;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-}
-
-.rule-grid legend { padding: 0 0.25rem; font-weight: 600; }
-.rule-grid label { margin-bottom: 0.25rem; }
-.rule-grid input[type="number"] { width: 5rem; margin-bottom: 0; }
 
 /* Review form: each day is a bordered card with its fields in columns. */
 .day-row {
@@ -1402,8 +1465,14 @@ input[type="file"]::file-selector-button {
 
 .day-fields {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
   gap: 0 1rem;
+}
+
+/* Date and cities share a row; places and activities get half a row each. */
+@media (min-width: 48rem) {
+  .day-fields { grid-template-columns: repeat(6, 1fr); }
+  .day-fields > div { grid-column: span 2; }
+  .day-fields > div:nth-child(n + 4) { grid-column: span 3; }
 }
 
 /* Action rows: buttons and links at their natural width, side by side. */
@@ -1424,8 +1493,6 @@ input[type="file"]::file-selector-button {
 }
 
 .trip-actions .push-end { margin-left: auto; }
-
-[data-testid="trip-matrix"] caption { text-align: left; }
 
 /* Pico spreads nav items apart; the Jump-to bar keeps them together. */
 nav.chips { justify-content: flex-start; margin-bottom: 1rem; }

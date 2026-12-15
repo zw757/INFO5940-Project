@@ -40,7 +40,7 @@ All entities are **additive** to `domain/models.py`. No U1, U2 or U3 model chang
 | --- | --- | --- |
 | `ChecklistItem` | `item_id`, `category`, `description`, `bulk: float`, `wear_on_travel_day: bool`, `removed_from_closet: bool` | Only owned items, only items used in some day's outfit (US-6.1, US-8.3) |
 | `PackingResult` | `checklist: list[ChecklistItem]` (sorted by category, then id), `matrix: dict[item_id, list[day_number]]`, `bulk_packed: float` (travel-day items excluded), `budget: LuggageBudget`, `over_budget_by: float` (0 when it fits), `overflow: OverflowExplanation \| None`, `distinct_outfits: int`, `rewear_conflicts: list[RewearConflict]` | Deterministic: the same plan and settings give an identical result (US-6.1). Every matrix row has at least one day (US-6.2) |
-| `OverflowExplanation` | `items_over: list[int]` (bulkiest packed items that make up the excess), `next_size_that_fits: LuggageSize \| None`, `best_rule_change: str \| None` (e.g. "Let tops repeat after 1 day: saves 2 points"), `message: str` | Computed by code, never by the AI (BR-OV2) |
+| `OverflowExplanation` | `items_over: list[int]` (bulkiest packed items that make up the excess), `next_size_that_fits: LuggageSize \| None`, `best_rule_change: str \| None` (e.g. "Let tops repeat after 1 day"), `message: str` | Computed by code, never by the AI (BR-OV2) |
 | `RewearConflict` | `item_id`, `days: tuple[int, int]`, `rule: RewearRule` | Only possible after a refinement or a closet change; shown as a warning |
 | `BuyBeforeYouGo` | `suggestions: list[GapSuggestion]` | From U2 `GapService.find` on the trip's `DayNeeds`. Hidden when empty (US-6.5) |
 

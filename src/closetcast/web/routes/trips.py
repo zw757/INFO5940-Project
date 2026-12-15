@@ -46,6 +46,7 @@ from closetcast.web.templating import Alert, PageContext, render
 from closetcast.web.trip_views import (
     CATEGORY_WORDS,
     MISFIT_TEXT,
+    REWEAR_CHOICES,
     STATUS_WORDS,
     DayRow,
     itinerary_from_rows,
@@ -129,9 +130,7 @@ class TripPages:
                     "status": "Past"
                     if s.past and s.status is TripStatus.READY
                     else (STATUS_WORDS[s.status.value]),
-                    "luggage": dict((v, label) for v, label, _ in luggage_choices())[
-                        s.luggage.value
-                    ],
+                    "luggage": dict(luggage_choices())[s.luggage.value],
                 }
                 for s in summaries
             ]
@@ -233,9 +232,7 @@ class TripPages:
             "trip": trip,
             "itinerary": itinerary,
             "dates": range_text(itinerary.start_date, itinerary.end_date),
-            "luggage_label": dict((v, label) for v, label, _ in luggage_choices())[
-                itinerary.luggage.value
-            ],
+            "luggage_label": dict(luggage_choices())[itinerary.luggage.value],
             "plan": plan_view(container, shown, misfits) if shown is not None else None,
             "previous": previous,
             "previous_saved_at": saved_at,
@@ -249,6 +246,7 @@ class TripPages:
             "progress_url": f"/trips/{trip.id}/progress",
             "poll_seconds": JOB_POLL_SECONDS,
             "rules": rule_rows(itinerary.rewear),
+            "rule_choices": REWEAR_CHOICES,
             "luggage_choices": luggage_choices(),
             "misfit_text": MISFIT_TEXT,
             "examples": EXAMPLES,

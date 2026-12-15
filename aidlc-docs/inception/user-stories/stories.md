@@ -323,12 +323,12 @@
 ### US-6.2 See which items I wear on which day
 **Personas**: P2 · **Size**: S · **Refs**: FR-6.4
 
-**As a** traveler, **I want** an outfit matrix of items by day, **so that** I can see how each piece gets reused.
+**As a** traveler, **I want** to see the items I wear on each day, **so that** I know what each piece is for.
 
 **Acceptance criteria**
-- **Given** a packed trip, **when** I view the matrix, **then** rows are items, columns are days, and each cell shows whether the item is worn that day.
+- **Given** a packed trip, **when** I view the trip page, **then** each day card shows every item worn that day (updated 2026-12-15, Katherine Yang's change request; replaces the item × day table).
 - Checklist:
-  - Every row has at least one marked day.
+  - Every item on the packing list is worn on at least one day.
 
 ### US-6.3 Change re-wear rules for a trip
 **Personas**: P2 · **Size**: S · **Refs**: FR-6.3, D12
@@ -347,7 +347,7 @@
 **Acceptance criteria**
 - **Given** a 10-day winter trip with "personal item", **when** packing runs, **then** I see the best partial checklist and a message explaining what doesn't fit, with suggestions (bigger luggage, looser re-wear rules).
 - **Given** an over-capacity result, **when** I view the plan, **then** no day is silently dropped; every day still has its outfit.
-- **Given** a re-wear rule change is suggested, **when** I read its saving, **then** the points are what that rule change alone saves (added 2026-12-15, U4 Code Generation browser check).
+- **Given** a re-wear rule change is suggested, **when** I read it, **then** it is the one change that frees the most space by its own effect (added 2026-12-15, U4 Code Generation browser check; the saving is no longer shown in points, Katherine Yang's change request).
 
 ### US-6.5 See what to buy before I go
 **Personas**: P2 · **Size**: S · **Refs**: FR-6.5, D13, D14

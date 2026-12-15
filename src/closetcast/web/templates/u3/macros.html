@@ -28,8 +28,8 @@
 {{ field_error(errors, name, prefix) }}
 {%- endmacro %}
 
-{% macro weather_strip(weather, prefix) -%}
-<section class="panel weather-strip" aria-labelledby="{{ prefix }}-weather-heading" data-testid="{{ prefix }}-weather">
+{% macro weather_strip(weather, prefix, compact=False) -%}
+<section class="panel weather-strip{% if compact %} compact{% endif %}" aria-labelledby="{{ prefix }}-weather-heading" data-testid="{{ prefix }}-weather">
   <h2 id="{{ prefix }}-weather-heading">Weather in <span data-testid="{{ prefix }}-weather-city">{{ weather.city }}</span>{% if weather.this_time_only %} <small>(this time only)</small>{% endif %}</h2>
   <p><span data-testid="{{ prefix }}-weather-high">High {{ weather.high }}</span> · <span data-testid="{{ prefix }}-weather-low">Low {{ weather.low }}</span> · <span data-testid="{{ prefix }}-weather-rain">{{ weather.rain }}</span></p>
   {% if weather.source %}<p class="quiet" data-testid="{{ prefix }}-weather-source">{{ weather.source }}</p>{% endif %}
@@ -37,7 +37,8 @@
 </section>
 {%- endmacro %}
 
-{% macro outfit_card(view, next_path, prefix) -%}
+{# ``compact`` puts the explanation behind "Why this outfit", so outfits fit side by side. #}
+{% macro outfit_card(view, next_path, prefix, compact=False) -%}
 <article class="panel outfit-card" aria-labelledby="{{ prefix }}-{{ view.role }}-heading" data-testid="{{ prefix }}-outfit-{{ view.role }}">
   <h2 id="{{ prefix }}-{{ view.role }}-heading">{{ view.heading }}</h2>
   {% if view.incomplete_text %}<p class="badge" data-testid="{{ prefix }}-{{ view.role }}-incomplete">{{ view.incomplete_text }}</p>{% endif %}
@@ -50,7 +51,14 @@
     </li>
     {% endfor %}
   </ul>
+  {% if compact %}
+  <details class="why">
+    <summary>Why this outfit</summary>
+    <p data-testid="{{ prefix }}-{{ view.role }}-explanation">{{ view.outfit.explanation }}</p>
+  </details>
+  {% else %}
   <p data-testid="{{ prefix }}-{{ view.role }}-explanation">{{ view.outfit.explanation }}</p>
+  {% endif %}
   {% for reason in view.reasons %}<p class="quiet" data-testid="{{ prefix }}-{{ view.role }}-exception">{{ reason }}</p>{% endfor %}
   {% for note in view.outfit.weather_notes %}<p class="weather-label" data-testid="{{ prefix }}-{{ view.role }}-weather-note">{{ note }}</p>{% endfor %}
   {{ rating_form(view.item_ids, view.rating, next_path) }}

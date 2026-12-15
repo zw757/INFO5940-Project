@@ -1,12 +1,11 @@
 {% extends "base.html" %}
 {% import "u3/macros.html" as u3 %}
 {% import "trips/macros.html" as t %}
-{% macro day_field(row, key, label, hint, required=False, max=100, type="text", choices=False) %}
+{% macro day_field(row, key, label, placeholder="", required=False, max=100, type="text", choices=False) %}
 {% set name = "day-" ~ row.number ~ "-" ~ key %}
 <div>
 <label for="review-{{ name }}">{{ label }}{% if not required %} (optional){% endif %}</label>
-<input type="{{ type }}" id="review-{{ name }}" name="{{ name }}"{% if type == "text" %} maxlength="{{ max }}"{% endif %} value="{{ row[key | replace('-', '_')] }}"{% if required %} required{% endif %} autocomplete="off"{% if choices %} data-city-suggest list="trip-city-choices"{% endif %} {{ u3.described(errors, name, "review") }} data-testid="review-{{ name }}-input">
-<small id="review-{{ name }}-hint">{{ hint }}</small>
+<input type="{{ type }}" id="review-{{ name }}" name="{{ name }}"{% if type == "text" %} maxlength="{{ max }}"{% endif %} value="{{ row[key | replace('-', '_')] }}"{% if required %} required{% endif %} autocomplete="off"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if choices %} data-city-suggest list="trip-city-choices"{% endif %}{% if errors.get(name) %}{{ u3.described(errors, name, "review", hint=False) }}{% endif %} data-testid="review-{{ name }}-input">
 {{ u3.field_error(errors, name, "review") }}
 </div>
 {% endmacro %}
@@ -31,11 +30,11 @@
   <fieldset class="day-row" data-testid="review-day" data-day="{{ row.number }}">
     <legend>Day {{ row.number }}</legend>
     <div class="day-fields">
-    {{ day_field(row, "date", "Date", "Leave empty to follow the first day.", type="date") }}
-    {{ day_field(row, "city-1", "City", "Where you are, or leave from on a travel day. Type 3 letters for suggestions, or any city with its state or country.", required=True, choices=True) }}
-    {{ day_field(row, "city-2", "Arriving in", "Only on a travel day: the city you arrive in.", choices=True) }}
-    {{ day_field(row, "places", "Places", "Venues or neighborhoods, separated by commas.", max=1000) }}
-    {{ day_field(row, "activities", "Activities", "For example: hiking, museum, dinner. Separated by commas.", max=600) }}
+    {{ day_field(row, "date", "Date", type="date") }}
+    {{ day_field(row, "city-1", "City", required=True, choices=True) }}
+    {{ day_field(row, "city-2", "Arriving in", "Travel days only", choices=True) }}
+    {{ day_field(row, "places", "Places", "Art museum, Old Town", max=1000) }}
+    {{ day_field(row, "activities", "Activities", "Hiking, dinner", max=600) }}
     </div>
     <button type="submit" name="action" value="remove_day-{{ row.number }}" class="secondary small" formnovalidate data-testid="review-remove-day-{{ row.number }}-button">Remove day {{ row.number }}</button>
   </fieldset>

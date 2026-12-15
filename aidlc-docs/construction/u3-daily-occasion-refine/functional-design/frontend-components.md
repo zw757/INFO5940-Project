@@ -96,11 +96,13 @@ Errors:
 | Heading | "Your outfit", "Another option" or "Event outfit" |
 | Items | One row per item: cut-out photo (alt text = description) or a category icon, the description, and "removed from closet" for deleted items (US-1.6) |
 | Labels | "Incomplete: no shoes" (BR-CO7); "Below the event's dress code" (BR-FO4). Text, not only color |
-| Explanation | Plain text, escaped |
+| Explanation | Plain text, escaped. On Today it opens from "Why this outfit" (updated 2026-12-15, Katherine Yang) |
 | Exception reasons | "Why this again: <reason>" for each exception (BR-AV3) |
 | Unmet weather notes | U1 notes such as "70% chance of rain: you have no rain layer" |
 | Rating | U2 `rating_form(item_ids, rating, next_path)`. Updates in place with HTMX, with no reload (U2 check M) |
 | "I wore this" | Button; today's plan only; replaced by "Worn today" (BR-WO4) |
+
+**Today layout** (updated 2026-12-15, Katherine Yang): the two outfits sit side by side from 48rem and stack below it, with four small photos per row. When either outfit has five or more pieces, both use three per row (3 + 2), so the photos are bigger and the same size in each. Pieces are in the same order in both: outerwear, top or dress, bottom, shoes, accessories. The weather strip is one line where it fits. The Occasion page keeps its single, larger card.
 
 ### 2.5 To-buy section
 Heading "Not in your closet: to buy", placed after the outfit cards, never inside them (US-7.1). Each saved suggestion is a U2 `to_buy_card`. Hidden when there are no gaps.

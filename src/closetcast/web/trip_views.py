@@ -13,7 +13,7 @@ from datetime import date
 from typing import Any
 
 from closetcast.container import AppContainer
-from closetcast.domain.bulk import BUDGETS, LUGGAGE_LABELS
+from closetcast.domain.bulk import LUGGAGE_LABELS
 from closetcast.domain.errors import FieldProblem
 from closetcast.domain.models import (
     Category,
@@ -31,7 +31,7 @@ from closetcast.domain.models import (
     TripItinerary,
     TripPlan,
 )
-from closetcast.domain.packing import CHECKLIST_ORDER
+from closetcast.domain.packing import CHECKLIST_ORDER, overflow_message
 from closetcast.web.u3_views import ItemView, OutfitViews, WeatherView, weather_view
 
 CATEGORY_WORDS = {
@@ -66,9 +66,9 @@ def range_text(start: date | None, end: date | None) -> str:
     return f"{day_text(start)} to {day_text(end)}"
 
 
-def luggage_choices() -> list[tuple[str, str, str]]:
-    """(value, label, budget) for the luggage radio cards."""
-    return [(size.value, LUGGAGE_LABELS[size], f"{BUDGETS[size]:g} points") for size in LuggageSize]
+def luggage_choices() -> list[tuple[str, str]]:
+    """(value, label) for the luggage radio cards."""
+    return [(size.value, LUGGAGE_LABELS[size]) for size in LuggageSize]
 
 
 # --------------------------------------------------------------------- review form
@@ -178,43 +178,43 @@ def itinerary_from_rows(
 # --------------------------------------------------------------------- re-wear rules
 
 
+# One dropdown per category (BR-RW1): any day, after 1 to 7 days, or only once.
+REWEAR_CHOICES: tuple[tuple[str, str], ...] = (
+    (RewearKind.FREE.value, "Any day"),
+    *((str(n), f"After {n} day{'s' if n > 1 else ''}") for n in range(1, 8)),
+    (RewearKind.NEVER.value, "Only once"),
+)
+
+
 @dataclass(frozen=True)
 class RuleRow:
     category: str
     label: str
-    kind: str
-    days: int
+    value: str  # one of REWEAR_CHOICES
 
 
 def rule_rows(rules: RewearRules) -> list[RuleRow]:
     rows = []
     for category in REWEAR_CATEGORIES:
         rule = rules.rule(category)
-        rows.append(
-            RuleRow(category.value, CATEGORY_WORDS[category], rule.kind.value, rule.days or 2)
-        )
+        value = rule.kind.value if rule.days is None else str(rule.days)
+        rows.append(RuleRow(category.value, CATEGORY_WORDS[category], value))
     return rows
 
 
 def rules_from_form(form: Mapping[str, Any]) -> tuple[RewearRules | None, list[FieldProblem]]:
+    allowed = {value for value, _ in REWEAR_CHOICES}
     values: dict[str, RewearRule] = {}
     problems: list[FieldProblem] = []
     for category in REWEAR_CATEGORIES:
-        name = category.value
-        kind_raw = form.get(f"rewear-{name}-kind")
-        days_raw = form.get(f"rewear-{name}-days")
-        try:
-            kind = RewearKind(kind_raw if isinstance(kind_raw, str) else "")
-            days = None
-            if kind is RewearKind.AFTER_DAYS:
-                days = int(days_raw) if isinstance(days_raw, str) else 0
-                if not 1 <= days <= 7:
-                    raise ValueError
-            values[name] = RewearRule(kind=kind, days=days)
-        except ValueError:
-            problems.append(
-                FieldProblem(field=f"rewear-{name}", problem="Choose a rule; days are 1 to 7.")
-            )
+        field_name = f"rewear-{category.value}"
+        sent = form.get(field_name)
+        if not isinstance(sent, str) or sent not in allowed:
+            problems.append(FieldProblem(field=field_name, problem="Choose one of the options."))
+        elif sent.isdigit():
+            values[category.value] = RewearRule(kind=RewearKind.AFTER_DAYS, days=int(sent))
+        else:
+            values[category.value] = RewearRule(kind=RewearKind(sent))
     if problems:
         return None, problems
     return RewearRules.model_validate(values), []
@@ -263,22 +263,10 @@ class DayView:
 
 
 @dataclass(frozen=True)
-class ChecklistLine:
-    item: ItemView
-    bulk: str
-
-
-@dataclass(frozen=True)
 class ChecklistGroup:
     label: str
     key: str
-    lines: list[ChecklistLine]
-
-
-@dataclass(frozen=True)
-class MatrixView:
-    days: list[int]
-    rows: list[tuple[ItemView, list[bool], str]]  # item, worn per day, text summary
+    items: list[ItemView]
 
 
 @dataclass(frozen=True)
@@ -291,11 +279,11 @@ class OverflowView:
 class PlanView:
     days: list[DayView]
     groups: list[ChecklistGroup]
-    travel_group: list[ChecklistLine]
-    packed_text: str
+    travel_group: list[ItemView]
+    fit_text: str | None  # None when it may not fit: the over-budget notice says so
+    count_text: str
     distinct_text: str
     over_budget: OverflowView | None
-    matrix: MatrixView
     gaps: list[GapSuggestion]
     changed: list[tuple[int, str]]
     notes: list[str]
@@ -373,35 +361,30 @@ def plan_view(
     today = container.clock.today()
     days = [_day_view(d, plan, views, container, unit, today, misfits) for d in plan.days]
     packing = plan.packing
-    by_category: dict[Category, list[ChecklistLine]] = {}
-    travel: list[ChecklistLine] = []
+    by_category: dict[Category, list[ItemView]] = {}
+    travel: list[ItemView] = []
     for entry in packing.checklist:
-        line = ChecklistLine(views.item(entry.item_id), f"{entry.bulk:g}")
+        item = views.item(entry.item_id)
         if entry.wear_on_travel_day:
-            travel.append(line)
+            travel.append(item)
         else:
-            by_category.setdefault(entry.category, []).append(line)
+            by_category.setdefault(entry.category, []).append(item)
     groups = [
         ChecklistGroup(CATEGORY_WORDS[c], c.value, by_category[c])
         for c in CHECKLIST_ORDER
         if c in by_category
     ]
-    numbers = [d.day_number for d in plan.days]
-    matrix_rows = []
-    for row in packing.matrix:
-        item = views.item(row.item_id)
-        worn = [n in row.days for n in numbers]
-        summary = f"{item.description}: day{'s' if len(row.days) > 1 else ''} " + ", ".join(
-            str(n) for n in row.days
-        )
-        matrix_rows.append((item, worn, summary))
     over = None
     if packing.overflow is not None:
         over = OverflowView(
-            message=packing.overflow.message,
+            # From its parts, so plans saved with the older wording read the same.
+            message=overflow_message(
+                packing.luggage, packing.overflow.next_size, packing.overflow.best_rule_change
+            ),
             items_over=[views.item(i) for i in packing.overflow.items_over],
         )
     changed = [(d.number, d.changed_reason) for d in days if d.changed_reason is not None]
+    count = len(packing.checklist)
     conflicts = conflict_lines(
         packing.rewear_conflicts, lambda item_id: views.item(item_id).description
     )
@@ -409,11 +392,11 @@ def plan_view(
         days=days,
         groups=groups,
         travel_group=travel,
-        packed_text=f"{packing.bulk_packed:g} of {packing.budget:g} points",
+        fit_text=None if over else f"Should fit your {LUGGAGE_LABELS[packing.luggage].lower()}",
+        count_text=f"{count} item" + ("" if count == 1 else "s"),
         distinct_text=f"{packing.distinct_outfits} different outfit"
         + ("" if packing.distinct_outfits == 1 else "s"),
         over_budget=over,
-        matrix=MatrixView(numbers, matrix_rows),
         gaps=list(plan.gaps),
         changed=changed,
         notes=list(plan.notes),

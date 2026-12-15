@@ -4,8 +4,8 @@
 <fieldset data-testid="{{ prefix }}-luggage-choices">
   <legend>Luggage</legend>
   <div class="chips">
-    {% for value, label, budget in choices %}
-    <label class="chip" for="{{ prefix }}-luggage-{{ value }}"><input type="radio" id="{{ prefix }}-luggage-{{ value }}" name="luggage" value="{{ value }}"{% if selected == value %} checked{% endif %} data-testid="{{ prefix }}-luggage-{{ value }}-radio"><span>{{ label }}</span> <small>{{ budget }}</small></label>
+    {% for value, label in choices %}
+    <label class="chip" for="{{ prefix }}-luggage-{{ value }}"><input type="radio" id="{{ prefix }}-luggage-{{ value }}" name="luggage" value="{{ value }}"{% if selected == value %} checked{% endif %} data-testid="{{ prefix }}-luggage-{{ value }}-radio"><span>{{ label }}</span></label>
     {% endfor %}
   </div>
 </fieldset>
@@ -60,7 +60,7 @@
         {% endfor %}
       </ul>
       {% for note in day.uncovered %}<p class="quiet" data-testid="trip-day-uncovered">Not covered by your closet: {{ note }}</p>{% endfor %}
-      <details class="day-why">
+      <details class="why">
         <summary>Why this outfit</summary>
         <p data-testid="trip-day-explanation">{{ day.explanation }}</p>
         {% if day.places %}
