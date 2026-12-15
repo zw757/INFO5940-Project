@@ -64,7 +64,7 @@ The app's in-app rating is thumbs up or down, so this 1–5 score is collected s
 | E2 | Emma Dai | Occasion | | | — | | | | | | |
 | E3 | Emma Dai | Trip day | | | — | | | | | | |
 
-**Overall average**: ___ (target 4.0). Lowest-rated outfits and the testers' reasons: ___.
+**Overall average**: **4.5**, reported by Emma Dai on 2026-12-15 (target 4.0: met). The per-outfit scores, number of raters and outfits were not sent, so the table above is not filled in; Claude did not compute this average. Lowest-rated outfits and the testers' reasons: ___.
 
 ## 3. Division of work
 
