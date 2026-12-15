@@ -2022,3 +2022,17 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 NFR Design, Steps 1 to 4
 
 ---
+
+## U4 NFR Design - Answers Received; Follow-up Question Added
+**Timestamp**: 2026-12-15T00:19:20Z
+**User Input**: "1. A
+2. default is the last good plan but if the user wants to look up for the most recent version theres an option for that as well
+3. A
+4. A
+5. A
+6. A
+7. A"
+**AI Response**: "Recorded all 7 answers verbatim in the NFR Design plan. Q1 and Q3 to Q7 are clear. Q2 is ambiguous: 'the most recent version' can't be a failed plan (invalid AI output is never shown, NFR-S.11), and keeping an earlier version conflicts with D16 and FR-8.2 (only the latest version is kept; version history out of scope). Created u4-trip-packing-refine-nfr-design-clarification-questions.md with FQ1 (one previous version, newest unplanned settings, or full history). Artifacts not generated yet; waiting for the follow-up answer."
+**Context**: CONSTRUCTION - U4 NFR Design, Step 5 (follow-up pending)
+
+---

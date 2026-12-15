@@ -38,7 +38,7 @@
 
 ## Part B: Checklist
 
-- [ ] B1. Analyze answers; create a clarification file if any answer is unclear
+- [ ] B1. Analyze answers; create a clarification file if any answer is unclear (answers received 2026-12-15; follow-up FQ1 in `u4-trip-packing-refine-nfr-design-clarification-questions.md`)
 - [ ] B2. Check the decisions against earlier documents; list and apply needed updates
 - [ ] B3. `nfr-design-patterns.md`: planning job pipeline and progress, last-good-plan pattern, capsule search, place lookups in the job, refinement merge and retry, storage and transactions, prompt-injection defenses, logging, measurement harness, testing seams
 - [ ] B4. `logical-components.md`: U4 components, locations, interfaces, startup wiring, shared-file changes (U4 PR and the separate timezone PR)
@@ -59,7 +59,7 @@ B) Fully split tables (trip days, outfits, outfit items, checklist rows). More t
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 2 (Resilience: keeping the last good plan)
 U4-R2 says a working plan stays visible while a re-plan runs or after it fails. How is that stored?
@@ -70,7 +70,7 @@ B) A separate table of plan versions, keeping every version. More than needed; o
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: default is the last good plan but if the user wants to look up for the most recent version theres an option for that as well
 
 ## Question 3 (Logical components: progress steps)
 U1's job progress is a number from 0 to 100. The trip page shows named steps.
@@ -81,7 +81,7 @@ B) Add a `step` text field to U1's job model (a shared-contract change).
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 4 (Performance: how the capsule search runs)
 The search must find the smallest capsule, stay deterministic, and stop at 200,000 checks (U4-P5).
@@ -98,7 +98,7 @@ B) Plain search by size without lower bounds. Simpler, but it wastes checks on s
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 5 (Performance: place lookups inside the job)
 With every place looked up (Q2 = B in NFR Requirements), a trip could wait a minute or more on Nominatim.
@@ -113,7 +113,7 @@ B) Look up places when the user confirms the itinerary, before the job starts, s
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 6 (Resilience: a saved trip that can't be read)
 If a later code change makes an old trip's JSON unreadable, what happens?
@@ -124,7 +124,7 @@ B) Show the generic error page.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
 
 ## Question 7 (Performance and quality: live measurement)
 U4-P1 needs the median of 5 live runs; U4-Q1, U4-Q5 and U4-S4 need live scenarios.
@@ -138,4 +138,4 @@ B) Time trips by hand in the browser.
 
 C) Other (please describe after [Answer]: tag below)
 
-[Answer]: 
+[Answer]: A
