@@ -2036,3 +2036,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 NFR Design, Step 5 (follow-up pending)
 
 ---
+
+## U4 NFR Design - Follow-up Answer Received; Artifacts Generated
+**Timestamp**: 2026-12-15T00:21:56Z
+**User Input**: "One Previous Version"
+**AI Response**: "Recorded FQ1 = A (one previous version): each trip keeps its current plan and at most one previous version, viewable read-only with 'Restore this version' (a swap). Updated the U4 functional design: business rules BR-PV1 to PV4 and property P10, PreviousVersion entity, frontend header actions, BR-RW4, BR-TR6 and flow F3 wording. Generated nfr-design-patterns.md (job pipeline and progress mapping, storage with itinerary/plan/previous columns and the last-good-plan pattern, capsule search with lower bounds and limit, refinement merge, prompt-injection layers, logging, live harness, testing seams) and logical-components.md (new and reused components, wiring, shared files). Found that U1's WeatherService fetches one day per call, so U4-P4 needs an additive range method in tools/weather.py; listed it with the U4 shared-file changes. Flagged for carry-back after approval: D16 and FR-8.2. Plan steps B1 to B5 ticked. Security Baseline compliant; PBT-01 compliant (P1 to P10). Presented the NFR Design completion message; waiting for approval."
+**Context**: CONSTRUCTION - U4 NFR Design, Steps 5 to 7 (artifacts generated; approval pending)
+
+---

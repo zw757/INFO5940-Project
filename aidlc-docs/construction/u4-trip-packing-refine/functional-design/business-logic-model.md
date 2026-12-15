@@ -46,7 +46,7 @@ Text alternative: the itinerary is parsed by the fast model, then reviewed and c
 1. The user types feedback on the trip page (BR-TR1).
 2. `RefinementService.refine_trip`: the `refine_trip` use case (agent model, no tools) gets the saved plan, every day's context, the whole ranked closet (BR-TR3) and the feedback as delimited data. The AI returns only the changed days, with reasons (BR-TR2).
 3. Code merges the changed days into a copy of the plan, then validates the merged plan (BR-TR3), the day scope if the feedback names days (BR-TR4) and ownership (BR-TR5). One retry, then the previous plan is kept with an error.
-4. Success: packing re-runs and gaps are recomputed; the page shows "Changed: day N — reason" (BR-TR6). The new plan replaces the old (D16).
+4. Success: packing re-runs and gaps are recomputed; the page shows "Changed: day N — reason" (BR-TR6). The new plan replaces the old; the old one becomes the previous version (D16(updated 2026-12-15, U4 NFR Design FQ1 = A: the plan it replaces is kept as the one previous version, BR-PV1).
 
 ### F4. Change re-wear rules or re-plan (US-6.3, BR-RW4, BR-ST3)
 

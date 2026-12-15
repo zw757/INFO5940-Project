@@ -69,7 +69,7 @@
 | BR-RW1 | Every category is editable per trip, with three choices: "repeat freely", "repeat after N days" (N = 1 to 7) and "never repeat" |
 | BR-RW2 | "Repeat after N days": worn on day *i*, the item may be worn again on day *j* only if *j − i ≥ N*. With the default N = 2, a top worn on day 1 can be worn again on day 3 |
 | BR-RW3 | Defaults: tops after 2 days, dresses after 2 days; bottoms, outerwear, shoes and accessories freely. Changing a trip's rules never changes the defaults or other trips |
-| BR-RW4 | Changing the rules on a saved trip **re-runs planning** as a background job with the trip's saved days and weather; the new plan replaces the old one (D16) [Q17 = A] |
+| BR-RW4 | Changing the rules on a saved trip **re-runs planning** as a background job with the trip's saved days and weather; the new plan replaces the old one, which becomes the previous version (D16, BR-PV1) [Q17 = A] |
 
 ## Packing result and overflow [Q7 = A, Q8 = A]
 
@@ -91,7 +91,7 @@
 | BR-TR3 | Refinement may use **any** closet item, not only packed ones (US-8.3). The validator runs on the merged plan (owned, composition, weather, formality, re-wear rules across all days) |
 | BR-TR4 | If the feedback names specific days ("day 2", "on Tuesday", "March 15"), changing any other day is rejected: one retry, then `REFINEMENT_OUT_OF_SCOPE` and the previous plan is kept. Trip-wide feedback ("no skirts this trip") may change any day |
 | BR-TR5 | An item not in the closet is rejected and retried once; if it fails again, the previous plan is kept and the user sees an error (US-8.3) |
-| BR-TR6 | After a successful refinement, packing re-runs (BR-PK4) and the gaps are recomputed. The page shows "Changed: day 2 — [reason]" (`last_changed_days`). Only the latest version is kept (D16) |
+| BR-TR6 | After a successful refinement, packing re-runs (BR-PK4) and the gaps are recomputed. The page shows "Changed: day 2 — [reason]" (`last_changed_days`). The replaced plan becomes the previous version (D16, BR-PV1) |
 
 ## Saved trips and closet changes (US-5.7) [Q18 = A]
 
@@ -101,6 +101,15 @@
 | BR-ST2 | A saved trip opens with its days, outfits, packing list and gaps **without the AI** (all stored) |
 | BR-ST3 | A closet item deleted after saving stays in the plan and the checklist, marked "removed from closet" (U2 display), and the trip shows "Re-plan this trip", which re-runs the planning job. Nothing changes automatically |
 | BR-ST4 | U4 registers a `PlanUsage` (items in saved trips) and a `PlanNeedsSource` (needs of upcoming trip days) with U2's `PlanSources`, so delete warnings and the gaps page include trips |
+
+## Previous version (U4 NFR Design FQ1 = A; changes D16)
+
+| ID | Rule |
+| --- | --- |
+| BR-PV1 | Each trip keeps its **current plan** and at most **one previous version**. Whenever a new plan is saved (first plan excluded: there is nothing to keep), the plan it replaces, together with the itinerary and settings it was planned from, becomes the previous version, overwriting any older one. Failed attempts never become a version |
+| BR-PV2 | The trip page shows the current plan by default. "View previous version" (shown only when one exists) opens it read-only, with its own date of saving |
+| BR-PV3 | "Restore this version" swaps the two: the previous version becomes current and the current one becomes previous, so a restore can be undone. No AI call. Gaps are recomputed for the restored plan, and deleted closet items are marked "removed from closet" (BR-ST3). Not allowed while a planning job runs (`TRIP_NOT_READY`) |
+| BR-PV4 | Items in either version count as used by a saved trip for U2's delete warnings; only the current plan's days count for upcoming needs on the gaps page |
 
 ## Dates and timezone [Q20 = A]
 
@@ -121,3 +130,4 @@
 | P7 | Refinement merge: days not in `changed_days` are identical before and after | refinement |
 | P8 | `ConfirmedItinerary` and `RewearRules` round-trip through JSON storage unchanged | storage |
 | P9 | Bulk is never negative, and travel-day items are excluded from `bulk_packed` | bulk |
+| P10 | Saving a plan keeps at most one previous version, equal to the plan it replaced; restoring twice gives back the starting state | versions |
