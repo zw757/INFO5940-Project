@@ -2514,3 +2514,11 @@ results written to /workspaces/INFO5940-Project/data/live-smoke-results.json
 **Context**: CONSTRUCTION - U4 complete; PR #6 merged to main at the user's request
 
 ---
+
+## Submission Checklist Question
+**Timestamp**: 2026-12-15T12:30:00Z
+**User Input**: "what else it left for submission"
+**AI Response**: "Listed what remains after U4 merged to main (2b433c7): Build and Test approval, which needs the NFR-Q.1 tagging run and the NFR-Q.6 ratings; the timezone change decision; carrying Construction changes back to the Inception documents; a final README pass; the 10-14 minute video; peer evaluations. CI on main was still running. Remaining documentation work continues on branch claude/happy-allen-5vhv79 from main."
+**Context**: Post-U4; Build and Test in progress
+
+---
