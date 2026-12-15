@@ -58,7 +58,7 @@ Exact stage dates and approvals are in [`aidlc-state.md`](aidlc-docs/aidlc-state
 
 All four units are built, approved and merged to `main`. AI-DLC is in **Build and Test**; the instructions and results are in [`aidlc-docs/construction/build-and-test/`](aidlc-docs/construction/build-and-test/build-and-test-summary.md).
 
-- **Tests:** 1,113 passed (unit, integration and property-based), with 96.9% coverage (98.3% for `domain/`, 95.5% for `tools/`); ruff and mypy strict pass; `pip-audit` finds no known vulnerabilities. CI runs the same quality gate on every push.
+- **Tests:** 1,132 passed (unit, integration and property-based), with 96.9% coverage (98.3% for `domain/`, 95.3% for `tools/`); ruff and mypy strict pass; `pip-audit` finds no known vulnerabilities. CI runs the same quality gate on every push.
 - **Live checks with real OpenAI calls** (run by hand, medians of 5 runs):
 
   | Request | Median | Target |

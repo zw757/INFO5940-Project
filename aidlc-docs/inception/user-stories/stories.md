@@ -260,7 +260,7 @@
 - **Given** I add an activity "hiking" to day 5, **when** I confirm, **then** day 5's outfit accounts for hiking.
 - **Given** I remove a day, **when** I confirm, **then** the plan covers only the remaining days.
 - **Given** day 3 is a travel day from Barcelona to Madrid, **when** I review it, **then** I can keep both cities or remove either one; with both kept, day 3's outfit suits the weather and places of both cities (added 2026-12-14, U4 Functional Design FQ1 = A).
-- **Given** I start typing a city, **when** the field has focus, **then** a list of common cities is suggested, and I can still type any other city (added 2026-12-15, U4 Code Generation, Emma Dai's request).
+- **Given** I type at least 3 letters of a city, **when** I pause, **then** matching cities anywhere in the world are suggested, and if none matches, what I typed stays as it is; "Ithaca, NY" is accepted like "Ithaca, New York" (added 2026-12-15, U4 Code Generation, Emma Dai's request; the fixed list of common cities was replaced the same day).
 
 ### US-5.4 Weather for every day and city
 **Personas**: P2 · **Size**: M · **Refs**: FR-5.3, D3, D5, NFR-P.2

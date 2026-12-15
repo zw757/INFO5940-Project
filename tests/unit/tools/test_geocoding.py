@@ -108,3 +108,82 @@ async def test_malformed_results_are_skipped(geocoder: Geocoder) -> None:
     )
     with pytest.raises(CityNotFoundError):
         await geocoder.geocode("Portland")
+
+
+# ------------------------------------------------------- suggestions (US-5.3)
+
+SUGGEST = {
+    "results": [
+        {
+            "name": "Ithaca",
+            "latitude": 42.44,
+            "longitude": -76.5,
+            "country": "United States",
+            "admin1": "New York",
+            "feature_code": "PPLA2",
+        },
+        {
+            "name": "Ithaca",
+            "latitude": 43.29,
+            "longitude": -84.6,
+            "country": "United States",
+            "admin1": "Michigan",
+            "feature_code": "PPL",
+        },
+        {
+            "name": "Ithaca Tompkins Regional Airport",
+            "latitude": 42.49,
+            "longitude": -76.46,
+            "country": "United States",
+            "admin1": "New York",
+            "feature_code": "AIRP",
+        },
+        {
+            "name": "Ithaca",
+            "latitude": 42.44,
+            "longitude": -76.5,
+            "country": "United States",
+            "admin1": "New York",
+            "feature_code": "PPL",
+        },
+        {"name": "Singapore", "latitude": 1.29, "longitude": 103.85, "country": "Singapore"},
+        {"name": "Bad <name>", "latitude": 1.0, "longitude": 1.0, "country": "X"},
+    ]
+}
+
+
+@respx.mock
+async def test_suggestions_are_cities_the_geocoder_accepts(geocoder: Geocoder) -> None:
+    route = respx.get(GEOCODING_URL).mock(return_value=httpx.Response(200, json=SUGGEST))
+    labels = await geocoder.suggest(" Ith ")
+    assert labels == [
+        "Ithaca, New York, United States",
+        "Ithaca, Michigan, United States",
+        "Singapore, Singapore",
+    ]
+    assert route.calls[0].request.url.params["name"] == "Ith"
+
+
+@pytest.mark.parametrize("text", ["", "It", "  ab ", "<script>", "a" * 101])
+@respx.mock
+async def test_no_lookup_for_short_or_invalid_text(geocoder: Geocoder, text: str) -> None:
+    route = respx.get(GEOCODING_URL)
+    assert await geocoder.suggest(text) == []
+    assert not route.called
+
+
+@respx.mock
+async def test_suggestions_never_raise_or_retry(geocoder: Geocoder, sleep: SleepRecorder) -> None:
+    route = respx.get(GEOCODING_URL).mock(return_value=httpx.Response(503))
+    assert await geocoder.suggest("Ithaca") == []
+    assert route.call_count == 1
+    respx.get(GEOCODING_URL).mock(return_value=httpx.Response(200, json=["odd"]))
+    assert await geocoder.suggest("Ithaca") == []
+
+
+@respx.mock
+async def test_suggestions_are_not_cached(geocoder: Geocoder, cache: CacheRepository) -> None:
+    route = respx.get(GEOCODING_URL).mock(return_value=httpx.Response(200, json=SUGGEST))
+    await geocoder.suggest("Ithaca")
+    await geocoder.suggest("Ithaca")
+    assert route.call_count == 2

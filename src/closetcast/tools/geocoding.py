@@ -13,7 +13,11 @@ import httpx
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from closetcast.db.cache import CacheRepository
-from closetcast.domain.errors import CityNotFoundError, GeocodingUnavailableError
+from closetcast.domain.errors import (
+    CityNotFoundError,
+    GeocodingUnavailableError,
+    ValidationFailedError,
+)
 from closetcast.domain.geocoding_rules import (
     GeoCandidate,
     cache_key,
@@ -28,6 +32,8 @@ logger = logging.getLogger(__name__)
 
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 MAX_RESULTS = 10
+MIN_SUGGEST_LENGTH = 3
+MAX_SUGGESTIONS = 6
 
 
 class _CachedLocation(BaseModel):
@@ -50,6 +56,37 @@ class _ApiResult(BaseModel):
     longitude: float
     country: str | None = None
     admin1: str | None = None
+    feature_code: str | None = None
+
+
+def suggestion_labels(payload: Any) -> list[str]:
+    """Populated places as "City, Region, Country" inputs the geocoder accepts back (BR-G1,
+    BR-G3); airports and other non-city features are left out. No duplicates."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):
+        return []
+    labels: list[str] = []
+    seen: set[str] = set()
+    for raw in payload["results"]:
+        try:
+            r = _ApiResult.model_validate(raw)
+        except ValidationError:
+            continue
+        if not r.country or (r.feature_code and not r.feature_code.startswith("PPL")):
+            continue
+        parts = [r.name]
+        if r.admin1 and r.admin1 != r.name:
+            parts.append(r.admin1)
+        parts.append(r.country)
+        try:
+            label = normalize_city_input(", ".join(parts))
+        except ValidationFailedError:
+            continue
+        if label.casefold() not in seen:
+            seen.add(label.casefold())
+            labels.append(label)
+        if len(labels) == MAX_SUGGESTIONS:
+            break
+    return labels
 
 
 def _candidates(payload: Any) -> list[GeoCandidate]:
@@ -92,6 +129,30 @@ class Geocoder:
     @staticmethod
     def _location(cached: _CachedLocation, freshness: Freshness) -> GeoLocation:
         return GeoLocation(**cached.model_dump(), freshness=freshness)
+
+    async def suggest(self, text: str) -> list[str]:
+        """City suggestions while the user types (US-5.3). Never raises: on short or
+        invalid text, or when Open-Meteo is unavailable, there are no suggestions and the
+        typed text stays as it is. Not cached; the typed text is never logged."""
+        try:
+            name, _ = split_query(normalize_city_input(text))
+        except ValidationFailedError:
+            return []
+        if len(name) < MIN_SUGGEST_LENGTH:
+            return []
+        try:
+            payload = await get_json(
+                self._client,
+                "geocoding",
+                GEOCODING_URL,
+                {"name": name, "count": MAX_RESULTS, "language": "en", "format": "json"},
+                attempts=1,  # no retry wait while the user types
+                sleep=self._sleep,
+            )
+        except UpstreamError as exc:
+            logger.warning("city suggestions failed", extra={"reason": exc.reason})
+            return []
+        return suggestion_labels(payload)
 
     async def geocode(self, city: str) -> GeoLocation:
         """Resolve a city (BR-G1 to BR-G4). Raises VALIDATION_ERROR, CITY_NOT_FOUND,

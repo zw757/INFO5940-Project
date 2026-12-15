@@ -2565,3 +2565,19 @@ Model: gpt-6-luna (openai). Time: 10.9 s."
 **Context**: CONSTRUCTION - Build and Test; timezone decision
 
 ---
+
+## U4 Change Request - City Suggestions
+**Timestamp**: 2026-12-15T19:00:00Z
+**User Input**: "for the city-drop down menu, could you either expand it to a more global scale? ithaca, ny is not included"
+**AI Response**: "Found 'Ithaca, New York' was already in the list, but 'Ithaca, NY' did not match it and also failed geocoding (BR-G3 compared the qualifier with full region names). Started an expanded global list and a state/country abbreviation rule."
+**Context**: U4 change after Code Generation approval; Build and Test in progress
+
+---
+
+## U4 Change Request - Live City Suggestions
+**Timestamp**: 2026-12-15T19:05:00Z
+**User Input**: "or just get rid of the dropdown city completely, only suggest a valid city once typed. if no city name is found just keep it as it is"
+**AI Response**: "Removed the fixed city list. Added live suggestions: Geocoder.suggest and GET /trips/city-suggestions, filled into the datalist by static/trips.js after 3 letters; no match leaves the text as typed. Kept the abbreviation rule (US states, US/USA, UK, UAE, Turkey) as a BR-G3 clarification. Checked against real Open-Meteo in headless Chromium; fixed a missing attribute space the browser check found. Updated FR-5.2, US-5.3, unit-of-work, U1 BR-G3 and frontend.md. Full suite before the change: 1,116 passed, 96.69% coverage."
+**Context**: U4 change after Code Generation approval; Build and Test in progress
+
+---

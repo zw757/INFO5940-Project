@@ -249,16 +249,29 @@ def test_typing_the_days_by_hand(app: TestClient) -> None:
     assert 'data-testid="review-not-found"' in html and 'data-testid="review-day"' not in html
 
 
-def test_city_fields_suggest_standard_cities(app: TestClient, llm: SolvingLLM) -> None:
-    """Step 24 browser check: the city fields offer a list of standard cities."""
+def test_city_fields_ask_for_suggestions_while_typing(app: TestClient, llm: SolvingLLM) -> None:
+    """US-5.3: no fixed list; the city fields are wired to live suggestions (trips.js)."""
     html = page(app.get(parse(app, llm, LISBON_PORTO)))
-    assert 'data-testid="review-city-choices"' in html
-    assert '<option value="Paris, France">' in html
+    assert '<datalist id="trip-city-choices" data-testid="review-city-choices"></datalist>' in html
+    assert 'src="/static/trips.js"' in html
     for field in ("city-1", "city-2"):
         assert re.search(
-            rf'list="trip-city-choices"[^>]*data-testid="review-day-1-{field}-input"', html
+            rf' data-city-suggest list="trip-city-choices" [^>]*'
+            rf'data-testid="review-day-1-{field}-input"',
+            html,
         )
-    assert 'list="trip-city-choices"' not in html.split('id="review-day-1-places"')[1][:200]
+    assert "data-city-suggest" not in html.split('id="review-day-1-places"')[1][:200]
+    assert not re.search(r"data-city-suggest[^ ]", html)
+
+
+def test_city_suggestions(app: TestClient) -> None:
+    """Matching cities as JSON; unknown or short text gives none, never an error."""
+    found = app.get("/trips/city-suggestions", params={"q": "Lisbon"})
+    assert found.status_code == 200 and found.json() == ["Lisbon, Portugal"]
+    assert app.get("/trips/city-suggestions", params={"q": "Nowhereville"}).json() == []
+    assert app.get("/trips/city-suggestions", params={"q": "Li"}).json() == []
+    assert app.get("/trips/city-suggestions").json() == []
+    assert app.get("/trips/city-suggestions", params={"q": "x" * 101}).status_code == 422
 
 
 def test_the_privacy_notice_comes_first(tmp_path: Path, llm: SolvingLLM) -> None:

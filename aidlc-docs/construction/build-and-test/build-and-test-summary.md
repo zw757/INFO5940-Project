@@ -23,8 +23,8 @@
 |---|---|
 | Unit tests | 896 (109 in `tests/unit/property/`) |
 | Integration tests | 217 |
-| Total | **1,113 passed, 0 failed**, 13 live tests deselected; 7 min 46 s with `HYPOTHESIS_PROFILE=ci` |
-| Coverage | **96.9%** overall (limit 60%), `domain/` **98.3%** (limit 80%), `tools/` **95.5%** (limit 80%) |
+| Total | **1,132 passed, 0 failed**, 13 live tests deselected; 5 min 6 s with `HYPOTHESIS_PROFILE=ci` (rerun 2026-12-15 after the city-suggestion change; earlier run: 1,113 passed) |
+| Coverage | **96.9%** overall (limit 60%), `domain/` **98.3%** (limit 80%), `tools/` **95.3%** (limit 80%) |
 | Status | **Pass** |
 
 ### Integration tests (cross-unit)

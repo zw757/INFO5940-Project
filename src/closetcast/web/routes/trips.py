@@ -14,7 +14,7 @@ from datetime import date
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Path, Query, Request
-from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
 from starlette.datastructures import FormData, UploadFile
@@ -38,7 +38,6 @@ from closetcast.domain.models import (
     TripStatus,
     UnreadableTrip,
 )
-from closetcast.domain.standard_cities import STANDARD_CITIES
 from closetcast.security.uploads import MAX_PDF_BYTES
 from closetcast.web.forms import form_values, problems_of
 from closetcast.web.routes.pages import JOB_POLL_SECONDS, ensure_ai_allowed
@@ -177,7 +176,6 @@ class TripPages:
             "start_hint": START_HINT,
             "luggage": luggage or itinerary.luggage.value,
             "luggage_choices": luggage_choices(),
-            "city_choices": STANDARD_CITIES,
             "errors": errors,
             "not_found": not itinerary.days and not rows,
             "not_found_text": NOT_FOUND_TEXT,
@@ -277,6 +275,13 @@ def build_trips_router(templates: Jinja2Templates) -> APIRouter:
     @router.get("/trips/new", response_class=HTMLResponse)
     def new(request: Request, container: ContainerDep) -> HTMLResponse:
         return TripPages(templates, container).new_page(request)
+
+    @router.get("/trips/city-suggestions")
+    async def city_suggestions(
+        container: ContainerDep, q: Annotated[str, Query(max_length=100)] = ""
+    ) -> JSONResponse:
+        """US-5.3: matching cities while a city field is typed in; [] when none."""
+        return JSONResponse(await container.geocoder.suggest(q))
 
     @router.post(PAGE_PDF_PATH, response_class=HTMLResponse)
     async def parse(request: Request, container: ContainerDep) -> Response:

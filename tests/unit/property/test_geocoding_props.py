@@ -11,6 +11,7 @@ from closetcast.domain.geocoding_rules import (
     GeoCandidate,
     cache_key,
     normalize_city_input,
+    qualifier_forms,
     select_result,
     split_query,
 )
@@ -59,7 +60,7 @@ def test_selected_candidate_matches_qualifier(
     chosen = select_result(cands, qualifier)
     assert chosen is not None
     fields = [f for f in (chosen.region, chosen.country) if f]
-    assert any(f.casefold().startswith(qualifier.casefold()) for f in fields)
+    assert any(f.casefold().startswith(qualifier_forms(qualifier)) for f in fields)
     assert cands.index(chosen) <= cands.index(target)
 
 
