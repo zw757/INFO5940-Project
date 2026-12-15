@@ -12,6 +12,7 @@ from hypothesis import strategies as st
 
 from closetcast.domain.capsule import DaySlots
 from closetcast.domain.models import (
+    Capsule,
     Category,
     ClosetItem,
     DailyWeather,
@@ -23,10 +24,15 @@ from closetcast.domain.models import (
     RewearRule,
     RewearRules,
     TemperatureSensitivity,
+    Trip,
     TripDayContext,
+    TripDayOutfit,
     TripItinerary,
+    TripPlan,
+    TripStatus,
     WeatherSource,
 )
+from closetcast.domain.packing import pack
 from closetcast.domain.weather_rules import weather_needs
 from tests.strategies.domain import dates
 from tests.strategies.u3 import texts
@@ -164,4 +170,54 @@ def trip_day(n: int, low: float, high: float, rain: int | None, start: date) -> 
         weather=(w,),
         combined=w,
         needs=weather_needs(w, TemperatureSensitivity.NORMAL),
+    )
+
+
+PLAN_CLOSET = [
+    ClosetItem(id=i, category=c, warmth=2, rain_suitable=True, formality=3)
+    for i, c in enumerate(
+        [Category.TOP] * 4 + [Category.BOTTOM] * 2 + [Category.SHOES, Category.OUTERWEAR],
+        start=1,
+    )
+]
+
+
+def make_plan(
+    days: int, start: date = date(2027, 3, 15), shift: int = 0, saved_minute: int = 0
+) -> TripPlan:
+    """A valid small plan: ``shift`` changes which tops are worn, to tell plans apart."""
+    contexts = tuple(trip_day(n, 15, 22, 0, start) for n in range(1, days + 1))
+    outfits = tuple(
+        TripDayOutfit(
+            day_number=n, item_ids=(1 + (n + shift) % 4, 5 + n % 2, 7), explanation="Mild."
+        )
+        for n in range(1, days + 1)
+    )
+    return TripPlan(
+        days=contexts,
+        outfits=outfits,
+        capsule=Capsule(item_ids=tuple(range(1, 8)), bulk_total=6.0, distinct_target=days),
+        packing=pack(outfits, PLAN_CLOSET, LuggageSize.CARRY_ON, RewearRules()),
+        weather_as_of=FETCHED.fetched_at,
+        saved_at=FETCHED.fetched_at + timedelta(minutes=saved_minute),
+    )
+
+
+def make_trip(itinerary: TripItinerary, plan: TripPlan | None = None, trip_id: int = 1) -> Trip:
+    return Trip(
+        id=trip_id,
+        status=TripStatus.READY if plan else TripStatus.DRAFT,
+        itinerary=itinerary,
+        plan=plan,
+        created_at=FETCHED.fetched_at,
+        updated_at=FETCHED.fetched_at,
+    )
+
+
+@st.composite
+def saved_plans(draw: st.DrawFn) -> TripPlan:
+    return make_plan(
+        draw(st.integers(min_value=1, max_value=5)),
+        shift=draw(st.integers(min_value=0, max_value=3)),
+        saved_minute=draw(st.integers(min_value=0, max_value=1000)),
     )
