@@ -2172,3 +2172,11 @@ Stop after recording U3 approval."
 **Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 browser checks (change request to Step 18 output)
 
 ---
+
+## U4 Step 24 - Codespace Restart After the City-List Pull
+**Timestamp**: 2026-12-15T07:20:00Z
+**User Input**: (terminal output pasted; codespace address redacted) "git pull origin u4-trip-packing-refine ... Fast-forward ... 7 files changed, 153 insertions(+), 4 deletions(-) ... TZ=America/New_York uv run closetcast ... \"llm_configured\": true ... \"message\": \"[Errno 98] error while attempting to bind on address ('127.0.0.1', 8000): address already in use\" ... \"message\": \"stopped\""
+**AI Response**: "The pull worked. The new server could not start because the earlier ClosetCast server is still running on port 8000 in another terminal. Stop it with Ctrl+C in that terminal (or `pkill -f closetcast`), then start the app again."
+**Context**: CONSTRUCTION - U4 Code Generation Part 2, Step 24 browser checks (troubleshooting)
+
+---
